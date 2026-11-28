@@ -10,7 +10,7 @@ import {
   createProject,
   type GigFields,
 } from "@/lib/backoffice-actions";
-import { GIG_MODES, PAY_TYPES } from "@/lib/gigVocab";
+import { PAY_TYPES } from "@/lib/gigVocab";
 import EntitySelect from "@/components/EntitySelect";
 import type { PayType } from "@/lib/pay";
 import { track } from "@/lib/analytics";
@@ -26,11 +26,15 @@ export default function GigEditor({
   initial,
   companies,
   projects,
+  draftDatesEditor,
+  dateCount,
 }: {
   gigId: string;
   initial: GigEditorInitial;
   companies: Company[];
   projects: Project[];
+  draftDatesEditor?: React.ReactNode;
+  dateCount: number;
 }) {
   const router = useRouter();
   const isDraft = !initial.active;
@@ -61,6 +65,10 @@ export default function GigEditor({
     setError(null);
     if (!f.title.trim()) {
       setError("Give the gig a title before saving.");
+      return;
+    }
+    if (isDraft && dateCount === 0) {
+      setError("Add and save at least one gig date before saving the gig.");
       return;
     }
     setSaving(true);
@@ -130,14 +138,6 @@ export default function GigEditor({
           />
         </Field>
 
-        <Field label="Status">
-          <select value={f.status_overall} onChange={(e) => set("status_overall", e.target.value)} className={inputCls}>
-            {GIG_MODES.map((m) => (
-              <option key={m.code} value={m.code}>{m.label}</option>
-            ))}
-          </select>
-        </Field>
-
         <Field label="Location">
           <input
             value={f.location ?? ""}
@@ -191,6 +191,15 @@ export default function GigEditor({
           />
         </Field>
       </div>
+
+      {isDraft && (
+        <div className="mt-5 pt-5 border-t border-zinc-100 dark:border-zinc-800">
+          <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-300">
+            Add and save at least one date before saving the gig. New dates default to Booked.
+          </p>
+          {draftDatesEditor}
+        </div>
+      )}
 
       {/* Pay model */}
       <div className="mt-5 pt-5 border-t border-zinc-100 dark:border-zinc-800">

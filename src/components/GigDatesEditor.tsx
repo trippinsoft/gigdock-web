@@ -45,7 +45,10 @@ type Draft = {
   notes: string;
 };
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
 function toDraft(d: RawDay): Draft {
   return {
@@ -63,7 +66,7 @@ function toDraft(d: RawDay): Draft {
 
 const blank = (): Draft => ({
   date: todayStr(),
-  status_for_day: "worked",
+  status_for_day: "booked",
   hours_total: "",
   hours_lunch: "",
   overtime_hours: "",
@@ -90,6 +93,10 @@ export default function GigDatesEditor({
     setError(null);
     if (!draft.date) {
       setError("Pick a date.");
+      return;
+    }
+    if (initial.some((day) => day.id !== draft.id && day.date.slice(0, 10) === draft.date)) {
+      setError("That date is already on this gig.");
       return;
     }
     setBusy(true);

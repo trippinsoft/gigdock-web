@@ -46,7 +46,6 @@ export async function createDraftGig(): Promise<ActionResult<{ id: string }>> {
         location: null,
         notes: null,
         active: false,
-        status_overall: "booked",
       })
       .select("id")
       .single();
@@ -61,7 +60,6 @@ export interface GigFields {
   title: string;
   location: string | null;
   notes: string | null;
-  status_overall: string; // availability_checked | booked | worked | paid
   pay_type: PayType | null;
   pay_minimum_amount: number | null;
   pay_minimum_hours: number | null;
@@ -75,22 +73,45 @@ export interface GigFields {
   project_id: string | null;
 }
 
-/** Save gig-level fields and finalize (active=true) once it has a title. */
+/** Save gig-level fields and finalize a draft only after it has a title and a saved date. */
 export async function saveGig(
   id: string,
   fields: GigFields
 ): Promise<ActionResult> {
   try {
-    const { supabase } = await client();
+    const { supabase, user } = await client();
     const title = fields.title.trim();
     if (!title) return { ok: false, error: "A title is required." };
+
+    const { data: gig, error: gigError } = await supabase
+      .from("gigs")
+      .select("active")
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .is("deleted_at", null)
+      .single();
+    if (gigError) throw gigError;
+
+    if (!gig.active) {
+      const { data: dates, error: dateError } = await supabase
+        .from("gig_dates")
+        .select("id")
+        .eq("gig_id", id)
+        .eq("user_id", user.id)
+        .is("deleted_at", null)
+        .limit(1);
+      if (dateError) throw dateError;
+      if (!dates?.length) {
+        return { ok: false, error: "Add and save at least one gig date before saving the gig." };
+      }
+    }
+
     const { error } = await supabase
       .from("gigs")
       .update({
         title,
         location: fields.location,
         notes: fields.notes,
-        status_overall: fields.status_overall,
         pay_type: fields.pay_type,
         pay_minimum_amount: fields.pay_minimum_amount,
         pay_minimum_hours: fields.pay_minimum_hours,
@@ -105,7 +126,11 @@ export async function saveGig(
         project_id: fields.project_id,
         active: true,
       })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .is("deleted_at", null)
+      .select("id")
+      .single();
     if (error) throw error;
     revalidatePath("/gigs");
     revalidatePath(`/gigs/${id}`);
