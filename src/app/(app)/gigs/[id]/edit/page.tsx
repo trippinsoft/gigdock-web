@@ -38,7 +38,6 @@ export default async function EditGigPage({
     title: gig.title ?? "",
     location: gig.location,
     notes: gig.notes,
-    status_overall: gig.status_overall ?? "booked",
     pay_type: (gig.pay_type as PayType | null) ?? null,
     pay_minimum_amount: gig.pay_minimum_amount,
     pay_minimum_hours: gig.pay_minimum_hours,
@@ -80,19 +79,21 @@ export default async function EditGigPage({
         {isDraft ? "New gig" : "Edit gig"}
       </h1>
 
-      <GigEditor gigId={id} initial={initial} companies={companies} projects={projects} />
+      <GigEditor
+        gigId={id}
+        initial={initial}
+        companies={companies}
+        projects={projects}
+        dateCount={dates.length}
+        draftDatesEditor={isDraft ? <GigDatesEditor gigId={id} initial={dates as RawDay[]} payModel={payModel} /> : undefined}
+      />
 
-      {/* Days and payments are only meaningful once the gig has been saved. */}
+      {/* Existing gigs manage dates and payments after the main editor. */}
       {!isDraft && (
         <div className="mt-8">
           <GigDatesEditor gigId={id} initial={dates as RawDay[]} payModel={payModel} />
           <PaymentsEditor gigId={id} initial={payments as unknown as RawPayment[]} />
         </div>
-      )}
-      {isDraft && (
-        <p className="mt-6 text-sm text-zinc-400 dark:text-zinc-500">
-          Save the gig first, then you can add worked days and payments.
-        </p>
       )}
     </div>
   );
