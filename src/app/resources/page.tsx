@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
-import { GUIDES } from "@/lib/guides";
 import { APP_LIVE, IOS_STORE_URL, ANDROID_STORE_URL, BETA_HREF } from "@/lib/appPromo";
 
 const TITLE = "Resources — GigDock";
@@ -30,27 +29,16 @@ export default function ResourcesPage() {
         </p>
       </section>
 
-      {/* Guides */}
+      {/* Background-actor guides now live on ExtraJobs so search authority is concentrated on one domain. */}
       <section className="py-8">
-        <div className="flex items-baseline justify-between mb-4">
-          <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100">Guides</h2>
-          <Link href="/guides" className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
-            All guides →
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {GUIDES.map((g) => (
-            <Link
-              key={g.slug}
-              href={`/guides/${g.slug}`}
-              className="group rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm transition-all"
-            >
-              <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                {g.title}
-              </h3>
-              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{g.blurb}</p>
-            </Link>
-          ))}
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100">Background actor guides</h2>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Our background acting, casting, pay and gig-work guides now live on ExtraJobs.
+          </p>
+          <a href="https://extrajobs.co/guides" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            Browse ExtraJobs guides →
+          </a>
         </div>
       </section>
 
