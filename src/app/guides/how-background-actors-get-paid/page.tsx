@@ -297,12 +297,12 @@ function Guide() {
         <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Keep every gig and paycheck in one place</h3>
         <p className="mt-1.5 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
           Skip the spreadsheet. GigDock keeps every gig — rate, hours, bumps, gross and net pay, and what’s still
-          unpaid — in one place, and gathers casting calls from across the web into one feed. Find your next gig and
-          keep track of the last one.
+          unpaid — in one place. When you’re looking for your next background acting job, ExtraJobs brings casting
+          calls from multiple sources together in one searchable feed.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/opportunities/atlanta-ga" className="px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">Browse Atlanta casting calls</Link>
-          <Link href="/opportunities" className="px-5 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800">Explore GigDock</Link>
+          <a href="https://extrajobs.co/opportunities/atlanta-ga" className="px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">Browse Atlanta casting calls on ExtraJobs</a>
+          <a href="https://extrajobs.co/opportunities" className="px-5 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800">Browse all ExtraJobs opportunities</a>
         </div>
       </div>
 
