@@ -35,6 +35,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/opportunities/locations", destination: "https://extrajobs.co/opportunities/locations", permanent: true },
+      { source: "/guides", destination: "https://extrajobs.co/guides", permanent: true },
+      { source: "/guides/how-background-actors-get-paid", destination: "https://extrajobs.co/guides/how-background-actors-get-paid", permanent: true },
+      { source: "/guides/how-to-keep-track-of-gig-work", destination: "https://extrajobs.co/guides/how-to-keep-track-of-gig-work", permanent: true },
+      { source: "/guides/how-to-track-film-tv-gig-income-expenses", destination: "https://extrajobs.co/guides/how-to-track-film-tv-gig-income-expenses", permanent: true },
+      { source: "/guides/how-to-track-background-acting-gigs-and-payments", destination: "https://extrajobs.co/guides/how-to-track-background-acting-gigs-and-payments", permanent: true },
       { source: "/guides/how-to-get-background-acting-work-in-atlanta", destination: "https://extrajobs.co/guides/how-to-get-background-acting-work-in-atlanta", permanent: true },
       { source: "/guides/where-to-find-atlanta-casting-calls", destination: "https://extrajobs.co/guides/where-to-find-atlanta-casting-calls", permanent: true },
       // Locations moved off the "casting-calls" path to the neutral
