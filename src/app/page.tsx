@@ -116,10 +116,10 @@ function Hero() {
             Your gig life. <span className="text-blue-600 dark:text-blue-400">Simplified.</span>
           </h1>
           <p className="mt-4 text-lg sm:text-xl font-medium text-zinc-700 dark:text-zinc-200 max-w-xl mx-auto lg:mx-0">
-            Find more opportunities. Manage your gigs. Take control of your earnings.
+            Manage your gigs. Take control of your earnings. Keep your work connected.
           </p>
           <p className="mt-3 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-            From finding your next gig to getting paid, GigDock helps you manage the work and the money behind it. Track work dates, earnings, payments, expenses and mileage. Know what you’re owed, uncover income insights and keep records ready for tax time.
+            Once you book the work, GigDock helps you manage everything that follows. Track work dates, earnings, payments, expenses and mileage. Know what you’re owed, uncover income insights and keep records ready for tax time.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
             <Link
@@ -128,12 +128,12 @@ function Hero() {
             >
               Get Started Free
             </Link>
-            <Link
-              href="/features"
+            <a
+              href="https://extrajobs.co/opportunities"
               className="px-6 py-3 rounded-full border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 font-semibold text-sm text-center hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
             >
-              Explore Features
-            </Link>
+              Find Work on ExtraJobs
+            </a>
           </div>
           <p className="mt-4 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-xl mx-auto lg:mx-0">
             For background actors, stand-ins, photo doubles and other entertainment performers.
