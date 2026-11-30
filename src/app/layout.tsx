@@ -12,11 +12,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.gigdock.co"),
   title: {
-    default: "GigDock — Film & TV Opportunities",
+    default: "GigDock — Manage Gigs, Earnings & Payments",
     template: "%s · GigDock",
   },
   description:
-    "Find film & TV casting opportunities from across the web, search them in one place, and use GigFit to see which ones match you.",
+    "Manage entertainment gigs, work dates, earnings, payments, expenses, mileage, documents, and tax-ready records in one place.",
   verification: {
     google: "xvWtOKDdBu-899OibwWoUMCLPP_tYJjjAEgMzPOxND0",
   },
@@ -34,18 +34,13 @@ export default function RootLayout({
     url: "https://www.gigdock.co",
     logo: "https://www.gigdock.co/gigdock-logo.png",
     description:
-      "GigDock brings film & TV casting calls and gig work from across the web into one searchable feed, matched to you with GigFit.",
+      "GigDock helps entertainment performers manage gigs, work dates, earnings, payments, expenses, mileage, documents, and career records in one place.",
   };
   const siteLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "GigDock",
     url: "https://www.gigdock.co",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: { "@type": "EntryPoint", urlTemplate: "https://www.gigdock.co/opportunities?q={search_term_string}" },
-      "query-input": "required name=search_term_string",
-    },
   };
   return (
     <html lang="en" className={`${inter.variable} h-full`}>
