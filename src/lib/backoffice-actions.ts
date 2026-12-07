@@ -79,58 +79,12 @@ export async function saveGig(
   fields: GigFields
 ): Promise<ActionResult> {
   try {
-    const { supabase, user } = await client();
-    const title = fields.title.trim();
-    if (!title) return { ok: false, error: "A title is required." };
-
-    const { data: gig, error: gigError } = await supabase
-      .from("gigs")
-      .select("active")
-      .eq("id", id)
-      .eq("user_id", user.id)
-      .is("deleted_at", null)
-      .single();
-    if (gigError) throw gigError;
-
-    if (!gig.active) {
-      const { data: dates, error: dateError } = await supabase
-        .from("gig_dates")
-        .select("id")
-        .eq("gig_id", id)
-        .eq("user_id", user.id)
-        .is("deleted_at", null)
-        .limit(1);
-      if (dateError) throw dateError;
-      if (!dates?.length) {
-        return { ok: false, error: "Add and save at least one gig date before saving the gig." };
-      }
-    }
-
-    const { error } = await supabase
-      .from("gigs")
-      .update({
-        title,
-        location: fields.location,
-        notes: fields.notes,
-        pay_type: fields.pay_type,
-        pay_minimum_amount: fields.pay_minimum_amount,
-        pay_minimum_hours: fields.pay_minimum_hours,
-        pay_hourly_rate: fields.pay_hourly_rate,
-        pay_flat_rate: fields.pay_flat_rate,
-        ot_multiplier: fields.ot_multiplier,
-        bump_rate: fields.bump_rate,
-        pay_currency: "USD",
-        is_unpaid: fields.is_unpaid,
-        gig_company_id: fields.gig_company_id,
-        payroll_company_id: fields.payroll_company_id,
-        project_id: fields.project_id,
-        active: true,
-      })
-      .eq("id", id)
-      .eq("user_id", user.id)
-      .is("deleted_at", null)
-      .select("id")
-      .single();
+    const { supabase } = await client();
+    const { error } = await supabase.rpc("platform_update_work", {
+      p_request_key: crypto.randomUUID(),
+      p_work_id: id,
+      p_fields: fields,
+    });
     if (error) throw error;
     revalidatePath("/gigs");
     revalidatePath(`/gigs/${id}`);
@@ -297,10 +251,11 @@ export async function deleteGigDate(
 ): Promise<ActionResult> {
   try {
     const { supabase } = await client();
-    const { error } = await supabase
-      .from("gig_dates")
-      .update({ deleted_at: new Date().toISOString() })
-      .eq("id", id);
+    const { error } = await supabase.rpc("platform_remove_work_date", {
+      p_request_key: crypto.randomUUID(),
+      p_work_id: gigId,
+      p_work_date_id: id,
+    });
     if (error) throw error;
     revalidatePath(`/gigs/${gigId}`);
     revalidatePath(`/gigs/${gigId}/edit`);
@@ -501,7 +456,11 @@ export async function savePayment(f: PaymentFields): Promise<ActionResult> {
     };
     if (f.hours_paid !== undefined) row.hours_paid = f.hours_paid;
     if (f.id) {
-      const { error } = await supabase.from("gig_payments").update(row).eq("id", f.id);
+      const { error } = await supabase.rpc("platform_update_payment", {
+        p_request_key: crypto.randomUUID(),
+        p_payment_id: f.id,
+        p_fields: row,
+      });
       if (error) throw error;
     } else {
       const { error } = await supabase

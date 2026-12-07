@@ -28,7 +28,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 - [x] Add per-user Workspace activation and expose recent solution activity. Preserve named archived work when an old client calls the blank-draft discard operation.
 - [ ] Finish the targeted privileged-function review and full regression of previously hardened functions, including ingestion. Rerun the security advisor before release and record retained intentional grants.
 - [ ] Finish archived/restored/deleted combinations, period boundaries, expenses and mileage, and occupational financial filters.
-- [ ] Complete the broader operation catalog, including work updates, soft-deleted work restoration, date removal, payment edits and company/project management. Existing clients retain their current routes for these flows.
+- [ ] Complete the broader operation catalog, including soft-deleted work restoration, payment removal, and company/project management. Existing clients retain their current routes for these flows.
 - [ ] Finish the remaining external-client and production-readiness checks. Production rollout requires a separate authorization.
 
 ### Applied development migrations
@@ -46,8 +46,11 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261207132635 | platform_workspace_preferences | `sql/platform-workspace-preferences.sql` |
 | 20261207135247 | platform_preserve_archived_work | `sql/platform-preserve-archived-work.sql` |
 | 20261207162158 | platform_work_activation | `sql/platform-work-activation.sql` |
+| 20261207163952 | platform_editor_operations | `sql/platform-editor-operations.sql` |
 
 ### Verification
+
+- The Gig Tracker editor now saves work and removes dates through shared RPCs. Payment Monitor uses a shared RPC for edits to existing payments. A development rollback fixture verified recalculated earnings, preserved paid hours, replay behavior, and ownership enforcement. Full browser-level workflow coverage remains open.
 
 - Work activation regression covered archive and reactivation, preserved lifetime earnings and the outstanding balance, verified retry behavior, and denied a cross-user archive. The shared operation is available to GigDock sessions.
 
