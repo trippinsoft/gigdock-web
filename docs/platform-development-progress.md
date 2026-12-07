@@ -68,6 +68,8 @@ Chromium on the development instance verified creation and editing in Gig Tracke
 
 Browser testing exposed two defects. The Gig Tracker save handler no longer checks stale client date counts after the first date is saved. The database still checks for a saved day before draft activation. The photographer app now sends same-origin referrer information so browser form submissions pass the existing origin check. The reference workflow was verified in stages against the same fictional record.
 
+The photographer app also created a booked assignment through the scoped `create_work` capability. Chromium verified that the assignment appeared in Gig Tracker and Work Calendar. A same-date update through `set_work_date` recorded four hours at $50 per hour. Aperture Ledger and Financial Insights both showed $200 earned. After revocation in Workspace, submitting a seven-hour edit from the already-open photographer form returned HTTP 403. The owner’s financial summary remained $200. This required no new database migration.
+
 ### Release boundary
 
 Keep the six reconstruction migrations and the development ledger separate from future production changes. Compare function definitions, roles, grants and storage policies against production before generating a production release migration. Use aggregate-only preflight checks for existing cross-user references and legacy OAuth registrations. Record a database restore point and export the current function definitions before rollout. For rollback, restore the prior application version and function definitions while preserving new work and payment rows. Keep additive columns and tables until their contents and active consumers have been reviewed. No production schema changes or deployment have been performed.

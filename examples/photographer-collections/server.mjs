@@ -107,7 +107,16 @@ function assignmentList(records) {
     </a></li>`).join('');
   const next = records.length === 100 ? `<a class="next" href="/?after=${encodeURIComponent(records.at(-1).work_id)}">Next page →</a>` : '';
   return layout('Assignments', `<h1>Assignments</h1><p class="intro">Review your booked work and track client payments.</p>
-    ${rows ? `<ul class="assignments">${rows}</ul>` : '<p class="panel">No assignments on this page.</p>'}${next}`);
+    ${rows ? `<ul class="assignments">${rows}</ul>` : '<p class="panel">No assignments on this page.</p>'}${next}
+    <section class="panel"><h2>New assignment</h2>
+      <form method="post" action="/assignments">
+        <input type="hidden" name="request_key" value="${randomUUID()}">
+        <label>Assignment title<input name="title" maxlength="200" required></label>
+        <div class="fields"><label>Booked date<input type="date" name="date" required></label>
+        <label>Hourly rate (USD)<input type="number" name="hourly_rate" min="0" max="1000000" step="0.01"></label></div>
+        <button type="submit">Create assignment</button>
+      </form>
+    </section>`);
 }
 
 function financialsPage(gigId, summary, paymentId, paymentForm = {}) {
@@ -121,6 +130,16 @@ function financialsPage(gigId, summary, paymentId, paymentForm = {}) {
     ${paymentId ? `<div role="status" class="success"><strong>Payment recorded</strong>
     <span>Receipt ID ${escape(paymentId)}</span></div>` : ''}
     <dl class="metrics">${metrics}</dl><p class="progress">${escape(summary.received_percent)}% collected</p>
+    <section class="panel"><h2>Add or update a work date</h2>
+      <form method="post" action="/assignments/${encodeURIComponent(gigId)}/work-date">
+        <input type="hidden" name="request_key" value="${randomUUID()}">
+        <div class="fields"><label>Work date<input type="date" name="date" required></label>
+        <label>Work status<select name="status"><option value="booked">Booked</option>
+          <option value="worked">Worked</option><option value="availability_checked">Availability check</option></select></label>
+        <label>Hours worked<input type="number" name="hours" min="0" max="24" step="0.25" value="0" required></label></div>
+        <button type="submit">Save work date</button>
+      </form>
+    </section>
     <section class="panel"><h2>Record a payment</h2>
       ${paymentForm.error ? errorNotice(paymentForm.error) : ''}
       <form method="post" action="/assignments/${encodeURIComponent(gigId)}">
@@ -137,13 +156,17 @@ function errorNotice(error) {
   return `<div class="error" role="alert"><strong>${escape(error.message)}</strong><span>${escape(error.detail)}</span></div>`;
 }
 
-async function parsePayment(request) {
+async function parseForm(request) {
   let body = '';
   for await (const chunk of request) {
     body += chunk;
-    if (body.length > 50_000) throw new VisibleError(413, 'Payment form is too large.');
+    if (body.length > 50_000) throw new VisibleError(413, 'Form is too large.');
   }
-  const params = new URLSearchParams(body);
+  return new URLSearchParams(body);
+}
+
+async function parsePayment(request) {
+  const params = await parseForm(request);
   return {
     key: params.get('request_key') ?? '',
     date: params.get('pay_date') ?? '',
@@ -174,6 +197,36 @@ async function handle(request, response) {
     const operations = await discover();
     const records = await invoke(operations, 'list_work', after ? { after } : {});
     return send(response, 200, assignmentList(records));
+  }
+
+  const workDateId = url.pathname.match(/^\/assignments\/([^/]+)\/work-date$/)?.[1];
+  const creating = url.pathname === '/assignments';
+  if (request.method === 'POST' && (creating || workDateId)) {
+    if (request.headers.origin !== localOrigin) throw new VisibleError(403, 'Submit the form from Aperture Ledger.');
+    if (workDateId && !uuid.test(workDateId)) throw new VisibleError(404, 'Assignment unavailable.');
+    const form = await parseForm(request);
+    const request_key = form.get('request_key');
+    const date = form.get('date');
+    if (!uuid.test(request_key ?? '') || !/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) {
+      throw new VisibleError(400, 'Enter a valid work date.');
+    }
+    const operations = await discover();
+    let workId = workDateId;
+    if (creating) {
+      const title = form.get('title')?.trim();
+      const rate = form.get('hourly_rate')?.trim();
+      const result = await invoke(operations, 'create_work', {
+        request_key, date, title, ...(rate && { hourly_rate: Number(rate) }),
+      });
+      workId = result?.work_id;
+    } else {
+      await invoke(operations, 'set_work_date', {
+        request_key, date, work_id: workId, status: form.get('status'), hours: Number(form.get('hours')),
+      });
+    }
+    if (!uuid.test(workId ?? '')) throw new VisibleError(502, 'GigDock did not return a valid assignment ID.');
+    response.writeHead(303, { location: `/assignments/${workId}`, 'cache-control': 'no-store' });
+    return response.end();
   }
 
   const gigId = url.pathname.match(/^\/assignments\/([^/]+)$/)?.[1];
