@@ -4,9 +4,12 @@ import { createServerClient } from "@supabase/ssr";
 const {
   GIGDOCK_TEST_PUBLISHABLE_KEY: key, GIGDOCK_TEST_PASSWORD: password,
   GIGDOCK_TEST_WORK_ID: gigId, GIGDOCK_TEST_ORIGIN: origin,
+  GIGDOCK_TEST_EMAIL: email = "platform-http-smoke@example.invalid",
+  GIGDOCK_TEST_USER_ID: userId = "9a293851-27a3-4ada-86e2-86aba53bd7a1",
 } = process.env;
 assert.ok(key && password && gigId && origin, "Provide the existing fictional development fixture.");
 assert.equal(new URL(origin).hostname, "127.0.0.1");
+assert.ok(email.endsWith("@example.invalid"), "Use a fictional development account.");
 
 const cookies = new Map();
 const supabase = createServerClient("https://ztktayggiadnnbxbrigw.supabase.co", key, {
@@ -16,10 +19,10 @@ const supabase = createServerClient("https://ztktayggiadnnbxbrigw.supabase.co", 
   },
 });
 const { data, error } = await supabase.auth.signInWithPassword({
-  email: "platform-http-smoke@example.invalid", password,
+  email, password,
 });
 assert.ifError(error);
-assert.equal(data.user.id, "9a293851-27a3-4ada-86e2-86aba53bd7a1");
+assert.equal(data.user.id, userId);
 const cookie = [...cookies].map(([name, value]) => `${name}=${value}`).join("; ");
 
 async function page(path, expected) {
