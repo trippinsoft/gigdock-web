@@ -77,6 +77,10 @@ The rollback suite verifies period boundaries for earned gross and received gros
 
 The occupation-specific Insights filter remains unimplemented. Period Insights still exclude archived work from earnings and negative receipts from the cash total. Lifetime work totals preserve historical earnings and account for negative payments. Confirm the period reporting contract before release. The expiry test documents current entitlement behavior, which hides existing expense and mileage records on expiry.
 
+### Standalone MCP client verification
+
+The official MCP TypeScript SDK 1.26.0 connected over Streamable HTTP to the local web app configured for development Supabase. Tool discovery returned the five permitted operations. The client created a work record, marked its date worked for four hours at $50, and recorded a $75 payment. A replay returned the original payment ID. The owner revoked the grant, and the same connected client received access denied on a subsequent work-date update. An authenticated owner query confirmed four hours, one payment, $200 earned, and $125 outstanding.
+
 ### Release boundary
 
 Keep the six reconstruction migrations and the development ledger separate from future production changes. Compare function definitions, roles, grants and storage policies against production before generating a production release migration. Use aggregate-only preflight checks for existing cross-user references and legacy OAuth registrations. Record a database restore point and export the current function definitions before rollout. For rollback, restore the prior application version and function definitions while preserving new work and payment rows. Keep additive columns and tables until their contents and active consumers have been reviewed. No production schema changes or deployment have been performed.
