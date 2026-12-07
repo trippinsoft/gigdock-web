@@ -10,6 +10,8 @@ An authenticated GigDock user can issue a credential in Workspace under External
 - `financials:read` reads lifetime gross earned, gross received and the signed remaining amount for a work record. Positive remaining is outstanding. Negative remaining is credit. This operation uses the same calculations as the work detail.
 - `payments:write` records gross payments, with optional net amount and notes.
 
+The session-only `set_work_active` operation archives or reactivates named work. It preserves work dates, payments, and lifetime financials. Soft-deleted work follows the existing restoration workflow.
+
 Repeat the original request key with the same input to retry a write. Use a fresh key for a distinct write. The operation and grant scope each key. Successful external writes record the grant, operation, target record ID, request key and time.
 
 The scoped MCP endpoint at `POST /api/platform/v1/mcp` uses the same credential and schemas. `tools/list` shows the grant's permitted tools. It supports stateless JSON responses and requires a manually provisioned solution credential. The legacy `/mcp` endpoint continues to use its existing OAuth and read-only tools.

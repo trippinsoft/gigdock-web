@@ -15,6 +15,8 @@ The prior platform conversation was absent from the task attachments. The remain
 
 The local Git branch is `platform-development`, based on `main` at `c8641b2`. All applied migrations below target only Supabase project `ztktayggiadnnbxbrigw`. The production aggregate status count showed 20 live legacy paid dates, five with recorded hours. This was a read-only count.
 
+The December 2026 Platform Vision v2.0 governs product direction. The master technical handoff governs implementation and release gates. ExtraJobs remains an independent opportunity-discovery product. The initial platform proof centers on shared work data, independent experiences, and discoverable, authorized operations.
+
 ### Milestone checklist
 
 - [x] Harden public OAuth registration, reduce community reporting exposure, and bound public submissions. OAuth quotas are per primary callback host. Feedback inserts now enforce ownership, initial status, and field lengths. Region requests coalesce duplicates over ten minutes. Anonymous public endpoints still lack a trusted per-source rate limit.
@@ -26,7 +28,7 @@ The local Git branch is `platform-development`, based on `main` at `c8641b2`. Al
 - [x] Add per-user Workspace activation and expose recent solution activity. Preserve named archived work when an old client calls the blank-draft discard operation.
 - [ ] Finish the targeted privileged-function review and full regression of previously hardened functions, including ingestion. Rerun the security advisor before release and record retained intentional grants.
 - [ ] Finish archived/restored/deleted combinations, period boundaries, expenses and mileage, and occupational financial filters.
-- [ ] Complete the broader operation catalog, including work lifecycle, date removal, payment edits and company/project management. Existing clients retain their current routes for these flows.
+- [ ] Complete the broader operation catalog, including work updates, soft-deleted work restoration, date removal, payment edits and company/project management. Existing clients retain their current routes for these flows.
 - [ ] Finish the remaining external-client and production-readiness checks. Production rollout requires a separate authorization.
 
 ### Applied development migrations
@@ -43,8 +45,11 @@ The local Git branch is `platform-development`, based on `main` at `c8641b2`. Al
 | 20261207132526 | platform_scoped_work_writes | `sql/platform-scoped-work-writes.sql` |
 | 20261207132635 | platform_workspace_preferences | `sql/platform-workspace-preferences.sql` |
 | 20261207135247 | platform_preserve_archived_work | `sql/platform-preserve-archived-work.sql` |
+| 20261207162158 | platform_work_activation | `sql/platform-work-activation.sql` |
 
 ### Verification
+
+- Work activation regression covered archive and reactivation, preserved lifetime earnings and the outstanding balance, verified retry behavior, and denied a cross-user archive. The shared operation is available to GigDock sessions.
 
 - Rollback SQL checks covered OAuth redirects, anonymous aggregate permissions, normal feedback submission, ownership restrictions, idempotency, refunds, overpayments, soft-deleted dates, scoped writes and revoked grants.
 - HTTP tests verified discovery, anonymous rejection, four concurrent payment requests converging on one payment, a mismatched replay rejection, scoped MCP parity and the Workspace sign-in gate.

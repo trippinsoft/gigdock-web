@@ -28,6 +28,7 @@ export function validPlatformInput(
       if (!Object.hasOwn(spec.properties, key)) return false;
       const property = spec.properties[key];
       if (property.enum) return typeof value === "string" && property.enum.includes(value);
+      if (property.type === "boolean") return typeof value === "boolean";
       if (property.type === "number") {
         return typeof value === "number" && Number.isFinite(value) &&
           value >= (property.minimum ?? -Infinity) && value <= (property.maximum ?? Infinity);
@@ -41,6 +42,12 @@ export function validPlatformInput(
 }
 
 export const platformOperations = {
+  set_work_active: {
+    rpc: "platform_set_work_active",
+    description: "Archive or reactivate an owned work record. Historical earnings, payments, and dates are preserved.",
+    input: schema({ request_key: requestKey, work_id: id, active: { type: "boolean" } }, ["request_key", "work_id", "active"]),
+    output: schema({ work_id: id, active: { type: "boolean" } }, ["work_id", "active"]),
+  },
   create_work: {
     rpc: "platform_create_work",
     externalRpc: "platform_solution_create_work",
