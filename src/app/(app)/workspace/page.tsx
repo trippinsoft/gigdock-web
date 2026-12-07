@@ -13,7 +13,7 @@ type SolutionGrant = {
 
 const solutions = [
   { href: "/insights", name: "Financial Insights", description: "Review earnings, payments received, and outstanding balances." },
-  { href: "/payments", name: "Payment Watchdog", description: "Track payments and balances across your gigs." },
+  { href: "/payments", name: "Payment Monitor", description: "Track payments and balances across your gigs." },
   { href: "/calendar", name: "Work Calendar", description: "See upcoming work and manage individual work dates." },
   { href: "/gigs", name: "Gig Tracker", description: "Manage gigs, compensation, companies, and projects." },
 ];

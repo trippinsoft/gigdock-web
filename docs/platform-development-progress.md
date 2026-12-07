@@ -50,7 +50,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 
 ### Verification
 
-- The Gig Tracker editor now saves work and removes dates through shared RPCs. Payment Monitor uses a shared RPC for edits to existing payments. A development rollback fixture verified recalculated earnings, preserved paid hours, replay behavior, and ownership enforcement. Full browser-level workflow coverage remains open.
+- The Gig Tracker editor now saves work and removes dates through shared RPCs. Payment Monitor uses a shared RPC for edits to existing payments. A development rollback fixture verified recalculated earnings, preserved paid hours, replay behavior, and ownership enforcement. The browser test below covered the Gig Tracker and Payment Monitor edit paths.
 
 - Work activation regression covered archive and reactivation, preserved lifetime earnings and the outstanding balance, verified retry behavior, and denied a cross-user archive. The shared operation is available to GigDock sessions.
 
@@ -61,6 +61,12 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 - The independent photographer app discovered the platform API, loaded the same fictional work that appeared in the four GigDock views, and recorded $25 against a $125 balance. GigDock showed $100 outstanding after the receipt. The photographer app then received access denied after revocation, while the balance remained $100 in GigDock.
 
 The latest recorded security advisor run showed zero mutable search-path findings, 12 RLS tables without policies, 15 anonymous-callable definer functions, 54 authenticated-callable definer functions, and one leaked-password protection setting. The private idempotency, grant and audit tables intentionally deny direct access. New anonymous platform RPCs authorize against a hashed, scoped, active solution credential before using any private data. The remainder of the legacy authorization review and the auth configuration assessment are release tasks.
+
+### Five-solution browser verification
+
+Chromium on the development instance verified creation and editing in Gig Tracker, an eight-hour completion at $25 per hour in Work Calendar, $200 in Financial Insights, and a payment created and edited through Payment Monitor. Scoped MCP returned the same $120 outstanding balance after the payment edit. The independent photographer app recorded another $25, and GigDock and MCP agreed on $95 outstanding. Revocation through the Workspace blocked the photographer assignment page with HTTP 403 and preserved the $95 balance in GigDock.
+
+Browser testing exposed two defects. The Gig Tracker save handler no longer checks stale client date counts after the first date is saved. The database still checks for a saved day before draft activation. The photographer app now sends same-origin referrer information so browser form submissions pass the existing origin check. The reference workflow was verified in stages against the same fictional record.
 
 ### Release boundary
 

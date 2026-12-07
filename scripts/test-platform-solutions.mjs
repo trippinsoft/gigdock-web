@@ -29,7 +29,7 @@ async function page(path, expected) {
   for (const match of expected) assert.ok(html.includes(match), `${path} missing ${match}`);
 }
 
-await page("/workspace", ["Financial Insights", "Payment Watchdog", "Work Calendar", "Gig Tracker", "HTTP smoke fixture"]);
+await page("/workspace", ["Financial Insights", "Payment Monitor", "Work Calendar", "Gig Tracker", "HTTP smoke fixture"]);
 await page(`/gigs/${gigId}`, ["Platform HTTP Fixture"]);
 await page("/calendar?month=2026-12", ["Platform HTTP Fixture"]);
 await page("/insights?mode=year&p=2026", ["$200", "$75", "$125"]);

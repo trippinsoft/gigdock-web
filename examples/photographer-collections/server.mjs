@@ -86,7 +86,7 @@ function send(response, status, body, type = 'text/html; charset=utf-8') {
     'cache-control': 'no-store',
     'content-security-policy': "default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     'x-content-type-options': 'nosniff',
-    'referrer-policy': 'no-referrer',
+    'referrer-policy': 'same-origin',
   });
   response.end(body);
 }

@@ -27,14 +27,12 @@ export default function GigEditor({
   companies,
   projects,
   draftDatesEditor,
-  dateCount,
 }: {
   gigId: string;
   initial: GigEditorInitial;
   companies: Company[];
   projects: Project[];
   draftDatesEditor?: React.ReactNode;
-  dateCount: number;
 }) {
   const router = useRouter();
   const isDraft = !initial.active;
@@ -65,10 +63,6 @@ export default function GigEditor({
     setError(null);
     if (!f.title.trim()) {
       setError("Give the gig a title before saving.");
-      return;
-    }
-    if (isDraft && dateCount === 0) {
-      setError("Add and save at least one gig date before saving the gig.");
       return;
     }
     setSaving(true);

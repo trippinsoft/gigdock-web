@@ -84,7 +84,6 @@ export default async function EditGigPage({
         initial={initial}
         companies={companies}
         projects={projects}
-        dateCount={dates.length}
         draftDatesEditor={isDraft ? <GigDatesEditor gigId={id} initial={dates as RawDay[]} payModel={payModel} /> : undefined}
       />
 
