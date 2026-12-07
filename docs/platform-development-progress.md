@@ -49,6 +49,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261207163952 | platform_editor_operations | `sql/platform-editor-operations.sql` |
 | 20261207175219 | platform_restore_financial_history | `sql/platform-restore-financial-history.sql` |
 | 20261207201943 | platform_period_insights | `sql/platform-period-insights.sql` |
+| 20261207204023 | platform_opportunity_publication | `sql/platform-opportunity-publication.sql` |
 
 ### Verification
 
@@ -81,6 +82,12 @@ Period Insights includes archived named work and signed gross and net cash movem
 ### Standalone MCP client verification
 
 The official MCP TypeScript SDK 1.26.0 connected over Streamable HTTP to the local web app configured for development Supabase. Tool discovery returned the five permitted operations. The client created a work record, marked its date worked for four hours at $50, and recorded a $75 payment. A replay returned the original payment ID. The owner revoked the grant, and the same connected client received access denied on a subsequent work-date update. An authenticated owner query confirmed four hours, one payment, $200 earned, and $125 outstanding.
+
+### Release-candidate checks
+
+Chromium verified archived earnings, signed refunds, and occupation filter persistence. Three development discovery redirects pointed to ExtraJobs destinations that returned HTTP 200. A development ingestion fixture exposed draft visibility through the anonymous role. The publication migration restricts public discovery to active, published, nondeleted listings and preserves draft access for authors and curators. The rollback fixture passed after the change. Live RSS and external classification were outside this run. Legacy read-only MCP testing is outside the release gate per the founder.
+
+See the [release runbook](platform-release-runbook.md) for migration sequencing and remaining rollout checks.
 
 ### Release boundary
 
