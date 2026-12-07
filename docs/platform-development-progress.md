@@ -47,6 +47,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261207135247 | platform_preserve_archived_work | `sql/platform-preserve-archived-work.sql` |
 | 20261207162158 | platform_work_activation | `sql/platform-work-activation.sql` |
 | 20261207163952 | platform_editor_operations | `sql/platform-editor-operations.sql` |
+| 20261207175219 | platform_restore_financial_history | `sql/platform-restore-financial-history.sql` |
 
 ### Verification
 
@@ -69,6 +70,12 @@ Chromium on the development instance verified creation and editing in Gig Tracke
 Browser testing exposed two defects. The Gig Tracker save handler no longer checks stale client date counts after the first date is saved. The database still checks for a saved day before draft activation. The photographer app now sends same-origin referrer information so browser form submissions pass the existing origin check. The reference workflow was verified in stages against the same fictional record.
 
 The photographer app also created a booked assignment through the scoped `create_work` capability. Chromium verified that the assignment appeared in Gig Tracker and Work Calendar. A same-date update through `set_work_date` recorded four hours at $50 per hour. Aperture Ledger and Financial Insights both showed $200 earned. After revocation in Workspace, submitting a seven-hour edit from the already-open photographer form returned HTTP 403. The owner’s financial summary remained $200. This required no new database migration.
+
+### Financial release regression
+
+The rollback suite verifies period boundaries for earned gross and received gross/net, lifetime balances for archived gigs, and restoration of work and payments deleted with a gig. The previous restoration revived an independently deleted payment. Restoration now matches the parent deletion timestamp. The test also checks classified versus unclassified earnings at the database level and expense and mileage access for entitled, non-entitled, and expired accounts.
+
+The occupation-specific Insights filter remains unimplemented. Period Insights still exclude archived work from earnings and negative receipts from the cash total. Lifetime work totals preserve historical earnings and account for negative payments. Confirm the period reporting contract before release. The expiry test documents current entitlement behavior, which hides existing expense and mileage records on expiry.
 
 ### Release boundary
 
