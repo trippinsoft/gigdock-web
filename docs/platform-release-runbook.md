@@ -22,8 +22,18 @@ Use the production ledger and PostgreSQL definitions to compare each candidate b
 - The read-only production ledger contained 93 migration entries and zero platform-named entries. In the selected catalog comparison, 32 development objects were absent in production and 13 objects with matching names had different definitions. This comparison covers platform RPCs and tables and selected policies and older RPCs.
 - Production aggregate preflight found zero cross-owner date, payment, or gig-to-project/company links in the joins checked. The OAuth scheme and loopback-host portability check returned zero exceptions. It did not run the full new registration validator against historical registrations.
 - The publication change would exclude 1,957 currently active-flag rows from unauthenticated discovery: 1,111 expired, 790 hidden, and 57 drafts. The probe identified no active-status records in that set.
-- A transaction on development installed the captured production Insights and opportunity visibility definitions, reapplied the candidate migrations for those surfaces, and created fictional work with $200 earned and a $75 payment. Reinstating the production definitions preserved the new rows and reconciled the same totals through the previous Insights contract. The outer transaction rolled back the fixture and temporary definition changes. This was a rehearsal of two migrations against captured production definitions. The full additive chain has yet to be rehearsed on an isolated production-shaped baseline.
+- A transaction on development installed the captured production Insights and opportunity visibility definitions, reapplied the candidate migrations for those surfaces, and created fictional work with $200 earned and a $75 payment. Reinstating the production definitions preserved the new rows and reconciled the same totals through the previous Insights contract. The outer transaction rolled back the fixture and temporary definition changes. This was a rehearsal of two migrations against captured production definitions. A separate isolated rehearsal covers the complete additive chain below.
 - The five-solution HTTP smoke test passed against the local release candidate with a fresh fictional account. The photographer payment changed the outstanding balance from $125 to $100 in GigDock. Revocation denied access and preserved the balance. This run exercised application pages and form submission over HTTP.
+
+## Isolated migration chain
+
+The six recorded production-derived reconstruction statements were applied to an empty, local PGlite database with minimal Supabase Auth and Storage schemas. The run applied all 20 additive migrations in ledger order, then passed all 11 rollback SQL regression files. A separate five-solution data test exercised the Tracker and Calendar reads, period Insights, Payment Monitor, and the scoped operations used by MCP and the photographer app. The independent payment changed $125 outstanding to $100, and revocation blocked the next write.
+
+Rollback restored the previous public function definitions, public function execution grants, and public and Storage policies while retaining the additive schema. The original Insights function still showed $200 earned and a single $75 payment after the rollback. The anonymous role could no longer execute the new external work-write RPC.
+
+To repeat the rehearsal, install `@electric-sql/pglite@0.3.15` into a temporary directory. From the development migration ledger, export the recorded SQL of the six `platform_baseline_*` entries in ledger order as `base1.sql` through `base6.sql` in that directory. Use the directory's absolute path for `GIGDOCK_REHEARSAL_DIR` and run `node scripts/test-platform-release-chain.mjs`. The harness creates an in-memory database and requires no project credentials.
+
+The isolated run covers PostgreSQL behavior with Auth and Storage shims. Managed Supabase Auth, PostgREST, and Storage HTTP behavior are covered by prior development checks. The five-solution HTTP smoke test was run separately on managed development. The isolated rehearsal does not establish that the reconstruction exactly matches current production.
 
 ## Rollout and rollback
 
@@ -31,4 +41,4 @@ After founder authorization, confirm the restore point, apply the reviewed addit
 
 If a release regression requires rollback, restore the previous web deployment and reinstate the captured function and policy definitions and grants. Retain additive columns, grants, audit rows, work dates, and payment data pending review. Confirm that legacy application reads still reconcile before resuming rollout.
 
-Production rollout remains gated on the full schema comparison, full-chain rehearsal, and founder approval. Live RSS processing has an additional budget and fixture dependency.
+Production rollout remains gated on reviewing the current production schema against the migration prerequisites and founder approval. The isolated SQL rehearsal and managed development smoke tests are complete. Live RSS processing has an additional budget and fixture dependency.
