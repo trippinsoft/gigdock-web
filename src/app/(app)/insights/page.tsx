@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getInsights, getPlan } from "@/lib/backoffice";
+import { getInsights, getPlan, getWorkRolesCatalog } from "@/lib/backoffice";
 import { money, shortDate } from "@/lib/format";
 import { EarningsBars, AgingBars, PaidRing, type DonutSeg } from "@/components/app/charts";
 import { PartialReveal, ProBadge } from "@/components/app/pro";
@@ -57,28 +57,31 @@ const AGING = [
   { key: "60+", label: "60+ days", color: "#dc2626", lo: 61, hi: Infinity },
 ];
 
-function hrefFor(mode: Mode, period: string, detail?: Detail) {
+function hrefFor(mode: Mode, period: string, detail?: Detail, role?: string) {
   const q = new URLSearchParams({ mode, p: period });
   if (detail) q.set("detail", detail);
+  if (role) q.set("role", role);
   return `/insights?${q.toString()}`;
 }
 
 export default async function InsightsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string; p?: string; detail?: string }>;
+  searchParams: Promise<{ mode?: string; p?: string; detail?: string; role?: string }>;
 }) {
   const sp = await searchParams;
   const mode: Mode = sp.mode === "month" ? "month" : "year";
   const current = currentPeriod(mode);
-  const plan = await getPlan();
+  const [plan, roles] = await Promise.all([getPlan(), getWorkRolesCatalog()]);
+  const role = sp.role === "unclassified" || roles.some((option) => option.role_key === sp.role)
+    ? sp.role : undefined;
 
   const requested = sp.p && (mode === "year" ? /^\d{4}$/.test(sp.p) : /^\d{4}-\d{2}$/.test(sp.p)) ? sp.p : current;
   const period = plan === "pro" ? requested : current;
   const detail: Detail = sp.detail === "gigs" || sp.detail === "payments" || sp.detail === "status" ? sp.detail : null;
 
   const { start, end, bucket, label, year } = bounds(mode, period);
-  const data = await getInsights(start, end, bucket);
+  const data = await getInsights(start, end, bucket, role);
 
   const status = gigPaymentStatus(data);
   const career = careerPatterns(data);
@@ -108,7 +111,7 @@ export default async function InsightsPage({
     <div className="max-w-6xl">
       <div className="flex items-center justify-between mb-5 gap-4 flex-wrap">
         <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Insights</h1>
-        <InsightsPeriodNav mode={mode} period={period} current={current} plan={plan} />
+        <InsightsPeriodNav mode={mode} period={period} current={current} plan={plan} role={role} roles={roles} />
       </div>
 
       {empty ? (
@@ -133,7 +136,7 @@ export default async function InsightsPage({
                   <div className="text-3xl font-extrabold text-zinc-900 dark:text-zinc-100">{daysWorked}</div>
                   <div className="mt-0.5 text-sm text-zinc-400 dark:text-zinc-500">Days worked</div>
                 </div>
-                <Link href={hrefFor(mode, period, "gigs")} className="group min-w-0">
+                <Link href={hrefFor(mode, period, "gigs", role)} className="group min-w-0">
                   <div className="text-3xl font-extrabold text-blue-600 dark:text-blue-400">{gigsWorked}</div>
                   <div className="mt-0.5 text-sm text-blue-600 dark:text-blue-400 group-hover:underline">
                     Gigs worked <Chevron />
@@ -157,7 +160,7 @@ export default async function InsightsPage({
               )}
             </Card>
 
-            <Link href={hrefFor(mode, period, "payments")} className="block group">
+            <Link href={hrefFor(mode, period, "payments", role)} className="block group">
               <Card className="h-full transition-colors group-hover:border-zinc-300 dark:group-hover:border-zinc-700">
                 <div className="flex items-start justify-between gap-2">
                   <div className="text-sm font-medium text-zinc-700 dark:text-zinc-200">Payments received</div>
@@ -183,7 +186,7 @@ export default async function InsightsPage({
               </Card>
             </Link>
 
-            <Link href={hrefFor(mode, period, "status")} className="block group">
+            <Link href={hrefFor(mode, period, "status", role)} className="block group">
               <Card className="h-full transition-colors group-hover:border-zinc-300 dark:group-hover:border-zinc-700">
                 <div className="flex items-start justify-between gap-2">
                   <div className="text-sm font-medium text-zinc-700 dark:text-zinc-200">Gig payment status</div>
@@ -236,7 +239,7 @@ export default async function InsightsPage({
           </div>
 
           {detail && (
-            <DetailPanel mode={mode} period={period} label={label} detail={detail} data={data} />
+            <DetailPanel mode={mode} period={period} label={label} detail={detail} data={data} role={role} />
           )}
 
           <Card className="mb-4">
@@ -350,14 +353,16 @@ function DetailPanel({
   label,
   detail,
   data,
+  role,
 }: {
   mode: Mode;
+  role?: string;
   period: string;
   label: string;
   detail: Exclude<Detail, null>;
   data: InsightsOverview | null;
 }) {
-  const close = hrefFor(mode, period);
+  const close = hrefFor(mode, period, undefined, role);
   const title =
     detail === "gigs" ? `Gigs worked in ${label}` :
     detail === "payments" ? `Payments received in ${label}` :

@@ -254,13 +254,15 @@ export async function getProjects() {
 export async function getInsights(
   start: string,
   end: string,
-  bucket: "month" | "year" = "month"
+  bucket: "month" | "year" = "month",
+  role?: string,
 ): Promise<InsightsOverview | null> {
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase.rpc("load_insights_overview", {
     p_start_date: start,
     p_end_date: end,
     p_bucket: bucket,
+    ...(role === undefined ? {} : { p_primary_role_key: role === "unclassified" ? "" : role }),
   });
   if (error) throw error;
   return (data as InsightsOverview) ?? null;

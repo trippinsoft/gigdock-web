@@ -47,12 +47,29 @@ BEGIN
   IF totals.gross_earned IS DISTINCT FROM 300 OR totals.remaining IS DISTINCT FROM 225 THEN
     RAISE EXCEPTION 'Archiving changed lifetime financials';
   END IF;
+  PERFORM public.platform_record_payment('refund',work_id,'2026-12-02',-15,-10);
+  summary := public.load_insights_overview('2026-12-01','2027-01-01','month');
+  IF (summary->>'gross_earned')::numeric IS DISTINCT FROM 120
+     OR (summary->>'received')::numeric IS DISTINCT FROM 60
+     OR (summary->>'net_recorded')::numeric IS DISTINCT FROM 50 THEN
+    RAISE EXCEPTION 'Archived work and refund failed period reconciliation: %', summary;
+  END IF;
+  summary := public.load_insights_overview('2026-12-01','2027-01-01','month',occupation);
+  IF (summary->>'gross_earned')::numeric IS DISTINCT FROM 100
+     OR (summary->>'received')::numeric IS DISTINCT FROM 60 THEN
+    RAISE EXCEPTION 'Classified occupation failed period reconciliation';
+  END IF;
+  summary := public.load_insights_overview('2026-12-01','2027-01-01','month','');
+  IF (summary->>'gross_earned')::numeric IS DISTINCT FROM 20
+     OR (summary->>'received')::numeric IS DISTINCT FROM 0 THEN
+    RAISE EXCEPTION 'Unclassified occupation failed period reconciliation';
+  END IF;
   PERFORM public.platform_set_work_active('active',work_id,true);
   PERFORM public.soft_delete_gig(work_id,true);
   IF EXISTS(SELECT 1 FROM public.load_gig_earnings_summary(work_id)) THEN RAISE EXCEPTION 'Deleted work remained in financial summary'; END IF;
   PERFORM public.restore_gig(work_id);
   SELECT * INTO totals FROM public.load_gig_earnings_summary(work_id);
-  IF totals.gross_earned IS DISTINCT FROM 300 OR totals.total_paid IS DISTINCT FROM 75 THEN
+  IF totals.gross_earned IS DISTINCT FROM 300 OR totals.total_paid IS DISTINCT FROM 60 THEN
     RAISE EXCEPTION 'Restore resurrected an independently deleted payment';
   END IF;
 

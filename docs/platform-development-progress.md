@@ -48,6 +48,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261207162158 | platform_work_activation | `sql/platform-work-activation.sql` |
 | 20261207163952 | platform_editor_operations | `sql/platform-editor-operations.sql` |
 | 20261207175219 | platform_restore_financial_history | `sql/platform-restore-financial-history.sql` |
+| 20261207201943 | platform_period_insights | `sql/platform-period-insights.sql` |
 
 ### Verification
 
@@ -75,7 +76,7 @@ The photographer app also created a booked assignment through the scoped `create
 
 The rollback suite verifies period boundaries for earned gross and received gross/net, lifetime balances for archived gigs, and restoration of work and payments deleted with a gig. The previous restoration revived an independently deleted payment. Restoration now matches the parent deletion timestamp. The test also checks classified versus unclassified earnings at the database level and expense and mileage access for entitled, non-entitled, and expired accounts.
 
-The occupation-specific Insights filter remains unimplemented. Period Insights still exclude archived work from earnings and negative receipts from the cash total. Lifetime work totals preserve historical earnings and account for negative payments. Confirm the period reporting contract before release. The expiry test documents current entitlement behavior, which hides existing expense and mileage records on expiry.
+Period Insights includes archived named work and signed gross and net cash movements by payment date. The occupation selector limits earnings and receipts to a role or unclassified work. The historical three-argument RPC remains available and uses the same implementation as the new filtered overload. The rollback test reconciles a $120 December earnings total to $100 of classified work and $20 of unclassified work, and a $75 gross/$60 net receipt with a $15 gross/$10 net refund. The expiry test documents current entitlement behavior, which hides existing expense and mileage records on expiry.
 
 ### Standalone MCP client verification
 
