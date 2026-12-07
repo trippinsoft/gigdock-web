@@ -1,13 +1,6 @@
 import type { MetadataRoute } from "next";
-import { guideSlugs } from "@/lib/guides";
 
 export const SITEMAP_BASE = "https://www.gigdock.co";
-
-export type SitemapOpp = {
-  id: string;
-  updated_at: string | null;
-  match_state: string | null;
-};
 
 /**
  * Google Search Console rejects many valid W3C datetimes (microseconds,
@@ -29,7 +22,7 @@ function xmlEscape(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-/** Core SEO URLs that must ship even if the opportunities query fails. */
+/** Public pages whose canonical URLs are on GigDock. */
 export function staticSitemapEntries(): MetadataRoute.Sitemap {
   return [
     { url: SITEMAP_BASE, changeFrequency: "hourly", priority: 1 },
@@ -41,31 +34,7 @@ export function staticSitemapEntries(): MetadataRoute.Sitemap {
     { url: `${SITEMAP_BASE}/about`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITEMAP_BASE}/app`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITEMAP_BASE}/gigfit`, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITEMAP_BASE}/guides`, changeFrequency: "weekly", priority: 0.7 },
-    ...guideSlugs().map((slug) => ({
-      url: `${SITEMAP_BASE}/guides/${slug}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
   ];
-}
-
-export function buildSitemapEntries(_opps: SitemapOpp[]): MetadataRoute.Sitemap {
-  const entries: MetadataRoute.Sitemap = [];
-  const seen = new Set<string>();
-
-  const add = (entry: MetadataRoute.Sitemap[number]) => {
-    if (seen.has(entry.url)) return;
-    seen.add(entry.url);
-    entries.push(entry);
-  };
-
-  for (const entry of staticSitemapEntries()) add(entry);
-
-  // Casting listings and location SEO belong to ExtraJobs. GigDock retains
-  // its in-app opportunity experience without advertising duplicate URLs.
-
-  return entries;
 }
 
 export function renderSitemapXml(entries: MetadataRoute.Sitemap): string {

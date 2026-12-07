@@ -8,7 +8,7 @@ export const GIG_MODES: { code: string; label: string }[] = [
   { code: "paid", label: "Paid" },
 ];
 
-// status_for_day uses the same vocabulary; 'worked' is the status that earns.
+// Both worked and legacy paid dates represent completed work for earnings.
 export const DAY_STATUSES = GIG_MODES;
 
 export const PAY_TYPES: { code: string; label: string; hint: string }[] = [

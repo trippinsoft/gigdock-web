@@ -1,0 +1,59 @@
+# GigDock platform development progress
+
+## December 7, 2026
+
+Work is based on `trippinsoft/gigdock-web` at `c8641b211eec559562c771875514d897579d3d7d` and targets the existing Supabase branch `platform-development` (`ztktayggiadnnbxbrigw`).
+
+- The branch migration ledger contains 11 entries. Six establish the baseline schema, database code, policies, storage access and reference catalogs. The remaining entries record ownership and storage guards, privileged function grants, atomic OAuth token rotation, payment idempotency and pinned function search paths. These entries establish migration history. The original migration and integration test results still need to be reconciled with the prior conversation.
+- The web `/mcp` endpoint now uses the same Supabase project URL as the other web clients. Configuration checks covered the development project, the existing production URL and missing configuration. A live MCP exchange was outside this verification.
+- The sitemap now lists GigDock's canonical public pages following the ExtraJobs handoff. Redirected guides and casting discovery pages are excluded, and sitemap generation no longer queries opportunities.
+- All six Node test files and five TypeScript library test files pass locally. The Next.js build passed with development Supabase configuration. The generated route manifest and sitemap XML matched the intended endpoints and URLs.
+
+The prior platform conversation was absent from the task attachments. The remaining milestone list, integration test results and any development-only deployment requirements are pending review of that transcript.
+
+## Master handoff implementation
+
+The local Git branch is `platform-development`, based on `main` at `c8641b2`. All applied migrations below target only Supabase project `ztktayggiadnnbxbrigw`. The production aggregate status count showed 20 live legacy paid dates, five with recorded hours. This was a read-only count.
+
+### Milestone checklist
+
+- [x] Harden public OAuth registration, reduce community reporting exposure, and bound public submissions. OAuth quotas are per primary callback host. Feedback inserts now enforce ownership, initial status, and field lengths. Region requests coalesce duplicates over ten minutes. Anonymous public endpoints still lack a trusted per-source rate limit.
+- [x] Support legacy paid dates in the authoritative financial paths exercised by GigDock and MCP. A legacy paid date is completed work. Payments remain separate cash records. Lifetime work financials retain a signed balance for credits and refunds.
+- [x] Implement a shared operation slice for work creation, work-date updates, payment recording and lifetime earnings. An optional primary occupational role preserves unclassified historical work.
+- [x] Add revocable, expiring solution credentials with scoped read and write permissions. Writes record successful target IDs and a request key. The ledger uses a per-grant namespace for external requests.
+- [x] Expose HTTP discovery and a scoped MCP endpoint for the implemented operations. The existing OAuth/MCP endpoint retains its read contract.
+- [x] Connect the four existing work views through the Workspace and prove shared data with an independently built photographer solution.
+- [x] Add per-user Workspace activation and expose recent solution activity. Preserve named archived work when an old client calls the blank-draft discard operation.
+- [ ] Finish the targeted privileged-function review and full regression of previously hardened functions, including ingestion. Rerun the security advisor before release and record retained intentional grants.
+- [ ] Finish archived/restored/deleted combinations, period boundaries, expenses and mileage, and occupational financial filters.
+- [ ] Complete the broader operation catalog, including work lifecycle, date removal, payment edits and company/project management. Existing clients retain their current routes for these flows.
+- [ ] Finish the remaining external-client and production-readiness checks. Production rollout requires a separate authorization.
+
+### Applied development migrations
+
+| Version | Migration | Repository SQL |
+| --- | --- | --- |
+| 20261207130654 | platform_public_access | `sql/platform-public-access.sql` |
+| 20261207130906 | platform_work_operations | `sql/platform-work-operations.sql` |
+| 20261207131140 | platform_submission_guards | `sql/platform-submission-guards.sql` |
+| 20261207131226 | platform_completed_paid_dates | `sql/platform-completed-paid-dates.sql` |
+| 20261207131404 | platform_solution_grants | `sql/platform-solution-grants.sql` |
+| 20261207131956 | platform_solution_scope_discovery | `sql/platform-solution-scope-discovery.sql` |
+| 20261207132048 | platform_asset_replacement | `sql/platform-asset-replacement.sql` |
+| 20261207132526 | platform_scoped_work_writes | `sql/platform-scoped-work-writes.sql` |
+| 20261207132635 | platform_workspace_preferences | `sql/platform-workspace-preferences.sql` |
+| 20261207135247 | platform_preserve_archived_work | `sql/platform-preserve-archived-work.sql` |
+
+### Verification
+
+- Rollback SQL checks covered OAuth redirects, anonymous aggregate permissions, normal feedback submission, ownership restrictions, idempotency, refunds, overpayments, soft-deleted dates, scoped writes and revoked grants.
+- HTTP tests verified discovery, anonymous rejection, four concurrent payment requests converging on one payment, a mismatched replay rejection, scoped MCP parity and the Workspace sign-in gate.
+- Four simultaneous OAuth authorization-code exchanges returned one successful response. Four simultaneous refreshes returned one successful rotation. These checks use the actual development HTTP endpoints and a fictional account.
+- Supabase Storage returned the expected bytes for document and profile asset creation and replacement. Cross-folder uploads and anonymous private document reads were blocked. The fictional files were removed through Storage.
+- The independent photographer app discovered the platform API, loaded the same fictional work that appeared in the four GigDock views, and recorded $25 against a $125 balance. GigDock showed $100 outstanding after the receipt. The photographer app then received access denied after revocation, while the balance remained $100 in GigDock.
+
+The latest recorded security advisor run showed zero mutable search-path findings, 12 RLS tables without policies, 15 anonymous-callable definer functions, 54 authenticated-callable definer functions, and one leaked-password protection setting. The private idempotency, grant and audit tables intentionally deny direct access. New anonymous platform RPCs authorize against a hashed, scoped, active solution credential before using any private data. The remainder of the legacy authorization review and the auth configuration assessment are release tasks.
+
+### Release boundary
+
+Keep the six reconstruction migrations and the development ledger separate from future production changes. Compare function definitions, roles, grants and storage policies against production before generating a production release migration. Use aggregate-only preflight checks for existing cross-user references and legacy OAuth registrations. Record a database restore point and export the current function definitions before rollout. For rollback, restore the prior application version and function definitions while preserving new work and payment rows. Keep additive columns and tables until their contents and active consumers have been reviewed. No production schema changes or deployment have been performed.

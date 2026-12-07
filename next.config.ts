@@ -12,14 +12,16 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!supabaseUrl) return [];
+
     return [
       // Public MCP endpoint on our domain. Proxies to the Supabase Edge
       // Function so AI assistants (Claude, ChatGPT, Cursor) are configured
       // with www.gigdock.co/mcp instead of the raw *.supabase.co URL.
       {
         source: "/mcp",
-        destination:
-          "https://thewnhnbbjendvgezmmx.supabase.co/functions/v1/mcp",
+        destination: new URL("/functions/v1/mcp", supabaseUrl).href,
       },
     ];
   },

@@ -7,8 +7,8 @@
 
 import { createClient } from "@supabase/supabase-js";
 
-export const OAUTH_ISSUER = "https://www.gigdock.co";
-export const MCP_RESOURCE = "https://www.gigdock.co/mcp";
+export const OAUTH_ISSUER = new URL(process.env.GIGDOCK_OAUTH_ORIGIN ?? "https://www.gigdock.co").origin;
+export const MCP_RESOURCE = `${OAUTH_ISSUER}/mcp`;
 
 /** Stateless anon client for OAuth RPCs (no cookies, no session). */
 export function createSupabaseAnon() {
@@ -30,7 +30,7 @@ export function oauthJson(
   payload: unknown,
   extra: Record<string, string> = {}
 ): Response {
-  return new Response(JSON.stringify(payload), {
+  return new Response(status === 204 ? null : JSON.stringify(payload), {
     status,
     headers: {
       "content-type": "application/json",
@@ -45,7 +45,8 @@ export function oauthJson(
 export async function readOauthBody(req: Request): Promise<Record<string, string>> {
   const type = req.headers.get("content-type") ?? "";
   if (type.includes("application/json")) {
-    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    const body: unknown = await req.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return {};
     return Object.fromEntries(
       Object.entries(body).map(([k, v]) => [k, typeof v === "string" ? v : String(v ?? "")])
     );

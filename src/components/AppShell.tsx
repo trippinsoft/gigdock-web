@@ -19,7 +19,10 @@ type NavGroup = { label: string | null; items: NavItem[] };
 // src/app/(app)/layout.tsx passes `hasExtraJobs` down. See buildGroups().
 function buildGroups(hasExtraJobs: boolean): NavGroup[] {
   const groups: NavGroup[] = [
-    { label: null, items: [{ href: "/today", label: "Today", icon: iconHome() }] },
+    { label: null, items: [
+      { href: "/today", label: "Today", icon: iconHome() },
+      { href: "/workspace", label: "Workspace", icon: iconBriefcase() },
+    ] },
   ];
   groups.push({
     label: "Find work",

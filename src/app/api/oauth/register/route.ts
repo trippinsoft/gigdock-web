@@ -4,14 +4,14 @@
 import { createSupabaseAnon, oauthJson } from "@/lib/oauth";
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as {
+  const body = ((await req.json().catch(() => null)) ?? {}) as {
     client_name?: unknown;
     redirect_uris?: unknown;
   };
   const name = typeof body.client_name === "string" ? body.client_name : "MCP client";
-  const uris = Array.isArray(body.redirect_uris)
-    ? body.redirect_uris.filter((u): u is string => typeof u === "string")
-    : [];
+  const uris = Array.isArray(body.redirect_uris) &&
+    body.redirect_uris.every((uri): uri is string => typeof uri === "string")
+    ? body.redirect_uris : [];
 
   const supabase = createSupabaseAnon();
   const { data, error } = await supabase.rpc("oauth_register_client", {
@@ -19,12 +19,15 @@ export async function POST(req: Request) {
     p_redirect_uris: uris,
   });
   if (error) {
+    if (error.message === "rate_limited") {
+      return oauthJson(429, { error: "rate_limited" });
+    }
     const invalid = error.message.includes("invalid_redirect_uris");
-    return oauthJson(400, {
-      error: invalid ? "invalid_redirect_uri" : "invalid_client_metadata",
+    return oauthJson(invalid ? 400 : 500, {
+      error: invalid ? "invalid_redirect_uri" : "server_error",
       error_description: invalid
-        ? "redirect_uris must be 1-10 https:// (or localhost) URLs"
-        : error.message,
+        ? "Provide 1–10 HTTPS or HTTP loopback redirect URIs."
+        : "Client registration failed.",
     });
   }
   const row = data as { client_id: string; client_name: string; redirect_uris: string[] };
