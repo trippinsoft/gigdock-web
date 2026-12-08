@@ -50,6 +50,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261207175219 | platform_restore_financial_history | `sql/platform-restore-financial-history.sql` |
 | 20261207201943 | platform_period_insights | `sql/platform-period-insights.sql` |
 | 20261207204023 | platform_opportunity_publication | `sql/platform-opportunity-publication.sql` |
+| 20261208130343 | platform_pilot_access | `sql/platform-pilot-access.sql` |
 
 ### Verification
 

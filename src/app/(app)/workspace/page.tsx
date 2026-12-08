@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase-server";
 import { revokeSolution, setWorkspaceSolution } from "./actions";
 import GrantForm from "./GrantForm";
@@ -25,6 +26,8 @@ const activityLabel: Record<string, string> = {
 
 export default async function WorkspacePage() {
   const supabase = await createSupabaseServer();
+  const { data: access } = await supabase.rpc("platform_can_access_workspace");
+  if (access !== true) notFound();
   const [grantResult, preferenceResult, activityResult] = await Promise.all([
     supabase.rpc("platform_list_solution_grants"),
     supabase.from("platform_workspace_preferences").select("solution_key,enabled"),

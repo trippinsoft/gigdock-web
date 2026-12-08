@@ -37,6 +37,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ ope
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return reply(401, { error: "authentication_required" });
+  const { data: access } = await supabase.rpc("platform_can_access_workspace");
+  if (access !== true) return reply(403, { error: "forbidden" });
   if (!spec.rpc) {
     let query = supabase.from("gigs").select("work_id:id,title,start_date,end_date,primary_role_key")
       .eq("user_id", user.id).eq("active", true).is("deleted_at", null).order("id").limit(100);

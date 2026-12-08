@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { createSupabaseServer } from "@/lib/supabase-server";
 import AppShell from "@/components/AppShell";
 import {
   getSessionUser,
@@ -61,12 +62,14 @@ export default async function AppLayout({
     }
   }
 
-  const [plan, hasExtraJobs] = await Promise.all([
+  const supabase = await createSupabaseServer();
+  const [plan, hasExtraJobs, workspace] = await Promise.all([
     getPlan(),
     hasExtraJobsBackground(),
+    supabase.rpc("platform_can_access_workspace"),
   ]);
   return (
-    <AppShell userEmail={user.email} plan={plan} hasExtraJobs={hasExtraJobs}>
+    <AppShell userEmail={user.email} plan={plan} hasExtraJobs={hasExtraJobs} hasWorkspace={workspace.data === true}>
       {children}
     </AppShell>
   );

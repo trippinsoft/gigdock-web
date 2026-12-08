@@ -17,11 +17,11 @@ type NavGroup = { label: string | null; items: NavItem[] };
 // The "Find work" group is only surfaced when the caller's
 // extrajobs_background connection is enabled; the layout at
 // src/app/(app)/layout.tsx passes `hasExtraJobs` down. See buildGroups().
-function buildGroups(hasExtraJobs: boolean): NavGroup[] {
+function buildGroups(hasExtraJobs: boolean, hasWorkspace: boolean): NavGroup[] {
   const groups: NavGroup[] = [
     { label: null, items: [
       { href: "/today", label: "Today", icon: iconHome() },
-      { href: "/workspace", label: "Workspace", icon: iconBriefcase() },
+      ...(hasWorkspace ? [{ href: "/workspace", label: "Workspace", icon: iconBriefcase() }] : []),
     ] },
   ];
   groups.push({
@@ -79,6 +79,7 @@ export default function AppShell({
   userEmail,
   plan = "free",
   hasExtraJobs = false,
+  hasWorkspace = false,
 }: {
   children: React.ReactNode;
   userEmail?: string | null;
@@ -88,12 +89,13 @@ export default function AppShell({
    *  group and its Opportunities entry are omitted from the rail /
    *  mobile menu. */
   hasExtraJobs?: boolean;
+  hasWorkspace?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const supabase = createSupabaseBrowser();
-  const GROUPS = buildGroups(hasExtraJobs);
+  const GROUPS = buildGroups(hasExtraJobs, hasWorkspace);
 
   async function signOut() {
     setMenuOpen(false);

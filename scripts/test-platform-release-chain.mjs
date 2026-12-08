@@ -62,13 +62,14 @@ const baselinePolicies=new Map((await policies()).map(p=>[p.name,p.definition]))
 const prerequisites=(await readdir(root+"/sql/release-prerequisites")).sort().map(f=>"sql/release-prerequisites/"+f);
 const progress=await readFile(root+"/docs/platform-development-progress.md","utf8");
 const files=[...prerequisites,...[...progress.matchAll(/\| \d{14} \| platform_[a-z_]+ \| `(sql\/platform-[^\x60]+\.sql)` \|/g)].map(m=>m[1])];
-assert.equal(files.length,20);
+assert.equal(files.length,21);
 const migrationStatements = [];
 for (const file of files) {
   const sql = await readFile(join(root, file), "utf8");
   migrationStatements.push(`-- ${file}\n${sql.trimEnd()}`);
   await run(file, sql);
 }
+await run("open isolated test fixture access", "UPDATE platform.pilot_settings SET restricted=false WHERE singleton;");
 const tests=(await readdir(root+"/sql/tests")).filter(x=>x.endsWith(".sql")).sort();
 for(const file of tests) await run(file,await readFile(root+"/sql/tests/"+file,"utf8"));
 await run("five-solution data contracts and scoped revocation",`
@@ -106,7 +107,9 @@ END $$;
 ROLLBACK;
 `);
 
-const undoDefinitions=[];
+const undoDefinitions=[
+  "DROP TRIGGER guard_pilot_solution_grant ON platform.solution_grants;",
+];
 for(const f of await functions()) {
   const old=baselineFunctions.get(f.name);
   if(old?.definition!==f.definition && old) undoDefinitions.push(old.definition+";");

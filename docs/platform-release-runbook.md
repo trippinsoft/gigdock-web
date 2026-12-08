@@ -50,3 +50,11 @@ After founder authorization, confirm the restore point, apply the reviewed addit
 If a release regression requires rollback, restore the previous web deployment and reinstate the captured function and policy definitions and grants. Retain additive columns, grants, audit rows, work dates, and payment data pending review. Confirm that legacy application reads still reconcile before resuming rollout.
 
 The production schema preflight, isolated SQL rehearsal, and managed development smoke tests are complete. A controlled production rollout requires explicit founder approval. Live RSS processing has an additional budget and fixture dependency.
+
+## Pilot activation
+
+The pilot migration starts with the allowlist enforced and empty. After confirming the current production recovery point, allowlist only the founder-designated account. Resolve it to the confirmed Supabase Auth UUID and verify the lookup returns exactly one active account. Keep the public capability manifest available for discovery. Workspace and signed-in platform operation routes check account eligibility server-side. Grant issuance, token discovery, and scoped RPC execution also check eligibility in PostgreSQL. Removing an account from the pilot denies its existing tokens.
+
+With fictional accounts, the managed development regression verified eligible access, denial of grant issuance to an ineligible account, and denial of already-issued tokens after removing eligibility. The local isolated rehearsal applied 21 migrations, ran 12 SQL regression files, and restored the previous function definitions, grants and policies while preserving work and payments. The updated web candidate passed TypeScript checks.
+
+The production rollback deployment is `dpl_A8aWHE2h34oDRqUx6VVcLnxnsAv7`. The current database restore point still requires confirmation. The production web deploy and pilot activation remain pending.
