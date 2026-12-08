@@ -1,0 +1,8 @@
+/* Preserve the original calculator, including when the enhancement's
+ broad legacy selector marks the calculator itself as original-revenue. */
+#creator-revenue .new-revenue{display:block!important;width:100%;min-width:0;box-sizing:border-box}
+#creator-revenue .revenue-tabs button:nth-child(2){display:none!important}
+#creator-revenue .revenue-tabs button:first-child{flex:1}
+#creator-revenue .new-revenue label input{width:100%;max-width:100%;box-sizing:border-box}
+@media(max-width:480px){#creator-revenue .new-revenue{padding:16px}#creator-revenue .revenue-results{grid-template-columns:repeat(2,minmax(0,1fr))}#creator-revenue .revenue-results strong{font-size:20px;overflow-wrap:anywhere}#creator-revenue .new-revenue input[type=range]{min-height:32px}}
+.gd-fixed-policy{font-size:12px;color:#50647c;margin:12px 0 0}

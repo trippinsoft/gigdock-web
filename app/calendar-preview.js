@@ -1,0 +1,22 @@
+'use client';
+import {useEffect,useState,useRef} from 'react';
+import {createPortal} from 'react-dom';
+const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function Calendar({records}){
+ const [month,setMonth]=useState(new Date(2026,11,1)),[selected,setSelected]=useState('2026-12-06');
+ const y=month.getFullYear(),m=month.getMonth(),start=new Date(y,m,1-new Date(y,m,1).getDay()),last=new Date(y,m+1,0),count=Math.ceil((new Date(y,m,1).getDay()+last.getDate())/7)*7;
+ const entries=records.map(r=>({...r,key:fmt(new Date(r.date+' 2026'))})),chosen=entries.filter(r=>r.key===selected);
+ function shift(n){setMonth(new Date(y,m+n,1));setSelected(null)}
+ function tone(r){return r.status==='Booked'?'booked':r.status==='Paid'?'paid':r.status==='Availability check'?'availability':'worked'}
+ return <div className="gd-calendar">
+ <div className="gd-cal-toolbar"><strong>{month.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</strong><div className="gd-cal-nav"><button aria-label="Previous month" onClick={()=>shift(-1)}>‹</button><button onClick={()=>{setMonth(new Date(2026,11,1));setSelected('2026-12-06')}}>Today</button><button aria-label="Next month" onClick={()=>shift(1)}>›</button></div></div>
+ <div className="gd-cal-grid">{days.map(d=><div className="gd-cal-dow" key={d}>{d}</div>)}{Array.from({length:count},(_,i)=>{const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),key=fmt(d),items=entries.filter(r=>r.key===key);return <button key={key} className={'gd-cal-day'+(d.getMonth()!==m?' outside':'')+(selected===key?' selected':'')} aria-pressed={selected===key} aria-label={d.toDateString()+', '+items.length+' work records'} onClick={()=>setSelected(key)}><span className={'gd-cal-date'+(key==='2026-12-06'?' today':'')}>{d.getDate()}</span>{items.slice(0,3).map((r,j)=><span key={j} className={'gd-cal-chip '+tone(r)} title={r.name+' · '+r.status}>{r.name}</span>)}{items.length>3&&<small>+{items.length-3} more</small>}</button>})}</div>
+ <div className="gd-cal-legend"><span><i className="booked"/>Booked</span><span><i className="worked"/>Worked / outstanding</span><span><i className="paid"/>Paid</span></div>
+ {selected&&<div className="gd-cal-detail"><div className="gd-cal-toolbar"><strong>{new Date(selected+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</strong><button onClick={()=>setSelected(null)} aria-label="Close day details">×</button></div>{chosen.length?chosen.map((r,i)=><div className="gd-cal-detailrow" key={i}><span><b>{r.name}</b><small>{r.role} · {r.status}</small></span><b>{r.amount}</b></div>):<p>No work scheduled for this day.</p>}</div>}
+ <p className="gd-cal-note">Sample calendar · select a day to inspect work records. Full schedule below.</p></div>
+}
+export default function CalendarPreview(){const [mounts,setMounts]=useState([]),previous=useRef(''),nodes=useRef(new Map()),counter=useRef(0);
+ useEffect(()=>{function scan(){const live=[];document.querySelectorAll('.panel > .titlebar > strong').forEach(h=>{if(h.textContent.trim()!=='Work schedule')return;const panel=h.closest('.panel'),table=panel.querySelector('table.detailtable');if(!table)return;let entry=nodes.current.get(panel);if(!entry||!entry.node.isConnected){const node=document.createElement('div');node.className='gd-calendar-slot';panel.insertBefore(node,table);entry={node,id:++counter.current};nodes.current.set(panel,entry)}const records=Array.from(table.querySelectorAll('tbody tr')).map(tr=>{const t=tr.querySelectorAll('td');return t.length===4?{name:t[0].querySelector('b')?.textContent||'',role:t[0].querySelector('.muted')?.textContent||'',date:t[1].textContent,amount:t[2].textContent,status:t[3].textContent}:null}).filter(Boolean);live.push({...entry,records})});for(const [panel,entry] of nodes.current){if(!live.some(x=>x.id===entry.id)){entry.node.remove();nodes.current.delete(panel)}}const signature=JSON.stringify(live.map(({id,records})=>[id,records]));if(signature!==previous.current){previous.current=signature;setMounts(live)}}const observer=new MutationObserver(scan);observer.observe(document.body,{childList:true,subtree:true,characterData:true});scan();return()=>{observer.disconnect();for(const entry of nodes.current.values())entry.node.remove();nodes.current.clear();previous.current=''}},[]);
+ return mounts.map(({node,id,records})=>createPortal(<Calendar records={records}/>,node,String(id)))
+}
