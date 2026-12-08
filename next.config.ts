@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+if (process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2" &&
+    (process.env.VERCEL_ENV !== "preview" ||
+      process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://ztktayggiadnnbxbrigw.supabase.co")) {
+  throw new Error("Build gigdock-v2 only as a Vercel preview against development Supabase.");
+}
+
 const nextConfig: NextConfig = {
   async headers() {
     return [

@@ -17,3 +17,9 @@ Repeat the original request key with the same input to retry a write. Use a fres
 The scoped MCP endpoint at `POST /api/platform/v1/mcp` uses the same credential and schemas. `tools/list` shows the grant's permitted tools. It supports stateless JSON responses and requires a manually provisioned solution credential. The legacy `/mcp` endpoint continues to use its existing OAuth and read-only tools.
 
 See the [photographer example](../examples/photographer-collections/README.md) for an independently built solution that consumes only discovery and the HTTP operations.
+
+## Reference solution operations
+
+The [creator quickstart](platform-creator-quickstart.md) covers discovery, scoped credentials, revocation, and a runnable collections client. Workspace reference screens use the same HTTP operation paths with their signed-in session. Third-party backends use a scoped bearer credential.
+
+The reference suite adds `list_outstanding_work` and `get_period_financials` under `financials:read`, `list_payments` under `payments:read`, `edit_payment` under `payments:edit`, and `list_work_dates` under `work_dates:read`. A negative `record_payment` amount represents a correction. The versioned manifest is the source for exact request and response schemas.

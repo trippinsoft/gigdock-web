@@ -2,6 +2,17 @@ const date = { type: "string", format: "date" } as const;
 const id = { type: "string", format: "uuid" } as const;
 const requestKey = { type: "string", minLength: 1, maxLength: 200 } as const;
 const money = { type: "number" } as const;
+const nullableText = { type: ["string", "null"] };
+const nullableMoney = { type: ["number", "null"] };
+const paymentFields = {
+  request_key: requestKey, gig_id: id, pay_date: date, gross_pay: money,
+  net_pay: money, notes: { type: "string", maxLength: 4000 },
+};
+const requiredPaymentFields = ["request_key", "gig_id", "pay_date", "gross_pay"];
+
+function rows(properties: Record<string, Property>) {
+  return { type: "array", items: schema(properties, Object.keys(properties)) };
+}
 
 type Property = {
   type?: string | string[];
@@ -42,6 +53,64 @@ export function validPlatformInput(
 }
 
 export const platformOperations = {
+  create_hosted_solution: {
+    rpc: "platform_create_hosted_solution",
+    externalRpc: "platform_solution_create_hosted_solution",
+    scope: "solutions:write",
+    description: "Create a private hosted collections solution draft from an idea. The preview opens in Workspace. The creator can enable a share link there.",
+    input: schema({
+      request_key: requestKey, title: { type: "string", minLength: 1, maxLength: 100 },
+      description: { type: "string", maxLength: 500 }, template: { enum: ["collections"] },
+    }, ["request_key", "title", "description", "template"]),
+    output: schema({ solution_id: id, preview_path: { type: "string" } }, ["solution_id", "preview_path"]),
+  },
+  get_period_financials: {
+    rpc: "platform_get_period_financials",
+    externalRpc: "platform_solution_period_financials",
+    scope: "financials:read",
+    description: "Read gross earned, signed cash received, recorded net, and work-period outstanding for [start_date,end_date). An empty role selects unclassified work.",
+    input: schema({ start_date: date, end_date: date, bucket: { enum: ["month", "year"] },
+      primary_role_key: { type: "string" } }, ["start_date", "end_date", "bucket"]),
+    output: schema({ gross_earned: money, gross_received: money, net_recorded: money,
+      net_complete_payments: money, payment_count: money, outstanding: money },
+      ["gross_earned", "gross_received", "net_recorded", "net_complete_payments", "payment_count", "outstanding"]),
+  },
+  list_outstanding_work: {
+    rpc: "platform_list_outstanding_work",
+    externalRpc: "platform_solution_list_outstanding_work",
+    scope: "financials:read",
+    description: "List owned work with a positive outstanding gross balance. Includes archived work. Paginate by last work_id.",
+    input: schema({ after: id }, []),
+    output: rows({ work_id: id, title: { type: "string" }, company: nullableText,
+      gross_earned: money, total_paid: money, remaining: money }),
+  },
+  list_payments: {
+    rpc: "platform_list_payments",
+    externalRpc: "platform_solution_list_payments",
+    scope: "payments:read",
+    description: "List recorded receipts and corrections for owned work, including net pay when known. Paginate by last payment_id.",
+    input: schema({ gig_id: id, after: id }, ["gig_id"]),
+    output: rows({ payment_id: id, pay_date: date, gross_pay: nullableMoney, net_pay: nullableMoney,
+      notes: nullableText, payment_method: nullableText }),
+  },
+  edit_payment: {
+    rpc: "platform_edit_payment",
+    externalRpc: "platform_solution_edit_payment",
+    scope: "payments:edit",
+    description: "Replace the date, amounts, and notes on an owned receipt. Omitted net pay and notes are cleared.",
+    input: schema({ ...paymentFields, payment_id: id }, [...requiredPaymentFields, "payment_id"]),
+    output: schema({ payment_id: id }, ["payment_id"]),
+  },
+  list_work_dates: {
+    rpc: "platform_list_work_dates",
+    externalRpc: "platform_solution_list_work_dates",
+    scope: "work_dates:read",
+    description: "List owned work dates from start_date inclusive to end_date exclusive. Paginate by last work_date_id.",
+    input: schema({ start_date: date, end_date: date, after: id }, ["start_date", "end_date"]),
+    output: rows({ work_date_id: id, work_id: id, title: { type: "string" }, date,
+      status: nullableText, hours: nullableMoney }),
+  },
+
   set_work_active: {
     rpc: "platform_set_work_active",
     description: "Archive or reactivate an owned work record. Historical earnings, payments, and dates are preserved.",
@@ -75,11 +144,8 @@ export const platformOperations = {
     rpc: "platform_record_payment",
     externalRpc: "platform_solution_record_payment",
     scope: "payments:write",
-    description: "Record a gross cash receipt against owned work. Net pay is optional.",
-    input: schema({
-      request_key: requestKey, gig_id: id, pay_date: date, gross_pay: money,
-      net_pay: money, notes: { type: "string", maxLength: 4000 },
-    }, ["request_key", "gig_id", "pay_date", "gross_pay"]),
+    description: "Record a cash receipt or a negative correction against owned work. Net pay is optional.",
+    input: schema(paymentFields, requiredPaymentFields),
     output: schema({ payment_id: id }, ["payment_id"]),
   },
   get_work_financials: {

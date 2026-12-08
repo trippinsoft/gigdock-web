@@ -58,3 +58,15 @@ The pilot migration starts with the allowlist enforced and empty. After confirmi
 With fictional accounts, the managed development regression verified eligible access, denial of grant issuance to an ineligible account, and denial of already-issued tokens after removing eligibility. The local isolated rehearsal applied 21 migrations, ran 12 SQL regression files, and restored the previous function definitions, grants and policies while preserving work and payments. The updated web candidate passed TypeScript checks.
 
 The production rollback deployment is `dpl_A8aWHE2h34oDRqUx6VVcLnxnsAv7`. The current database restore point still requires confirmation. The production web deploy and pilot activation remain pending.
+
+## Production pilot activated
+
+The founder confirmed the December 8 physical backup at 07:07:46 UTC and authorized a direct production rollout. Supabase recorded the ordered 21 migrations and confirmed pilot membership in the single deployment migration `20261208143931_platform_controlled_release`. The allowlist is restricted to the designated tester. A non-pilot ID was denied. A rollback-only production fixture verified a single $75 payment after retry, $200 gross earned, $125 outstanding and revocation of write access.
+
+Vercel built commit `4d5423ec9ba2329377cf2fe8bb8b59cc76d3384d` for production as `dpl_9xY3vXQkva55x4rXF5QHaAuE9XcP`. It reached Ready and was assigned to the production aliases. Live HTTP checks passed for the sign-in page, the signed-out Workspace redirect, capability discovery, anonymous API and MCP rejection, and the ExtraJobs locations redirect and destination. The founder later confirmed that the designated pilot account successfully opened Workspace and Payment Monitor in production.
+
+## GigDock v2 draft
+
+Use the GitHub branch `gigdock-v2` for ongoing draft changes. Vercel builds that branch as a Preview in the existing GigDock project. The branch-scoped Preview configuration uses the development Supabase project `ztktayggiadnnbxbrigw`, with service-role access and Stripe billing disabled. Its stable branch URL is `https://gigdock-web-git-gigdock-v2-gig-dock.vercel.app`.
+
+Verify the deployment target is Preview, check that it picked up the pushed commit, and test the changed route using a development account before handing off. The draft build rejects a production target or a different database. Production promotion and additive database changes are separate release actions requiring founder authorization.

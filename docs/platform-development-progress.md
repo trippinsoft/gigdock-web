@@ -51,6 +51,9 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261207201943 | platform_period_insights | `sql/platform-period-insights.sql` |
 | 20261207204023 | platform_opportunity_publication | `sql/platform-opportunity-publication.sql` |
 | 20261208130343 | platform_pilot_access | `sql/platform-pilot-access.sql` |
+| 20261208151513 | platform_reference_operations | `sql/platform-reference-operations.sql` |
+| 20261208171323 | platform_hosted_solutions | `sql/platform-hosted-solutions.sql` |
+| 20261208210403 | platform_assistant_reads | `sql/platform-assistant-reads.sql` |
 
 ### Verification
 
@@ -93,3 +96,54 @@ See the [release runbook](platform-release-runbook.md) for migration sequencing 
 ### Release boundary
 
 Keep the six reconstruction migrations and the development ledger separate from future production changes. Compare function definitions, roles, grants and storage policies against production before generating a production release migration. Use aggregate-only preflight checks for existing cross-user references and legacy OAuth registrations. Record a database restore point and export the current function definitions before rollout. For rollback, restore the prior application version and function definitions while preserving new work and payment rows. Keep additive columns and tables until their contents and active consumers have been reviewed. No production schema changes or deployment have been performed.
+
+## API-only Workspace reference solutions
+
+Development migration `20261208151513_platform_reference_operations` adds paginated payment history, outstanding work and work-date reads, scoped payment edits, and period financial totals. The existing editor and public payment edit use the same database operation. Existing Insights and its public projection share a single period calculation.
+
+The Workspace links to four reference screens whose work and payment data flows use the public HTTP API. Payment Monitor reviews outstanding work and records, edits, and corrects receipts. Work Calendar lists a month and edits a work date. Gig Tracker lists active work and creates an hourly assignment with an initial booked date. Financial Insights shows monthly financial totals. The existing application views remain available, including fuller gig editing and reporting.
+
+The browser test verified these screens through their public HTTP requests. A fictional assignment earned $200, received a $75 payment, then the payment was edited to $100 and offset by a $25 correction. The ending outstanding balance was $125. The separate creator quickstart discovered the operation and read the same $125 using a bearer token. The quickstart returned HTTP 403 after revocation. The isolated rehearsal passed the full 22-migration chain and 13 SQL regressions.
+
+Creator onboarding now includes a [quickstart](platform-creator-quickstart.md) for HTTP and MCP and a runnable client. Manual tokens remain the connection method. A hosted OAuth consent flow and feature parity with the older full Gig Tracker and reporting screens remain open. These changes are on development.
+
+## Hosted solution creation and private sharing
+
+- [x] Create and preview a private collections solution from Workspace.
+- [x] Create the same draft with the scoped HTTP or MCP operation.
+- [x] Share with an unlisted link. A signed-in pilot member explicitly adds the solution and sees their own balances without exchanging tokens.
+- [x] Disable the link to block new installations. Installed copies remain usable until their owners remove them. Removing a copy leaves work and payments intact.
+- [x] Verify the hosted flow in Chromium with two fictional development accounts and the scoped MCP endpoint.
+- [ ] Expand beyond the collections template. Add creator profiles and a submission flow for a curated marketplace.
+- [ ] Build a first-party assistant for querying work and drafting record updates. Require confirmation before executing a proposed write. Reuse the same operations and permissions when adding solution creation to the assistant.
+
+Development migration `20261208171323` adds private draft and installation tables and the `solutions:write` scope. The collections template uses the same balance calculation as Payment Monitor. Its configuration contains a title and description. The share page contains only that metadata and the template name. The link is unlisted and anyone who receives it can view the description. Keep personal and customer information out of the description. The local rehearsal passed 23 incremental migrations and 14 SQL regressions, including financial regressions. The hosted regression also passed on development Supabase in a rolled-back transaction. Production was untouched.
+
+Chromium showed $200 outstanding in the creator’s preview and $100 in the recipient’s installed copy. A signed-out visitor could see template metadata. After the creator disabled the link it returned 404, while the existing installation still loaded. Removing the installation blocked access to that copy. MCP tool discovery returned the draft operation for a draft-only connection. An identical replay returned the same draft. Next.js built successfully using a local font fixture after the default build could not reach Google Fonts.
+
+## Workspace assistant
+
+- [x] Add a pilot-gated assistant at `/workspace/assistant` for outstanding balances, new gross payment receipts, and private collections drafts.
+- [x] Reuse the same authenticated HTTP operations as the reference solutions. The assistant uses built-in request matching with no model provider or paid infrastructure.
+- [x] Require users to choose the work and payment date, review the gross amount, and separately confirm the write. Retrying from the same review reuses the original idempotency key.
+- [x] Give the assistant the same collections draft operation available via MCP. Creators preview the private draft and enable sharing separately from Workspace.
+
+This first release supports a limited set of requests. For payment prompts, GigDock may suggest a dollar amount, but requires the user to select the exact gig and payment date. An open-ended model integration, more work and payment actions, additional templates, creator profiles, and marketplace submission remain open.
+
+Chromium verified a $200 gross receivable against development Supabase, checked that reviewing a $75 receipt wrote nothing, then dropped the first successful write response. Retrying preserved the original request and produced exactly one receipt. Both the assistant and the private draft showed the new $125 balance. The seven Node test files, TypeScript checks, and local release rehearsal passed. The local Next.js build used the existing font fixture to avoid fetching Google Fonts.
+
+## Assistant and Builder
+
+GigDock Assistant is available from the main navigation for pilot users. It answers balance questions, records receipts, and reviews updates to existing availability-checked, booked, or worked dates on active gigs. Work-date review shows the current and proposed status and hours. Confirmation uses the existing idempotent `set_work_date` operation and updates the records used by Work Calendar and financial reporting.
+
+GigDock Builder at `/workspace/builder` owns template creation, creator previews, and share controls. Owner links returned by existing HTTP and MCP clients still work and redirect to Builder. Installed solutions open in Workspace. Builder offers a `solutions:write` connection for an external AI client, with revocation available in Workspace. In-app model credits and other templates remain future work.
+
+Chromium verified the split against development Supabase. The assistant showed a four-to-five-hour change before confirmation and left the first value intact until save. The resulting balance was $250 at $50 per hour. Builder created and shared a draft. Its draft-only MCP connection exposed one tool, and the returned legacy preview URL redirected to Builder. The Node tests, TypeScript check, and local migration rehearsal passed.
+
+## Assistant read-only MCP parity
+
+Development migration `20261208210403` shares the five original MCP reads with authenticated Workspace sessions. Pilot and ownership checks apply to the new session entry point. The original MCP tool names and tokens still work. The rollback test compares all five outputs and verifies a $200 earning, $75 receipt, $125 outstanding balance, denied cross-account gig lookup, and no anonymous execute grant.
+
+The Assistant can show earnings and receipts, look up pay by company or gig title, explain a gig’s day-by-day pay, filter work records, and show outstanding balances. It recognizes common date phrases and ISO ranges, compares two periods, and carries the previous query into date follow-ups. Asking for outstanding balances including archived gigs uses the existing platform balance list. Request matching runs locally without an external model. It covers these supported requests and their common variations.
+
+Chromium verified company matching, a per-gig pay breakdown, a two-month comparison, a year follow-up, missing-date filtering, and outstanding balances against development Supabase. All eight Node test files and the local migration rehearsal passed. The development SQL parity test used fictional data and rolled back.

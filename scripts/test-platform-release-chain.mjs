@@ -21,7 +21,7 @@ CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
 CREATE SCHEMA extensions; CREATE EXTENSION pgcrypto SCHEMA extensions; CREATE EXTENSION pg_trgm SCHEMA extensions;
 CREATE SCHEMA auth;
 CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb DEFAULT '{}');
-CREATE FUNCTION auth.uid() RETURNS uuid STABLE LANGUAGE sql AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+CREATE FUNCTION auth.uid() RETURNS uuid STABLE LANGUAGE sql AS $$ SELECT coalesce(nullif(current_setting('request.jwt.claim.sub',true),''), nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid $$;
 CREATE FUNCTION auth.email() RETURNS text STABLE LANGUAGE sql AS $$ SELECT nullif(current_setting('request.jwt.claim.email',true),'') $$;
 CREATE FUNCTION auth.jwt() RETURNS jsonb STABLE LANGUAGE sql AS $$ SELECT coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}') $$;
 CREATE SCHEMA storage;
@@ -62,7 +62,7 @@ const baselinePolicies=new Map((await policies()).map(p=>[p.name,p.definition]))
 const prerequisites=(await readdir(root+"/sql/release-prerequisites")).sort().map(f=>"sql/release-prerequisites/"+f);
 const progress=await readFile(root+"/docs/platform-development-progress.md","utf8");
 const files=[...prerequisites,...[...progress.matchAll(/\| \d{14} \| platform_[a-z_]+ \| `(sql\/platform-[^\x60]+\.sql)` \|/g)].map(m=>m[1])];
-assert.equal(files.length,21);
+assert.equal(files.length,24);
 const migrationStatements = [];
 for (const file of files) {
   const sql = await readFile(join(root, file), "utf8");

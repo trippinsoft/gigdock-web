@@ -12,7 +12,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ ope
   const spec = platformOperations[operation as keyof typeof platformOperations];
 
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return reply(403, { error: "invalid_origin" });
+  const url = new URL(request.url);
+  const host = request.headers.get("host");
+  // Next can reconstruct request.url with the listener host under next dev.
+  const requestOrigin = host ? `${url.protocol}//${host}` : url.origin;
+  if (origin && origin !== requestOrigin) return reply(403, { error: "invalid_origin" });
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
     return reply(415, { error: "expected_json" });
   }

@@ -31,7 +31,7 @@ export async function middleware(request: NextRequest) {
 
   // Authenticated back-office surfaces — require a signed-in user, and bounce
   // guests to login with a return path so they land back where they were.
-  const APP_PREFIXES = ["/gigs", "/today", "/calendar", "/payments", "/insights", "/documents", "/profile"];
+  const APP_PREFIXES = ["/gigs", "/today", "/calendar", "/payments", "/insights", "/documents", "/profile", "/workspace"];
   const inAppSurface = APP_PREFIXES.some((p) => request.nextUrl.pathname.startsWith(p));
   if (inAppSurface) {
     if (!user) {
@@ -96,5 +96,7 @@ export const config = {
     "/insights/:path*",
     "/documents/:path*",
     "/profile/:path*",
+    "/workspace/:path*",
+    "/share/:path*",
   ],
 };

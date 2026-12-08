@@ -4,14 +4,18 @@ import { useActionState } from "react";
 import { grantSolution } from "./actions";
 
 const permissions = [
+  ["solutions:write", "Create private solution drafts"],
   ["work:read", "Read work records"],
   ["work:write", "Create work records"],
+  ["work_dates:read", "Read work dates"],
   ["work_dates:write", "Add and update work dates"],
   ["financials:read", "Read work earnings and balances"],
+  ["payments:read", "Read payment history"],
+  ["payments:edit", "Edit existing payments"],
   ["payments:write", "Record payments"],
 ] as const;
 
-export default function GrantForm() {
+export default function GrantForm({ builder = false }: { builder?: boolean }) {
   const [result, submit, pending] = useActionState(grantSolution, {});
   return (
     <form action={submit} className="mt-4 space-y-3">
@@ -19,14 +23,14 @@ export default function GrantForm() {
         Solution name
         <input name="name" required maxLength={100} className="mt-1 block rounded-md border border-current/30 px-3 py-2" />
       </label>
-      <fieldset>
+      {builder ? <input type="hidden" name="scope" value="solutions:write" /> : <fieldset>
         <legend className="text-sm font-medium">Permissions</legend>
         {permissions.map(([scope, label]) => (
           <label key={scope} className="mt-2 flex items-center gap-2 text-sm">
             <input name="scope" type="checkbox" value={scope} /> {label}
           </label>
         ))}
-      </fieldset>
+      </fieldset>}
       <button disabled={pending} className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
         {pending ? "Creating access…" : "Create access token"}
       </button>

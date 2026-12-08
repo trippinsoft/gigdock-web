@@ -21,7 +21,10 @@ function buildGroups(hasExtraJobs: boolean, hasWorkspace: boolean): NavGroup[] {
   const groups: NavGroup[] = [
     { label: null, items: [
       { href: "/today", label: "Today", icon: iconHome() },
-      ...(hasWorkspace ? [{ href: "/workspace", label: "Workspace", icon: iconBriefcase() }] : []),
+      ...(hasWorkspace ? [
+        { href: "/workspace", label: "Workspace", icon: iconBriefcase() },
+        { href: "/workspace/assistant", label: "GigDock Assistant", icon: iconSearch() },
+      ] : []),
     ] },
   ];
   groups.push({
@@ -110,6 +113,7 @@ export default function AppShell({
   const isActive = (item: NavItem) => {
     // Alerts has its own primary nav entry even though its existing route
     // remains under /settings. Don't highlight Settings at the same time.
+    if (item.href === "/workspace" && pathname === "/workspace/assistant") return false;
     if (item.href === "/settings" && pathname.startsWith("/settings/alerts")) return false;
     const bases = [item.match ?? item.href].flat();
     return bases.some((base) => pathname === base || pathname.startsWith(base + "/"));
