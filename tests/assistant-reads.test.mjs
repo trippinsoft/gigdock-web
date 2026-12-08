@@ -22,3 +22,17 @@ test("looks up companies, filtered gig lists and outstanding amounts", () => {
   assert.equal(planAssistantRead("Which gigs still owe me money?", undefined, today)[0].operation, "get_outstanding");
   assert.deepEqual(planAssistantRead("Delete everything", undefined, today), []);
 });
+
+test("validates compound model output and rejects write or unbounded plans", async () => {
+  const {parseAssistantPlan} = await import("../src/lib/assistant-reads.ts");
+  const valid = [
+    {operation:"get_earnings",start:"2026-11-01",end:"2026-11-30"},
+    {operation:"get_earnings",start:"2026-12-01",end:"2026-12-31"},
+    {operation:"get_outstanding"},
+  ];
+  assert.deepEqual(parseAssistantPlan(JSON.stringify({plans:valid})).plans,valid);
+  assert.equal(parseAssistantPlan('{"plans":[{"operation":"record_payment","amount":75}]}'),null);
+  assert.equal(parseAssistantPlan('{"plans":[{"operation":"get_earnings","start":"2026-02-29"}]}'),null);
+  assert.equal(parseAssistantPlan('{"plans":[{"operation":"list_gigs","owner_id":"someone"}]}'),null);
+  assert.equal(parseAssistantPlan(JSON.stringify({plans:Array(5).fill(valid[0])})),null);
+});

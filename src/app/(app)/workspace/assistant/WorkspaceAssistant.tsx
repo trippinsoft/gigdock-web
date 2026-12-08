@@ -6,7 +6,7 @@ import { money } from "@/lib/format";
 import { callPlatform, listPlatformRows } from "@/lib/platform-client";
 import { assistantIntent, followingDate, paymentAmount, suggestedPaymentAmount, workDateHours, workDateStatus, workDateStatuses, type WorkDateStatus } from "@/lib/workspace-assistant";
 
-import { planAssistantRead, type ReadPlan } from "@/lib/assistant-reads";
+import { parseAssistantPlan, planAssistantRead, type ReadPlan } from "@/lib/assistant-reads";
 import AssistantReadResult, { type ReadResult } from "./AssistantReadResult";
 
 type Work = { work_id: string; title: string; start_date?: string | null };
@@ -28,7 +28,7 @@ const field = "mt-1 block w-full rounded-md border border-current/25 bg-transpar
 const primary = "rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50";
 const secondary = "rounded-md border border-current/25 px-3 py-2 text-sm disabled:opacity-50";
 
-export default function WorkspaceAssistant() {
+export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?: boolean }) {
   const [prompt, setPrompt] = useState("");
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState<Reply>();
@@ -37,7 +37,8 @@ export default function WorkspaceAssistant() {
   const [busy, setBusy] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const lock = useRef(false);
-  const previousRead = useRef<ReadPlan | undefined>(undefined);
+  const previousReads = useRef<ReadPlan[]>([]);
+  const [notice, setNotice] = useState("");
 
   async function run(action: () => Promise<void>, failure: string) {
     if (lock.current) return;
@@ -68,7 +69,7 @@ export default function WorkspaceAssistant() {
       const { data } = await response.json() as { data: ReadResult };
       return { plan, result: data };
     }));
-    previousRead.current = plans.at(-1);
+    previousReads.current = plans;
     setReply({ kind: "read", results });
   }
 
@@ -81,6 +82,7 @@ export default function WorkspaceAssistant() {
   function ask(text: string) {
     if (!text.trim() || review || lock.current) return;
     setQuestion(text.trim());
+    setNotice("");
     setPrompt("");
     setReply(undefined);
     void run(async () => {
@@ -100,7 +102,29 @@ export default function WorkspaceAssistant() {
       } else if (intent === "builder") {
         setReply({ kind: "builder" });
       } else {
-        const plans = planAssistantRead(text, previousRead.current);
+        if (haikuPilot) {
+          try {
+            const today = new Intl.DateTimeFormat("sv-SE").format(new Date());
+            const response = await fetch("/api/platform/assistant/plan", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ prompt: text, previous: previousReads.current, today }),
+            });
+            if (response.ok) {
+              const plan = parseAssistantPlan(await response.text());
+              if (plan) {
+                if (plan.plans.length) await read(plan.plans, /\barchived\b/i.test(text));
+                if (plan.clarification) setNotice(plan.clarification);
+                return;
+              }
+            }
+            setNotice(response.status === 429
+              ? "The AI pilot allowance has been used. Basic queries are still available."
+              : "The AI pilot is unavailable. Basic queries are still available.");
+          } catch {
+            setNotice("The AI pilot is unavailable. Basic queries are still available.");
+          }
+        }
+        const plans = planAssistantRead(text, previousReads.current.at(-1));
         if (plans.length) await read(plans, /\barchived\b/i.test(text));
         else setReply({ kind: "help" });
       }
@@ -187,6 +211,7 @@ export default function WorkspaceAssistant() {
       {question && <p className="ml-auto w-fit rounded-xl bg-zinc-100 px-4 py-2 dark:bg-zinc-800">{question}</p>}
       {busy && <p role="status">{review ? "Saving…" : "Looking that up…"}</p>}
       {error && <p role="alert" className="text-red-700 dark:text-red-400">{error}</p>}
+      {notice && <p role="status" className="text-sm">{notice}</p>}
       {reply && (
         <section aria-label="Assistant response" className="space-y-3 rounded-xl border border-current/20 p-5">
           {reply.kind === "help" && <p>Try asking about earnings last year, pay from a company, missing gig details, or outstanding balances. You can also record a payment or update a work date.</p>}

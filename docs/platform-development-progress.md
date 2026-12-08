@@ -54,6 +54,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261208151513 | platform_reference_operations | `sql/platform-reference-operations.sql` |
 | 20261208171323 | platform_hosted_solutions | `sql/platform-hosted-solutions.sql` |
 | 20261208210403 | platform_assistant_reads | `sql/platform-assistant-reads.sql` |
+| 20261208231014 | platform_assistant_pilot_budget | `sql/platform-assistant-pilot-budget.sql` |
 
 ### Verification
 
@@ -147,3 +148,9 @@ Development migration `20261208210403` shares the five original MCP reads with a
 The Assistant can show earnings and receipts, look up pay by company or gig title, explain a gig’s day-by-day pay, filter work records, and show outstanding balances. It recognizes common date phrases and ISO ranges, compares two periods, and carries the previous query into date follow-ups. Asking for outstanding balances including archived gigs uses the existing platform balance list. Request matching runs locally without an external model. It covers these supported requests and their common variations.
 
 Chromium verified company matching, a per-gig pay breakdown, a two-month comparison, a year follow-up, missing-date filtering, and outstanding balances against development Supabase. All eight Node test files and the local migration rehearsal passed. The development SQL parity test used fictional data and rolled back.
+
+## Haiku read-planning pilot
+
+The GigDock Vision preview sends a bounded user question, local date, and up to four previous read plans to Claude Haiku 4.5 over Vercel AI Gateway using deployment OIDC. It validates up to four returned plans against the existing read contracts. GigDock's database supplies all amounts and records. Existing payment and work-date paths still use separate review and confirmation.
+
+The development migration `20261208231014` adds a one-time allowance of 400 model call reservations. Each reservation is consumed before dispatch, including on failure. Requests are limited to a 6,000-byte serialized input and 420 generated tokens. At the verified Gateway list pricing of $1 per million input and $5 per million output tokens, the conservative limit is below the approved $10. The allowance never resets automatically. Unknown responses or unavailable AI fall back to the existing query parser and display a notice. No model call can be made through production routes.

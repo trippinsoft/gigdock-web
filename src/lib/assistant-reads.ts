@@ -8,6 +8,51 @@ export type ReadPlan = {
   filter?: "payments_due" | "missing_payment" | "missing_dates";
 };
 
+const allowedFields = {
+  get_earnings: ["start", "end"],
+  get_earnings_by_company: ["start", "end", "company"],
+  get_gig_financials: ["gig_id"],
+  list_gigs: ["search", "filter"],
+  get_outstanding: ["start", "end"],
+} as const;
+const filters = new Set(["payments_due", "missing_payment", "missing_dates"]);
+
+function validDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+export function validAssistantRead(value: unknown): value is ReadPlan {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const plan = value as Record<string, unknown> & { operation?: unknown };
+  if (typeof plan.operation !== "string" || !Object.hasOwn(allowedFields, plan.operation)) return false;
+  const operation = plan.operation as ReadPlan["operation"];
+  const fields: readonly string[] = allowedFields[operation];
+  for (const [key, item] of Object.entries(plan)) {
+    if (key === "operation") continue;
+    if (!fields.includes(key) || typeof item !== "string" || !item.trim() || item.length > 200) return false;
+    if ((key === "start" || key === "end") && !validDate(item)) return false;
+    if (key === "filter" && !filters.has(item)) return false;
+    if (key === "gig_id" && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(item)) return false;
+  }
+  if (operation === "get_gig_financials" && !plan.gig_id) return false;
+  if (operation === "get_earnings_by_company" && (typeof plan.company !== "string" || plan.company.trim().length < 2)) return false;
+  return typeof plan.start !== "string" || typeof plan.end !== "string" || plan.start <= plan.end;
+}
+
+export function parseAssistantPlan(text: string): { plans: ReadPlan[]; clarification?: string } | null {
+  try {
+    const value = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/gi, ""));
+    if (!value || !Array.isArray(value.plans) || value.plans.length > 4 || !value.plans.every(validAssistantRead)) return null;
+    const clarification = typeof value.clarification === "string" ? value.clarification.trim().slice(0, 240) : undefined;
+    if (!value.plans.length && !clarification) return null;
+    return { plans: value.plans, clarification };
+  } catch {
+    return null;
+  }
+}
+
 const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
 function dateString(year: number, month: number, day: number) {
