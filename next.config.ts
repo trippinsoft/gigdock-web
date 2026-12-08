@@ -19,9 +19,14 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    if (!supabaseUrl) return [];
+    const visionDraft = process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2" ||
+      process.env.GIGDOCK_VISION_BUILD === "1";
+    const beforeFiles = visionDraft
+      ? [{ source: "/", destination: "/vision-site/index.html" }]
+      : [];
+    if (!supabaseUrl) return { beforeFiles, afterFiles: [] };
 
-    return [
+    return { beforeFiles, afterFiles: [
       // Public MCP endpoint on our domain. Proxies to the Supabase Edge
       // Function so AI assistants (Claude, ChatGPT, Cursor) are configured
       // with www.gigdock.co/mcp instead of the raw *.supabase.co URL.
@@ -29,7 +34,7 @@ const nextConfig: NextConfig = {
         source: "/mcp",
         destination: new URL("/functions/v1/mcp", supabaseUrl).href,
       },
-    ];
+    ] };
   },
   async redirects() {
     return [

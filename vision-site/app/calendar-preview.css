@@ -1,0 +1,31 @@
+/* Full-width section titles, readable supporting paragraphs; preserve hero layout. */
+.head{max-width:none!important;width:100%}
+.head h2{max-width:none!important}
+.head>p{max-width:850px}
+.gd-calendar{margin:14px 0 16px;min-width:0}
+.gd-cal-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.gd-cal-nav{display:flex;gap:4px}
+.gd-cal-toolbar button{border:1px solid #d5e0eb;background:white;color:#243d58;border-radius:6px;padding:4px 8px;font-size:12px;min-height:28px;cursor:pointer}
+.gd-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #dce5ef;border-radius:9px;overflow:hidden;background:#fff}
+.gd-cal-dow{text-align:center;font-size:11px;font-weight:650;color:#64748b;padding:7px 0;background:#f8fafc;border-bottom:1px solid #dce5ef}
+.gd-cal-day{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;min-height:66px;min-width:0;border:0;border-right:1px solid #e7edf4;border-bottom:1px solid #e7edf4;border-radius:0;background:white;color:#334155;padding:4px;text-align:left;cursor:pointer}
+.gd-cal-day:nth-child(7n){border-right:0}
+.gd-cal-day.outside{background:#f8fafc;color:#a5b2c0}
+.gd-cal-day.selected{box-shadow:inset 0 0 0 2px #1778e7;background:#f1f7ff}
+.gd-cal-day:hover{background:#edf5ff}
+.gd-cal-date{font-size:11px;font-weight:600;align-self:flex-start;min-width:19px;text-align:center;line-height:19px}
+.gd-cal-date.today{background:#1778e7;color:white;border-radius:50%}
+.gd-cal-chip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:3px;padding:2px 3px;font-size:10px;line-height:1.3;color:#263a26}
+.gd-cal-chip.booked,.gd-cal-legend i.booked{background:#fcd34d}
+.gd-cal-chip.worked,.gd-cal-legend i.worked{border:1px solid #8dca4a;background:#f8fff0}
+.gd-cal-chip.paid,.gd-cal-legend i.paid{background:#8dca4a}
+.gd-cal-chip.availability{border:1px solid #fcd34d;background:transparent}
+.gd-cal-legend{display:flex;gap:10px;flex-wrap:wrap;margin:9px 0;font-size:10px;color:#52677e}
+.gd-cal-legend span{display:flex;align-items:center;gap:4px}
+.gd-cal-legend i{width:12px;height:9px;border-radius:2px}
+.gd-cal-detail{padding:10px 12px;border:1px solid #dce5ef;border-radius:8px;background:#f8fafc;font-size:12px}
+.gd-cal-detail .gd-cal-toolbar{margin:0}
+.gd-cal-detailrow{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e0e8f0;padding:7px 0}
+.gd-cal-detailrow small{display:block;color:#64748b}
+.gd-cal-detail p,.gd-cal-note{font-size:11px;color:#64748b;margin:6px 0 0}
+@media(max-width:620px){.gd-cal-day{min-height:49px;padding:2px}.gd-cal-chip{font-size:8px;padding:1px}.gd-cal-dow{font-size:9px}.gd-cal-date{font-size:10px;line-height:16px;min-width:16px}}

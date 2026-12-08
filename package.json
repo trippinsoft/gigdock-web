@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/build-vision-draft.mjs",
     "build": "next build",
     "start": "next start",
     "test:pricing": "node --experimental-strip-types --test tests/founding-offer.test.mjs",

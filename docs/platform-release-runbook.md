@@ -70,3 +70,11 @@ Vercel built commit `4d5423ec9ba2329377cf2fe8bb8b59cc76d3384d` for production as
 Use the GitHub branch `gigdock-v2` for ongoing draft changes. Vercel builds that branch as a Preview in the existing GigDock project. The branch-scoped Preview configuration uses the development Supabase project `ztktayggiadnnbxbrigw`, with service-role access and Stripe billing disabled. Its stable branch URL is `https://gigdock-web-git-gigdock-v2-gig-dock.vercel.app`.
 
 Verify the deployment target is Preview, check that it picked up the pushed commit, and test the changed route using a development account before handing off. The draft build rejects a production target or a different database. Production promotion and additive database changes are separate release actions requiring founder authorization.
+
+### Vision homepage and canonical draft URL
+
+The original 18 source files of Vercel deployment `dpl_rJkAJfBA4se2qYJXm9DcKYaoByuH` were recovered byte-for-byte and archived in `gigdock-vision-source` at `e75c6e1`. That branch disables Vercel auto-deployment.
+
+The `gigdock-v2` build exports the Vision site in isolation, serves it at the preview homepage, and links to the existing authenticated Workspace, Assistant, and Builder. Preview assets are placed under `/vision-site`. Builds outside the draft branch continue to serve their existing homepage. Use `GIGDOCK_VISION_BUILD=1 npm run build` to rehearse the combined site locally.
+
+The intended draft address is `https://gigdock-vision.vercel.app`. After each validated draft build, verify the Vision alias points at it. The original immutable Vision deployment remains the rollback target for the alias.

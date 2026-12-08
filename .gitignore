@@ -41,3 +41,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated standalone vision export
+/vision-site/.next/
+/vision-site/out/
+/public/vision-site/
