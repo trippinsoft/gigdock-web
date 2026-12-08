@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { readFile, readdir } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -63,7 +63,12 @@ const prerequisites=(await readdir(root+"/sql/release-prerequisites")).sort().ma
 const progress=await readFile(root+"/docs/platform-development-progress.md","utf8");
 const files=[...prerequisites,...[...progress.matchAll(/\| \d{14} \| platform_[a-z_]+ \| `(sql\/platform-[^\x60]+\.sql)` \|/g)].map(m=>m[1])];
 assert.equal(files.length,20);
-for(const file of files) await run(file,await readFile(root+"/"+file,"utf8"));
+const migrationStatements = [];
+for (const file of files) {
+  const sql = await readFile(join(root, file), "utf8");
+  migrationStatements.push(`-- ${file}\n${sql.trimEnd()}`);
+  await run(file, sql);
+}
 const tests=(await readdir(root+"/sql/tests")).filter(x=>x.endsWith(".sql")).sort();
 for(const file of tests) await run(file,await readFile(root+"/sql/tests/"+file,"utf8"));
 await run("five-solution data contracts and scoped revocation",`
@@ -117,6 +122,13 @@ for(const p of await policies()) {
     if(old) undoDefinitions.push(old);
   }
 }
+for (const table of ["gig_payments", "gigs", "projects", "documents", "gig_dates", "companies"]) {
+  undoDefinitions.push(`DROP TRIGGER platform_owned_links ON public.${table};`);
+}
+undoDefinitions.push(
+  "ALTER TABLE public.feedback DROP CONSTRAINT feedback_submission_bounds;",
+  "ALTER TABLE public.beta_signups DROP CONSTRAINT beta_signup_submission_bounds;",
+);
 await run("candidate data survives rollback of functions, grants and policies",`
 INSERT INTO auth.users(id,email) VALUES ('d72b6d84-85c0-49d9-bf62-e515b78b58b4','local-chain@example.invalid');
 SET ROLE authenticated;
@@ -140,4 +152,23 @@ DO $$ DECLARE summary jsonb; BEGIN
 END $$;
 RESET ROLE;
 `);
+for (const current of await functions()) {
+  const baseline = baselineFunctions.get(current.name);
+  if (baseline) {
+    assert.equal(current.definition, baseline.definition, current.name);
+    assert.equal(current.grants, baseline.grants, current.name);
+  }
+}
+assert.deepEqual(new Map((await policies()).map((policy) => [policy.name, policy.definition])), baselinePolicies);
+console.log("PASS restored baseline function definitions, execution grants, and policies");
+
+const outputDir = process.env.GIGDOCK_REHEARSAL_OUTPUT_DIR;
+if (outputDir) {
+  assert.ok(isAbsolute(outputDir), "Set an absolute rehearsal output path.");
+  await mkdir(outputDir, { recursive: true });
+  await Promise.all([
+    writeFile(join(outputDir, "upgrade.sql"), `-- Ordered additive release SQL. Production execution requires founder authorization.\nBEGIN;\n${migrationStatements.join("\n\n")}\nCOMMIT;\n`),
+    writeFile(join(outputDir, "rollback.sql"), `-- Restore prior behavior while retaining additive tables and records.\nBEGIN;\nSET LOCAL check_function_bodies = false;\n${undoDefinitions.join("\n")}\nCOMMIT;\n`),
+  ]);
+}
 await db.close();

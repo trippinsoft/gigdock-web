@@ -35,10 +35,18 @@ To repeat the rehearsal, install `@electric-sql/pglite@0.3.15` into a temporary 
 
 The isolated run covers PostgreSQL behavior with Auth and Storage shims. Managed Supabase Auth, PostgREST, and Storage HTTP behavior are covered by prior development checks. The five-solution HTTP smoke test was run separately on managed development. The isolated rehearsal does not establish that the reconstruction exactly matches current production.
 
+## Final production preflight
+
+A December 8 read-only catalog comparison matched all 1,087 checked entries against the rehearsed baseline. The comparison included public table columns, constraints, triggers, indexes, views, function bodies and configuration, execution grants for the application roles, and public and Storage policies. Production runs PostgreSQL 17.6 and has the required Auth and Storage helpers, three roles and three buckets. The platform schema is absent as expected. The document ownership check found zero mismatches in links to gigs, dates, projects, and payments.
+
+Set `GIGDOCK_REHEARSAL_OUTPUT_DIR` to have the rehearsal emit the exact ordered `upgrade.sql` and the data-preserving `rollback.sql`. An additional isolated run applied both emitted files and passed the SQL suite and balance preservation checks. Rollback removes six new ownership triggers and two new submission constraints, restores the previous function and policy definitions and execution grants, and retains the additive tables and records. The production migration ledger is outside these generated SQL files. Record deployed migration versions through the approved deployment method and verify the ledger before and after application.
+
+The preflight covered the release prerequisites. It performed no production writes and made no deployment. Capture and confirm a current restore point immediately before any authorized rollout.
+
 ## Rollout and rollback
 
 After founder authorization, confirm the restore point, apply the reviewed additive SQL, then deploy the matching web commit to a limited cohort. Verify the published ExtraJobs flow, complete a scoped work and payment scenario, and reconcile earnings and cash receipts.
 
 If a release regression requires rollback, restore the previous web deployment and reinstate the captured function and policy definitions and grants. Retain additive columns, grants, audit rows, work dates, and payment data pending review. Confirm that legacy application reads still reconcile before resuming rollout.
 
-Production rollout remains gated on reviewing the current production schema against the migration prerequisites and founder approval. The isolated SQL rehearsal and managed development smoke tests are complete. Live RSS processing has an additional budget and fixture dependency.
+The production schema preflight, isolated SQL rehearsal, and managed development smoke tests are complete. A controlled production rollout requires explicit founder approval. Live RSS processing has an additional budget and fixture dependency.
