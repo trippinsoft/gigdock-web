@@ -2,8 +2,9 @@ import { parseAssistantPlan, validAssistantRead } from "@/lib/assistant-reads";
 import { createSupabaseServer } from "@/lib/supabase-server";
 
 const instruction = `Translate a GigDock user's work-data question into JSON: {"plans":[...],"clarification":"optional brief follow-up"}.
-Use up to four independent read plans, one for each part of the request. Supported plans and argument keys:
-- {"operation":"get_earnings","start":"YYYY-MM-DD","end":"YYYY-MM-DD"} for gross earnings or payments received.
+Use only the reads needed to answer, up to four. Do not add unrelated checks or narrate what you will do. Supported plans and argument keys:
+- {"operation":"get_earnings","start":"YYYY-MM-DD","end":"YYYY-MM-DD"} for gross earnings. Add "focus":"received" for cash received or "focus":"gigs" to count distinct gigs worked. A worked-gig count never needs payment data.
+- {"operation":"get_best_month","start":"YYYY-MM-DD","end":"YYYY-MM-DD"} for highest earning month in a calendar year. Use one plan for the full year. If no year specified use current calendar year.
 - {"operation":"get_outstanding","start":"YYYY-MM-DD","end":"YYYY-MM-DD"} for amounts still owed.
 - {"operation":"get_earnings_by_company","company":"name or gig title","start":"YYYY-MM-DD","end":"YYYY-MM-DD"} for pay by company, client or gig name.
 - {"operation":"list_gigs","search":"title or company","filter":"payments_due|missing_payment|missing_dates"} for gig discovery.
@@ -30,6 +31,9 @@ export async function POST(request: Request) {
   const content: unknown = await new Response(raw).json().catch(() => null);
   if (!content || typeof content !== "object" || !("prompt" in content) || typeof content.prompt !== "string"
     || !content.prompt.trim() || content.prompt.length > 500) return reply(400, { error: "invalid_prompt" });
+  const facts = "facts" in content ? content.facts : undefined;
+  if (facts !== undefined && (!Array.isArray(facts) || !facts.length || facts.length > 4 ||
+      facts.some((fact) => typeof fact !== "string" || fact.length > 260))) return reply(400, { error: "invalid_facts" });
   const previous = "previous" in content && Array.isArray(content.previous) ? content.previous.filter(validAssistantRead).slice(-4) : [];
   const localDate = "today" in content && typeof content.today === "string" && /^20\d{2}-\d{2}-\d{2}$/.test(content.today)
     ? content.today : new Date().toISOString().slice(0, 10);
@@ -40,10 +44,10 @@ export async function POST(request: Request) {
   const credential = process.env.VERCEL_OIDC_TOKEN || request.headers.get("x-vercel-oidc-token");
   if (!credential) return reply(503, { error: "model_unavailable" });
   const payload = JSON.stringify({
-    model: "anthropic/claude-haiku-4.5", max_tokens: 420, temperature: 0,
+    model: "anthropic/claude-haiku-4.5", max_tokens: facts ? 150 : 420, temperature: 0,
     messages: [
-      { role: "system", content: instruction },
-      { role: "user", content: JSON.stringify({ question: content.prompt, previous, localDate }) },
+      { role: "system", content: facts ? "Answer the question directly in one or two short sentences using only the supplied facts. Include the figures exactly as written. Do not guess, offer next steps, use Markdown, or describe your process." : instruction },
+      { role: "user", content: JSON.stringify(facts ? { question: content.prompt, facts } : { question: content.prompt, previous, localDate }) },
     ],
   });
   if (Buffer.byteLength(payload, "utf8") > 6000) return reply(400, { error: "request_too_long" });
@@ -61,6 +65,15 @@ export async function POST(request: Request) {
     if (!response.ok) return reply(503, { error: "model_unavailable" });
     const output = await response.json();
     const text = output.choices?.[0]?.message?.content;
+    if (facts && typeof text === "string" && text.trim() && text.length <= 500) {
+      const numbers = (value: string): string[] => value.match(/\$?\d[\d,]*(?:\.\d+)?/g) ?? [];
+      const expected = numbers(facts.join(" "));
+      const actual = numbers(text);
+      if (expected.every((value) => actual.includes(value)) && actual.every((value) => expected.includes(value))) {
+        return reply(200, { answer: text.trim() });
+      }
+      return reply(422, { error: "unverified_answer" });
+    }
     const plan = typeof text === "string" ? parseAssistantPlan(text) : null;
     return plan ? reply(200, plan) : reply(503, { error: "model_unavailable" });
   } catch {

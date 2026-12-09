@@ -6,8 +6,8 @@ import { money } from "@/lib/format";
 import { callPlatform, listPlatformRows } from "@/lib/platform-client";
 import { assistantIntent, followingDate, paymentAmount, suggestedPaymentAmount, workDateHours, workDateStatus, workDateStatuses, type WorkDateStatus } from "@/lib/workspace-assistant";
 
-import { parseAssistantPlan, planAssistantRead, type ReadPlan } from "@/lib/assistant-reads";
-import AssistantReadResult, { type ReadResult } from "./AssistantReadResult";
+import { directAssistantRead, parseAssistantPlan, planAssistantRead, type ReadPlan } from "@/lib/assistant-reads";
+import AssistantReadResult, { answerFact, EarningsComparison, type ReadResult } from "./AssistantReadResult";
 
 type Work = { work_id: string; title: string; start_date?: string | null };
 type Balance = Work & { remaining: number; company: string | null };
@@ -17,7 +17,7 @@ type Review =
   | { kind: "workDate"; key: string; gig: Work; date: string; status: WorkDateStatus; hours: number; before: SavedDate };
 type Reply =
   | { kind: "help" }
-  | { kind: "read"; results: { plan: ReadPlan; result: ReadResult }[] }
+  | { kind: "read"; results: { plan: ReadPlan; result: ReadResult }[]; answer?: string }
   | { kind: "payment"; work: Work[]; amount: string }
   | { kind: "workDate"; work: Work[] }
   | { kind: "builder" }
@@ -55,8 +55,8 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
     }
   }
 
-  async function read(plans: ReadPlan[], includeArchived = false) {
-    const results = await Promise.all(plans.map(async (plan) => {
+  async function read(plans: ReadPlan[], includeArchived = false, prompt = "") {
+    const results = await Promise.all(plans.map(async (plan): Promise<{ plan: ReadPlan; result: ReadResult }> => {
       if (includeArchived && plan.operation === "get_outstanding" && !plan.start && !plan.end) {
         const balances = await listPlatformRows<Balance>("list_outstanding_work", "work_id");
         const items = balances.map((gig) => ({ ...gig, id: gig.work_id, outstanding: gig.remaining }));
@@ -71,6 +71,20 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
     }));
     previousReads.current = plans;
     setReply({ kind: "read", results });
+    if (haikuPilot && prompt && results.every(({ plan, result }) => !result.error && plan.operation !== "list_gigs")) {
+      try {
+        const response = await fetch("/api/platform/assistant/plan", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, facts: results.map(({ plan, result }) => answerFact(plan, result)) }),
+        });
+        if (response.ok) {
+          const { answer } = await response.json();
+          if (typeof answer === "string") setReply({ kind: "read", results, answer });
+        }
+      } catch {
+        // The verified result is already visible.
+      }
+    }
   }
 
   function explainGig(id: string, title: string) {
@@ -102,6 +116,11 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
       } else if (intent === "builder") {
         setReply({ kind: "builder" });
       } else {
+        const direct = directAssistantRead(text);
+        if (direct) {
+          await read([direct], false, text);
+          return;
+        }
         if (haikuPilot) {
           try {
             const today = new Intl.DateTimeFormat("sv-SE").format(new Date());
@@ -112,8 +131,8 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
             if (response.ok) {
               const plan = parseAssistantPlan(await response.text());
               if (plan) {
-                if (plan.plans.length) await read(plan.plans, /\barchived\b/i.test(text));
-                if (plan.clarification) setNotice(plan.clarification);
+                if (plan.plans.length) await read(plan.plans, /\barchived\b/i.test(text), text);
+                if (plan.clarification && !plan.plans.length) setNotice(plan.clarification);
                 return;
               }
             }
@@ -216,9 +235,13 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
         <section aria-label="Assistant response" className="space-y-3 rounded-xl border border-current/20 p-5">
           {reply.kind === "help" && <p>Try asking about earnings last year, pay from a company, missing gig details, or outstanding balances. You can also record a payment or update a work date.</p>}
           {reply.kind === "builder" && <p>Create and share solutions in <Link className="underline" href="/workspace/builder">GigDock Builder</Link>.</p>}
-          {reply.kind === "read" && <div className={reply.results.length > 1 ? "grid gap-5 sm:grid-cols-2" : ""}>
+          {reply.kind === "read" && <div className="space-y-4">
+            {reply.answer && <p className="font-medium">{reply.answer}</p>}
+            <EarningsComparison entries={reply.results} />
             {reply.results.map(({ plan, result }, index) => (
-              <AssistantReadResult key={index} result={result} plan={plan} onGig={explainGig} busy={busy} />
+              <AssistantReadResult key={index} result={result} plan={plan} onGig={explainGig} busy={busy} narrated={!!reply.answer}
+                compact={plan.operation === "get_earnings" && !result.error &&
+                  reply.results.filter((entry) => entry.plan.operation === "get_earnings" && !entry.result.error).length > 1} />
             ))}
           </div>}
           {(reply.kind === "payment" || reply.kind === "workDate") && reply.work.length === 0 && <p>Add a gig before recording a payment.</p>}

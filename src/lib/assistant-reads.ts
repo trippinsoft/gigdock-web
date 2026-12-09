@@ -1,5 +1,6 @@
 export type ReadPlan = {
-  operation: "get_earnings" | "get_earnings_by_company" | "get_gig_financials" | "list_gigs" | "get_outstanding";
+  operation: "get_best_month" | "get_earnings" | "get_earnings_by_company" | "get_gig_financials" | "list_gigs" | "get_outstanding";
+  focus?: "gigs" | "received";
   start?: string;
   end?: string;
   company?: string;
@@ -9,7 +10,8 @@ export type ReadPlan = {
 };
 
 const allowedFields = {
-  get_earnings: ["start", "end"],
+  get_best_month: ["start", "end"],
+  get_earnings: ["start", "end", "focus"],
   get_earnings_by_company: ["start", "end", "company"],
   get_gig_financials: ["gig_id"],
   list_gigs: ["search", "filter"],
@@ -33,9 +35,12 @@ export function validAssistantRead(value: unknown): value is ReadPlan {
     if (key === "operation") continue;
     if (!fields.includes(key) || typeof item !== "string" || !item.trim() || item.length > 200) return false;
     if ((key === "start" || key === "end") && !validDate(item)) return false;
+    if (key === "focus" && item !== "gigs" && item !== "received") return false;
     if (key === "filter" && !filters.has(item)) return false;
     if (key === "gig_id" && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(item)) return false;
   }
+  if (operation === "get_best_month" && (!plan.start || !plan.end ||
+      Date.parse(String(plan.end)) - Date.parse(String(plan.start)) > 366 * 86400000)) return false;
   if (operation === "get_gig_financials" && !plan.gig_id) return false;
   if (operation === "get_earnings_by_company" && (typeof plan.company !== "string" || plan.company.trim().length < 2)) return false;
   return typeof plan.start !== "string" || typeof plan.end !== "string" || plan.start <= plan.end;
@@ -91,11 +96,29 @@ function dateWindow(text: string, today: Date): Pick<ReadPlan, "start" | "end"> 
   return undefined;
 }
 
+export function directAssistantRead(prompt: string, today = new Date()): ReadPlan | undefined {
+  if (/\b(?:and|also|then|or|versus)\b/i.test(prompt)) return;
+  const window = dateWindow(prompt, today);
+  const year = today.getFullYear();
+  const range = { start: `${year}-01-01`, end: `${year}-12-31` };
+  if (/\bmonth\b/i.test(prompt) && /\b(?:most|highest|best|top)\b/i.test(prompt)
+    && /\b(?:made|make|earn\w*|income)\b/i.test(prompt)) {
+    if (/\b(?:all[ -]time|ever)\b/i.test(prompt)) return;
+    return { operation: "get_best_month", ...range, ...window };
+  }
+  if (/\b(?:how many|count)\b.*\b(?:gigs|jobs)\b.*\bwork\w*\b/i.test(prompt)
+    && !/\b(?:for|from|with|at)\b/i.test(prompt)) {
+    return { operation: "get_earnings", focus: "gigs", ...(window ?? range) };
+  }
+}
+
 export function planAssistantRead(prompt: string, previous?: ReadPlan, today = new Date()): ReadPlan[] {
   const comparison = /\bcompare\b/i.test(prompt)
     ? /\s+(?:versus|vs\.?|compared (?:with|to)|and)\s+/i
     : /\s+(?:versus|vs\.?|compared (?:with|to))\s+/i;
   const fragments = prompt.split(comparison);
+  const direct = directAssistantRead(prompt, today);
+  if (direct) return [direct];
   const plans: ReadPlan[] = [];
   for (const fragment of fragments.slice(0, 2)) {
     const text = fragment.trim().replace(/[?!.]+$/, "");

@@ -36,3 +36,17 @@ test("validates compound model output and rejects write or unbounded plans", asy
   assert.equal(parseAssistantPlan('{"plans":[{"operation":"list_gigs","owner_id":"someone"}]}'),null);
   assert.equal(parseAssistantPlan(JSON.stringify({plans:Array(5).fill(valid[0])})),null);
 });
+
+test("resolves best-month and worked-gig questions without batching", async () => {
+  const { directAssistantRead } = await import("../src/lib/assistant-reads.ts");
+  const { bestMonthAnswer } = await import("../src/lib/assistant-answer.ts");
+  assert.deepEqual(directAssistantRead("What month did I make the most?", today), {
+    operation: "get_best_month", start: "2026-01-01", end: "2026-12-31",
+  });
+  assert.deepEqual(directAssistantRead("How many gigs did I work this year?", today), {
+    operation: "get_earnings", focus: "gigs", start: "2026-01-01", end: "2026-12-31",
+  });
+  assert.match(bestMonthAnswer([{date:"2026-11-01",gross:300},{date:"2026-12-01",gross:680}], "2026"), /December 2026 at \$680\.00/);
+  assert.match(bestMonthAnswer([], "2026"), /No earnings/);
+  assert.equal(directAssistantRead("How many gigs did I work and who owes me?", today), undefined);
+});
