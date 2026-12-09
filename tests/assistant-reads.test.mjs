@@ -60,3 +60,11 @@ test("lets Haiku choose wording while checking explicit dollar values", async ()
   assert.equal(hasSupportedDollarAmounts("Gross earned was $681.", facts), false);
   assert.equal(hasSupportedDollarAmounts("Gross earned was -$680.", facts), false);
 });
+
+test("routes requests for exact payments and follow-up dates to itemized receipts", async () => {
+  const { directAssistantRead } = await import("../src/lib/assistant-reads.ts");
+  const receipts = {operation:"list_payment_receipts",start:"2026-01-01",end:"2026-12-31"};
+  assert.deepEqual(directAssistantRead("Show me the exact payments received and when in 2026",today),receipts);
+  assert.deepEqual(directAssistantRead("When exactly?",today,{operation:"get_earnings",focus:"received",start:receipts.start,end:receipts.end}),receipts);
+  assert.equal(directAssistantRead("How much did I receive total in 2026?",today),undefined);
+});

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return respond(401, { error: "Sign in to query your GigDock data." });
-  if (body.operation === "get_best_month") {
+  if (body.operation === "get_best_month" || body.operation === "list_payment_receipts") {
     const access = await supabase.rpc("platform_can_access_workspace");
     if (access.data !== true) return respond(403, { error: "Access denied." });
     const end = new Date(body.end! + "T00:00:00Z");
@@ -27,6 +27,10 @@ export async function POST(request: Request) {
     const { data, error } = await supabase.rpc("load_insights_overview", {
       p_start_date: body.start, p_end_date: end.toISOString().slice(0, 10), p_bucket: "year",
     });
+    if (body.operation === "list_payment_receipts") {
+      if (error || !Array.isArray(data?.payments)) return respond(500, { error: "GigDock couldn’t load payment receipts." });
+      return respond(200, { data: { receipts: data.payments } });
+    }
     if (error || !Array.isArray(data?.trend)) return respond(500, { error: "GigDock couldn’t load monthly earnings." });
     return respond(200, { data: { months: data.trend } });
   }

@@ -72,7 +72,7 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
     }));
     previousReads.current = plans;
     setReply({ kind: "read", results });
-    if (haikuPilot && prompt && results.every(({ plan, result }) => !result.error && plan.operation !== "list_gigs")) {
+    if (haikuPilot && prompt && results.every(({ plan, result }) => !result.error && plan.operation !== "list_gigs" && plan.operation !== "list_payment_receipts")) {
       try {
         const response = await fetch("/api/platform/assistant/plan", {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -117,7 +117,7 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
       } else if (intent === "builder") {
         setReply({ kind: "builder" });
       } else {
-        const direct = directAssistantRead(text);
+        const direct = directAssistantRead(text, new Date(), previousReads.current.at(-1));
         if (direct) {
           await read([direct], false, text);
           return;

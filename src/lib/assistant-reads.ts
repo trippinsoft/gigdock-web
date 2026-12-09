@@ -1,5 +1,5 @@
 export type ReadPlan = {
-  operation: "get_best_month" | "get_earnings" | "get_earnings_by_company" | "get_gig_financials" | "list_gigs" | "get_outstanding";
+  operation: "list_payment_receipts" | "get_best_month" | "get_earnings" | "get_earnings_by_company" | "get_gig_financials" | "list_gigs" | "get_outstanding";
   focus?: "gigs" | "received";
   start?: string;
   end?: string;
@@ -11,6 +11,7 @@ export type ReadPlan = {
 
 const allowedFields = {
   get_best_month: ["start", "end"],
+  list_payment_receipts: ["start", "end"],
   get_earnings: ["start", "end", "focus"],
   get_earnings_by_company: ["start", "end", "company"],
   get_gig_financials: ["gig_id"],
@@ -39,6 +40,7 @@ export function validAssistantRead(value: unknown): value is ReadPlan {
     if (key === "filter" && !filters.has(item)) return false;
     if (key === "gig_id" && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(item)) return false;
   }
+  if (operation === "list_payment_receipts" && (!plan.start || !plan.end)) return false;
   if (operation === "get_best_month" && (!plan.start || !plan.end ||
       Date.parse(String(plan.end)) - Date.parse(String(plan.start)) > 366 * 86400000)) return false;
   if (operation === "get_gig_financials" && !plan.gig_id) return false;
@@ -96,11 +98,25 @@ function dateWindow(text: string, today: Date): Pick<ReadPlan, "start" | "end"> 
   return undefined;
 }
 
-export function directAssistantRead(prompt: string, today = new Date()): ReadPlan | undefined {
-  if (/\b(?:and|also|then|or|versus)\b/i.test(prompt)) return;
+export function directAssistantRead(prompt: string, today = new Date(), previous?: ReadPlan): ReadPlan | undefined {
   const window = dateWindow(prompt, today);
   const year = today.getFullYear();
   const range = { start: `${year}-01-01`, end: `${year}-12-31` };
+  const receiptDetails = /\b(?:payments?|receipts?)\b/i.test(prompt) &&
+    /\b(?:exact|individual|itemiz\w*|dates?|when|history|breakdown|list|details?)\b/i.test(prompt);
+  const priorReceipts = previous && (previous.operation === "list_payment_receipts" ||
+    (previous.operation === "get_earnings" && previous.focus === "received"));
+  const followUp = /^\s*(?:(?:show|give) me (?:the )?)?(?:details|payment dates|when(?: exactly)?|break (?:it|that) down)[?!.]*\s*$/i.test(prompt);
+  if ((receiptDetails || (priorReceipts && followUp)) &&
+    !/\b(?:then|also|versus|compare|for|from)\b/i.test(prompt) &&
+    !/\band\s+(?!when\b|dates?\b|how much\b)/i.test(prompt)) {
+    return {
+      operation: "list_payment_receipts",
+      start: window?.start ?? (window?.end ? "1900-01-01" : priorReceipts ? previous.start : undefined) ?? range.start,
+      end: window?.end ?? (window?.start ? dateString(year, today.getMonth() + 1, today.getDate()) : priorReceipts ? previous.end : undefined) ?? range.end,
+    };
+  }
+  if (/\b(?:and|also|then|or|versus)\b/i.test(prompt)) return;
   if (/\bmonth\b/i.test(prompt) && /\b(?:most|highest|best|top)\b/i.test(prompt)
     && /\b(?:made|make|earn\w*|income)\b/i.test(prompt)) {
     if (/\b(?:all[ -]time|ever)\b/i.test(prompt)) return;
@@ -117,7 +133,7 @@ export function planAssistantRead(prompt: string, previous?: ReadPlan, today = n
     ? /\s+(?:versus|vs\.?|compared (?:with|to)|and)\s+/i
     : /\s+(?:versus|vs\.?|compared (?:with|to))\s+/i;
   const fragments = prompt.split(comparison);
-  const direct = directAssistantRead(prompt, today);
+  const direct = directAssistantRead(prompt, today, previous);
   if (direct) return [direct];
   const plans: ReadPlan[] = [];
   for (const fragment of fragments.slice(0, 2)) {

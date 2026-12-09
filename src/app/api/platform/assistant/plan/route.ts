@@ -4,6 +4,7 @@ import { createSupabaseServer } from "@/lib/supabase-server";
 
 const instruction = `Translate a GigDock user's work-data question into JSON: {"plans":[...],"clarification":"optional brief follow-up"}.
 Use only the reads needed to answer, up to four. Do not add unrelated checks or narrate what you will do. Supported plans and argument keys:
+- {"operation":"list_payment_receipts","start":"YYYY-MM-DD","end":"YYYY-MM-DD"} for individual receipts, exact amounts and dates, or payment history. Both dates are required. Use the requested period or inherit it from the previous payment query. Default to current calendar year when no period is known. When the question asks for receipt details, use this instead of an earnings summary.
 - {"operation":"get_earnings","start":"YYYY-MM-DD","end":"YYYY-MM-DD"} for gross earnings. Add "focus":"received" for cash received or "focus":"gigs" to count distinct gigs worked. A worked-gig count never needs payment data.
 - {"operation":"get_best_month","start":"YYYY-MM-DD","end":"YYYY-MM-DD"} for highest earning month in a calendar year. Use one plan for the full year. If no year specified use current calendar year.
 - {"operation":"get_outstanding","start":"YYYY-MM-DD","end":"YYYY-MM-DD"} for amounts still owed.

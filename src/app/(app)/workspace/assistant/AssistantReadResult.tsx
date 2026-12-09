@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { money } from "@/lib/format";
+import { money, shortDate } from "@/lib/format";
 import { bestMonthAnswer, periodLabel, type MonthlyEarnings } from "@/lib/assistant-answer";
 import type { ReadPlan } from "@/lib/assistant-reads";
 
@@ -8,7 +8,9 @@ type GigRow = {
   id?: string; gig_id?: string; title: string; company?: string | null; payroll_company?: string | null;
   project?: string | null; gross_earned?: number; received?: number; outstanding?: number; dates?: DateDetail[];
 };
+type Receipt = { id: string; gig_id: string | null; title: string; pay_date: string; gross: number; net: number | null };
 export type ReadResult = {
+  receipts?: Receipt[];
   months?: MonthlyEarnings[]; gross_earned?: number; received?: number; outstanding?: number; days_worked?: number; worked_days?: number;
   gig_count?: number; avg_per_day?: number; gigs?: GigRow[]; items?: GigRow[]; dates?: DateDetail[];
   title?: string; error?: string; message?: string; includes_archived?: boolean;
@@ -62,6 +64,29 @@ export default function AssistantReadResult({ result, plan, onGig, busy, compact
   result: ReadResult; plan: ReadPlan; onGig: (id: string, title: string) => void; busy: boolean; compact?: boolean; narrated?: boolean;
 }) {
   if (result.error) return <p>{result.message ?? "GigDock couldn’t find a matching record."}</p>;
+  if (result.receipts) {
+    const receipts = result.receipts;
+    if (!receipts.length) return <p>No payments were recorded for {periodLabel(plan)}.</p>;
+    return (
+      <section aria-label="Payment receipts" className="space-y-2">
+        <h2 className="font-semibold">Payments recorded · {periodLabel(plan)}</h2>
+        <ul className="divide-y divide-current/15">
+          {receipts.map((receipt) => (
+            <li key={receipt.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-2 text-sm">
+              <div className="min-w-0">
+                {receipt.gig_id ? <Link className="break-words underline" href={`/gigs/${receipt.gig_id}`}>{receipt.title}</Link> : <span>{receipt.title}</span>}
+                <p className="opacity-75">{shortDate(receipt.pay_date)}</p>
+              </div>
+              <div className="text-right tabular-nums">
+                <p>{money(receipt.gross)} gross</p>
+                {receipt.net != null && <p className="opacity-75">{money(receipt.net)} net</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   const rows = result.items ?? result.gigs;
   if ((compact || narrated) && !result.dates && !rows) return null;
   return (

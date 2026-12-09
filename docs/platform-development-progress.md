@@ -160,3 +160,5 @@ Vision Assistant now puts the answer before supporting details. Highest-earning 
 Haiku now chooses how to phrase and format a read answer within the existing 420-token cap. The Assistant renders Markdown text and keeps a verified GigDock result available beneath the reply. It accepts equivalent USD formatting, including `$680` and `$680.00`, and falls back to the verified result if the model introduces an unsupported dollar amount.
 
 Assistant responses no longer render the redundant **Verified result** or **Details** disclosures. The verified fallback answer, requested comparison tables, and links to relevant gigs remain available.
+
+Assistant payment-detail requests now use the existing Insights receipt records instead of an annual aggregate. The reply lists each recorded date, the linked gig, and gross and available net amounts. A request for exact receipts can run without a model call, and a follow-up about payment dates reuses the preceding period. This is an authenticated, pilot-gated read with no database migration.
