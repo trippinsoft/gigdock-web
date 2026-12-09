@@ -51,6 +51,13 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
   const previousReads = useRef<ReadPlan[]>([]);
 
   const [notice, setNotice] = useState("");
+  const messages = useRef<HTMLDivElement>(null);
+  const lastTurn = thread?.turns.at(-1)?.id;
+
+  useEffect(() => {
+    const scrollArea = messages.current;
+    if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight;
+  }, [thread?.id, lastTurn, question, reply, review, error]);
 
   useEffect(() => {
     if (!haikuPilot) return;
@@ -282,9 +289,9 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
   }
 
   return (
-    <div className="mt-6 space-y-5">
+    <div className="mt-3 flex min-h-0 flex-1 flex-col">
       {haikuPilot && (
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex shrink-0 items-end gap-2 pb-2">
           <label className="min-w-0 flex-1 text-sm" htmlFor={composerId + "-thread"}>Conversation
             <select id={composerId + "-thread"} className={field} value={thread?.id ?? ""}
               disabled={busy || loadingThread || !!review} onChange={event => void openThread(event.target.value)}>
@@ -295,108 +302,112 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
           <button type="button" className={secondary} disabled={busy || loadingThread || !!review || !thread} onClick={() => void openThread("")}>New chat</button>
         </div>
       )}
-      {!thread && !compactPanel && <div className="flex flex-wrap gap-2">
-        {prompts.map((example) => (
-          <button type="button" key={example} className={secondary} onClick={() => ask(example)} disabled={busy || loadingThread || !!review}>{example}</button>
-        ))}
-      </div>}
-      {thread && (
-        <div aria-label="Conversation messages" className="space-y-4">
-          {older && <button type="button" className={secondary} disabled={busy || loadingThread} onClick={() => void loadEarlier()}>Load earlier messages</button>}
-          {thread.turns.map(turn => (
-            <div key={turn.id} className="space-y-2">
-              <p className="ml-auto w-fit max-w-[90%] break-words rounded-xl bg-zinc-100 px-4 py-2 dark:bg-zinc-800">{turn.prompt}</p>
-              <div className="break-words rounded-xl border border-current/20 p-4 [&_p+p]:mt-3 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5">
-                <Markdown skipHtml disallowedElements={["a", "img"]} unwrapDisallowed>{turn.answer}</Markdown>
-              </div>
-            </div>
+      <div ref={messages} className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain py-3 [scrollbar-gutter:stable]"
+        role="region" aria-label="Chat history" tabIndex={0}>
+        {!thread && !compactPanel && <div className="flex flex-wrap gap-2">
+          {prompts.map((example) => (
+            <button type="button" key={example} className={secondary} onClick={() => ask(example)} disabled={busy || loadingThread || !!review}>{example}</button>
           ))}
-        </div>
-      )}
-      <form className="flex items-end gap-2" onSubmit={(event) => { event.preventDefault(); ask(prompt); }}>
+        </div>}
+        {thread && (
+          <div aria-label="Conversation messages" className="space-y-4">
+            {older && <button type="button" className={secondary} disabled={busy || loadingThread} onClick={() => void loadEarlier()}>Load earlier messages</button>}
+            {thread.turns.map(turn => (
+              <div key={turn.id} className="space-y-2">
+                <p className="ml-auto w-fit max-w-[90%] break-words rounded-xl bg-zinc-100 px-4 py-2 dark:bg-zinc-800">{turn.prompt}</p>
+                <div className="break-words rounded-xl border border-current/20 p-4 [&_p+p]:mt-3 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5">
+                  <Markdown skipHtml disallowedElements={["a", "img"]} unwrapDisallowed>{turn.answer}</Markdown>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+
+        {question && <p className="ml-auto w-fit rounded-xl bg-zinc-100 px-4 py-2 dark:bg-zinc-800">{question}</p>}
+        {busy && <p role="status">{review ? "Saving…" : "Looking that up…"}</p>}
+        {error && <p role="alert" className="text-red-700 dark:text-red-400">{error}</p>}
+        {notice && <p role="status" className="text-sm">{notice}</p>}
+        {reply && (
+          <section aria-label="Assistant response" className="space-y-3 rounded-xl border border-current/20 p-5">
+            {reply.kind === "help" && <p>Try asking about earnings last year, pay from a company, missing gig details, or outstanding balances. You can also record a payment or update a work date.</p>}
+            {reply.kind === "builder" && <p>Create and share solutions in <Link className="underline" href="/workspace/builder">GigDock Builder</Link>.</p>}
+            {reply.kind === "read" && <div className="space-y-4">
+              <EarningsComparison entries={reply.results} />
+              {reply.results.map(({ plan, result }, index) => (
+                <AssistantReadResult key={index} result={result} plan={plan} onGig={explainGig} busy={busy}
+                  compact={plan.operation === "get_earnings" && !result.error &&
+                    reply.results.filter((entry) => entry.plan.operation === "get_earnings" && !entry.result.error).length > 1} />
+              ))}
+            </div>}
+            {(reply.kind === "payment" || reply.kind === "workDate") && reply.work.length === 0 && <p>Add a gig before recording a payment.</p>}
+            {(reply.kind === "payment" || reply.kind === "workDate") && reply.work.length > 0 && (
+              <form onSubmit={prepare} className="space-y-3">
+                <fieldset disabled={busy || loadingThread || !!review} className="space-y-3">
+                  <legend className="font-semibold">{reply.kind === "payment" ? "Payment details" : "Work-date details"}</legend>
+                  <div>
+                    <label htmlFor="assistant-payment-gig" className="block text-sm">Gig</label>
+                    <select id="assistant-payment-gig" name="gig" className={field} defaultValue="" required>
+                      <option value="" disabled>Choose a gig</option>
+                      {reply.work.map((gig) => (
+                        <option value={gig.work_id} key={gig.work_id}>{gig.title}{gig.start_date ? ` · ${gig.start_date}` : ""}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <label className="block text-sm">{reply.kind === "payment" ? "Payment date" : "Work date"}
+                    <input type="date" name="date" className={field} required />
+                  </label>
+                  {reply.kind === "payment" ? (
+                    <label className="block text-sm">Gross amount (USD)
+                      <input name="amount" inputMode="decimal" className={field} defaultValue={reply.amount} maxLength={12} required />
+                    </label>
+                  ) : (
+                    <>
+                      <label htmlFor="assistant-date-status" className="block text-sm">New status</label>
+                      <select id="assistant-date-status" name="status" className={field} defaultValue="" required>
+                        <option value="" disabled>Choose a status</option>
+                        {workDateStatuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
+                      </select>
+                      <label className="block text-sm">New total hours
+                        <input type="number" name="hours" className={field} min={0} max={24} step="0.01" required />
+                      </label>
+                    </>
+                  )}
+                  <button className={primary}>{reply.kind === "payment" ? "Review payment" : "Review work date"}</button>
+                </fieldset>
+              </form>
+            )}
+            {reply.kind === "saved" && <p role="status">{reply.text} <Link className="underline" href={reply.href}>{reply.label}</Link></p>}
+          </section>
+        )}
+        {review && (
+          <section aria-label="Confirm change" className="space-y-3 rounded-xl border border-current/30 p-5">
+            <h2 className="font-semibold">{review.kind === "payment" ? "Confirm payment" : "Confirm work-date update"}</h2>
+            {review.kind === "payment" ? (
+              <p>{money(review.amount)} gross for <Link className="underline" href={`/gigs/${review.gig.work_id}`}>{review.gig.title}</Link> on {review.date}.</p>
+            ) : (
+              <div>
+                <p>{review.gig.title} on {review.date}</p>
+                <p>Current: {review.before.status?.replaceAll("_", " ")}, {review.before.hours ?? "no"} hours</p>
+                <p>New: {review.status.replaceAll("_", " ")}, {review.hours} hours</p>
+              </div>
+            )}
+            <div className="flex gap-2">
+              <button type="button" className={primary} disabled={busy} onClick={confirm}>
+                {busy ? "Saving…" : saveFailed ? "Retry save" : review.kind === "payment" ? "Record payment" : "Save work-date update"}
+              </button>
+              {!saveFailed && <button type="button" className={secondary} disabled={busy} onClick={() => setReview(undefined)}>Back to details</button>}
+            </div>
+          </section>
+        )}
+      </div>
+      <form className="flex shrink-0 items-end gap-2 border-t border-current/15 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]" onSubmit={(event) => { event.preventDefault(); ask(prompt); }}>
         <label className="min-w-0 flex-1 text-sm">Ask GigDock
-          <input className={field} value={prompt} maxLength={500} required disabled={busy || loadingThread || !!review}
+          <input className={field + " text-base"} value={prompt} maxLength={500} required disabled={busy || loadingThread || !!review}
             onChange={(event) => setPrompt(event.target.value)} placeholder="Which gigs still owe me money?" />
         </label>
         <button className={primary} disabled={busy || loadingThread || !!review}>Send</button>
       </form>
-
-      {question && <p className="ml-auto w-fit rounded-xl bg-zinc-100 px-4 py-2 dark:bg-zinc-800">{question}</p>}
-      {busy && <p role="status">{review ? "Saving…" : "Looking that up…"}</p>}
-      {error && <p role="alert" className="text-red-700 dark:text-red-400">{error}</p>}
-      {notice && <p role="status" className="text-sm">{notice}</p>}
-      {reply && (
-        <section aria-label="Assistant response" className="space-y-3 rounded-xl border border-current/20 p-5">
-          {reply.kind === "help" && <p>Try asking about earnings last year, pay from a company, missing gig details, or outstanding balances. You can also record a payment or update a work date.</p>}
-          {reply.kind === "builder" && <p>Create and share solutions in <Link className="underline" href="/workspace/builder">GigDock Builder</Link>.</p>}
-          {reply.kind === "read" && <div className="space-y-4">
-            <EarningsComparison entries={reply.results} />
-            {reply.results.map(({ plan, result }, index) => (
-              <AssistantReadResult key={index} result={result} plan={plan} onGig={explainGig} busy={busy}
-                compact={plan.operation === "get_earnings" && !result.error &&
-                  reply.results.filter((entry) => entry.plan.operation === "get_earnings" && !entry.result.error).length > 1} />
-            ))}
-          </div>}
-          {(reply.kind === "payment" || reply.kind === "workDate") && reply.work.length === 0 && <p>Add a gig before recording a payment.</p>}
-          {(reply.kind === "payment" || reply.kind === "workDate") && reply.work.length > 0 && (
-            <form onSubmit={prepare} className="space-y-3">
-              <fieldset disabled={busy || loadingThread || !!review} className="space-y-3">
-                <legend className="font-semibold">{reply.kind === "payment" ? "Payment details" : "Work-date details"}</legend>
-                <div>
-                  <label htmlFor="assistant-payment-gig" className="block text-sm">Gig</label>
-                  <select id="assistant-payment-gig" name="gig" className={field} defaultValue="" required>
-                    <option value="" disabled>Choose a gig</option>
-                    {reply.work.map((gig) => (
-                      <option value={gig.work_id} key={gig.work_id}>{gig.title}{gig.start_date ? ` · ${gig.start_date}` : ""}</option>
-                    ))}
-                  </select>
-                </div>
-                <label className="block text-sm">{reply.kind === "payment" ? "Payment date" : "Work date"}
-                  <input type="date" name="date" className={field} required />
-                </label>
-                {reply.kind === "payment" ? (
-                  <label className="block text-sm">Gross amount (USD)
-                    <input name="amount" inputMode="decimal" className={field} defaultValue={reply.amount} maxLength={12} required />
-                  </label>
-                ) : (
-                  <>
-                    <label htmlFor="assistant-date-status" className="block text-sm">New status</label>
-                    <select id="assistant-date-status" name="status" className={field} defaultValue="" required>
-                      <option value="" disabled>Choose a status</option>
-                      {workDateStatuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
-                    </select>
-                    <label className="block text-sm">New total hours
-                      <input type="number" name="hours" className={field} min={0} max={24} step="0.01" required />
-                    </label>
-                  </>
-                )}
-                <button className={primary}>{reply.kind === "payment" ? "Review payment" : "Review work date"}</button>
-              </fieldset>
-            </form>
-          )}
-          {reply.kind === "saved" && <p role="status">{reply.text} <Link className="underline" href={reply.href}>{reply.label}</Link></p>}
-        </section>
-      )}
-      {review && (
-        <section aria-label="Confirm change" className="space-y-3 rounded-xl border border-current/30 p-5">
-          <h2 className="font-semibold">{review.kind === "payment" ? "Confirm payment" : "Confirm work-date update"}</h2>
-          {review.kind === "payment" ? (
-            <p>{money(review.amount)} gross for <Link className="underline" href={`/gigs/${review.gig.work_id}`}>{review.gig.title}</Link> on {review.date}.</p>
-          ) : (
-            <div>
-              <p>{review.gig.title} on {review.date}</p>
-              <p>Current: {review.before.status?.replaceAll("_", " ")}, {review.before.hours ?? "no"} hours</p>
-              <p>New: {review.status.replaceAll("_", " ")}, {review.hours} hours</p>
-            </div>
-          )}
-          <div className="flex gap-2">
-            <button type="button" className={primary} disabled={busy} onClick={confirm}>
-              {busy ? "Saving…" : saveFailed ? "Retry save" : review.kind === "payment" ? "Record payment" : "Save work-date update"}
-            </button>
-            {!saveFailed && <button type="button" className={secondary} disabled={busy} onClick={() => setReview(undefined)}>Back to details</button>}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

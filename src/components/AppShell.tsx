@@ -197,11 +197,13 @@ export default function AppShell({
     </div>
   );
 
+  const isAssistant = pathname === "/workspace/assistant";
+
   return (
     <ProProvider plan={plan}>
-      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+      <div className={`bg-zinc-50 dark:bg-zinc-950 ${isAssistant ? "flex h-dvh flex-col overflow-hidden" : "min-h-screen"}`}>
       {/* Mobile top bar */}
-      <header className="lg:hidden sticky top-0 z-30 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
+      <header className="lg:hidden sticky top-0 z-30 shrink-0 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
         <div className="flex items-center justify-between h-14 px-4">
           <Link href="/today" className="flex items-center gap-2" onClick={() => setMenuOpen(false)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -231,7 +233,7 @@ export default function AppShell({
 
       {/* Full-bleed: the left rail hugs the viewport's left edge (no centered
           max-width cap), and the main content fills the rest to the right. */}
-      <div className="lg:flex">
+      <div className={isAssistant ? "flex min-h-0 flex-1" : "lg:flex"}>
         {/* Desktop left rail */}
         <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:h-screen lg:sticky lg:top-0 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
           <div className="h-14 flex items-center gap-2 px-5 border-b border-zinc-200 dark:border-zinc-800">
@@ -245,9 +247,9 @@ export default function AppShell({
         </aside>
 
         {/* Main content */}
-        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6">
+        <main className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 ${isAssistant ? "min-h-0" : "py-6"}`}>
           {children}
-          {hasAiPanel && pathname !== "/workspace/assistant" && !pathname.startsWith("/workspace/builder") && <AskAiPanel pathname={pathname} />}
+          {hasAiPanel && !isAssistant && !pathname.startsWith("/workspace/builder") && <AskAiPanel pathname={pathname} />}
         </main>
       </div>
       </div>
