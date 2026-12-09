@@ -1,3 +1,4 @@
+import { WorkspaceAskAi } from "@/components/AskAiPanel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase-server";
@@ -43,8 +44,9 @@ export default async function WorkspacePage() {
   return (
     <main className="mx-auto max-w-4xl px-5 py-8 md:py-12">
       <h1 className="mb-6 text-3xl font-semibold tracking-tight">Workspace</h1>
+      {process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2" && <WorkspaceAskAi />}
       <Link href="/workspace/assistant" className="mb-6 inline-block rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white">Open GigDock Assistant</Link>
-      <Link href="/workspace/builder" className="mb-6 ml-3 inline-block rounded-md border border-current/25 px-4 py-2 text-sm font-medium">Open GigDock Builder</Link>
+      <Link href="/workspace/builder" className="mb-6 ml-3 inline-block rounded-md border border-current/25 px-4 py-2 text-sm font-medium">Create a solution</Link>
       <h2 className="mb-3 text-xl font-semibold">Solution Library</h2>
       <ul className="grid gap-4 sm:grid-cols-2">
         {solutions.map(({ href, key, name, description }) => (

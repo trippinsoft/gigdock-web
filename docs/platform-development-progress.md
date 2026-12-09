@@ -55,6 +55,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261208171323 | platform_hosted_solutions | `sql/platform-hosted-solutions.sql` |
 | 20261208210403 | platform_assistant_reads | `sql/platform-assistant-reads.sql` |
 | 20261208231014 | platform_assistant_pilot_budget | `sql/platform-assistant-pilot-budget.sql` |
+| 20261209042510 | platform_ai_conversations | `sql/platform-ai-conversations.sql` |
 
 ### Verification
 
@@ -168,3 +169,9 @@ Assistant payment-detail requests now use the existing Insights receipt records 
 The Vision pilot uses a read-only tool loop in place of a predefined report planner. Haiku can choose a dataset, filter by date, request rows or totals, exclude the earliest or latest record, and request additional reads before writing its own reply. Work and payment calculations use the existing Insights and MCP-backed reads. Record searches use the signed-in user's Supabase session and RLS. Expense and mileage entitlement checks still apply. Other parts of GigDock retain their existing read and confirmed write flows.
 
 Each model step uses the same one-time pilot reservation and can send at most 9,000 input bytes and generate at most 420 output tokens. A turn can make at most four such calls. Tests cover a two-read mock conversation, selection on different datasets, and the excluded-gig example. The underlying development records reconcile to two worked gigs and $680 gross after excluding the first worked gig, Pine Street Event.
+
+## Persistent Assistant conversations
+
+Development migration `20261209042510` adds private, typed conversation storage. Assistant reads and writes require an authenticated pilot owner and explicitly select the assistant type. A Builder conversation must be associated with a hosted solution. The Assistant functions cannot read or append Builder messages. The existing Builder remains an independent destination and has no shared thread picker or panel.
+
+The Vision Assistant thread picker supports multiple conversations, refresh, and earlier messages. The dedicated page, global panel, and Workspace entry use the same store. A global panel opened on a gig passes its ID as context, and tools still enforce ownership. The model receives a bounded server-loaded history. Successful turns are saved together and concurrent stale appends are rejected. Existing confirmed write forms are still separate. Iterative work-record drafts and a dedicated Builder conversation and preview are pending.

@@ -69,7 +69,8 @@ export default async function AppLayout({
     supabase.rpc("platform_can_access_workspace"),
   ]);
   return (
-    <AppShell userEmail={user.email} plan={plan} hasExtraJobs={hasExtraJobs} hasWorkspace={workspace.data === true}>
+    <AppShell userEmail={user.email} plan={plan} hasExtraJobs={hasExtraJobs} hasWorkspace={workspace.data === true}
+      hasAiPanel={workspace.data === true && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2"}>
       {children}
     </AppShell>
   );

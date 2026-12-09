@@ -1,3 +1,4 @@
+import { assistantContextLabels, assistantThreadId, type AssistantContext, type AssistantThread } from "@/lib/assistant-thread";
 import { runWorkChat, workTool, type ChatMessage } from "@/lib/assistant-chat";
 import { readAssistantWork } from "@/lib/assistant-chat-data";
 import { createSupabaseServer } from "@/lib/supabase-server";
@@ -23,20 +24,33 @@ export async function POST(request: Request) {
   if (typeof input?.prompt !== "string" || !input.prompt.trim() || input.prompt.length > 500) return reply(400, { error: "invalid_prompt" });
   const today = typeof input.today === "string" && /^20\d{2}-\d{2}-\d{2}$/.test(input.today)
     ? input.today : new Date().toISOString().slice(0, 10);
-  const previous: ChatMessage[] = Array.isArray(input.history) ? input.history.slice(-4).flatMap((entry: unknown) => {
-    if (!entry || typeof entry !== "object" || !("role" in entry) || !("content" in entry) ||
-      (entry.role !== "user" && entry.role !== "assistant") || typeof entry.content !== "string") return [];
-    return [{ role: entry.role, content: entry.content.slice(0, 600) }];
-  }) : [];
+  const threadId = input.threadId ?? null;
+  if (threadId !== null && (typeof threadId !== "string" || !assistantThreadId.test(threadId))) return reply(400, { error: "invalid_thread" });
+  const context = typeof input.context === "string" && Object.hasOwn(assistantContextLabels, input.context)
+    ? assistantContextLabels[input.context as AssistantContext] : "Workspace";
 
+  const gigContext = context === "Gig Tracker" && typeof input.contextGigId === "string" && assistantThreadId.test(input.contextGigId)
+    ? ` The open gig has ID ${input.contextGigId}; confirm access through the read tool before using it.` : "";
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return reply(401, { error: "authentication_required" });
   const credential = request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
   if (!credential) return reply(503, { error: "model_unavailable" });
 
+  const previous: ChatMessage[] = [];
+  let expected: number | null = null;
+  if (threadId) {
+    const restored = await supabase.rpc("platform_assistant_thread", { p_id: threadId });
+    if (restored.error) return reply(restored.error.code === "42501" ? 404 : 503, { error: "thread_unavailable" });
+    const thread = restored.data as AssistantThread;
+    expected = thread.turns.at(-1)?.id ?? null;
+    for (const turn of thread.turns.slice(-2)) {
+      previous.push({ role: "user", content: turn.prompt.slice(0, 300) }, { role: "assistant", content: turn.answer.slice(0, 450) });
+    }
+  }
+
   const messages: ChatMessage[] = [
-    { role: "system", content: guidance + ` The user's local date is ${today}.` },
+    { role: "system", content: guidance + ` The user's local date is ${today}. Current app area: ${context}.${gigContext}` },
     ...previous,
     { role: "user", content: input.prompt },
   ];
@@ -61,7 +75,12 @@ export async function POST(request: Request) {
       const message = output.choices?.[0]?.message as ChatMessage | undefined;
       return message ? { message } : { status: 503, error: "model_unavailable" };
     }, query => readAssistantWork(supabase, user.id, query));
-    return "answer" in result ? reply(200, { answer: result.answer }) : reply(result.status, { error: result.error });
+    if (!("answer" in result)) return reply(result.status, { error: result.error });
+    const stored = await supabase.rpc("platform_assistant_append_turn", {
+      p_id: threadId, p_expected: expected, p_prompt: input.prompt.trim(), p_answer: result.answer.slice(0, 4000),
+    });
+    if (stored.error) return reply(stored.error.code === "40001" ? 409 : 503, { error: "thread_save_failed" });
+    return reply(200, { thread: stored.data });
   } catch {
     return reply(503, { error: "model_unavailable" });
   }

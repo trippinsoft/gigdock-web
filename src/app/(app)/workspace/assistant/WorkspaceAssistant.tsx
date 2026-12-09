@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import Markdown from "react-markdown";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { money } from "@/lib/format";
 import { callPlatform, listPlatformRows } from "@/lib/platform-client";
 import { assistantIntent, followingDate, paymentAmount, suggestedPaymentAmount, workDateHours, workDateStatus, workDateStatuses, type WorkDateStatus } from "@/lib/workspace-assistant";
 
 import { planAssistantRead, type ReadPlan } from "@/lib/assistant-reads";
+import type { AssistantContext, AssistantThread, AssistantThreadListItem } from "@/lib/assistant-thread";
 import AssistantReadResult, { EarningsComparison, type ReadResult } from "./AssistantReadResult";
 
 type Work = { work_id: string; title: string; start_date?: string | null };
@@ -18,7 +19,6 @@ type Review =
   | { kind: "workDate"; key: string; gig: Work; date: string; status: WorkDateStatus; hours: number; before: SavedDate };
 type Reply =
   | { kind: "help" }
-  | { kind: "chat"; answer: string }
   | { kind: "read"; results: { plan: ReadPlan; result: ReadResult }[] }
   | { kind: "payment"; work: Work[]; amount: string }
   | { kind: "workDate"; work: Work[] }
@@ -30,8 +30,17 @@ const field = "mt-1 block w-full rounded-md border border-current/25 bg-transpar
 const primary = "rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50";
 const secondary = "rounded-md border border-current/25 px-3 py-2 text-sm disabled:opacity-50";
 
-export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?: boolean }) {
-  const [prompt, setPrompt] = useState("");
+const activeThreadKey = "gigdock.assistant.thread";
+
+export default function WorkspaceAssistant({ haikuPilot = false, context = "workspace", contextGigId, initialPrompt = "", compactPanel = false }: {
+  haikuPilot?: boolean; context?: AssistantContext; contextGigId?: string; initialPrompt?: string; compactPanel?: boolean;
+}) {
+  const composerId = useId();
+  const [prompt, setPrompt] = useState(initialPrompt);
+  const [threads, setThreads] = useState<AssistantThreadListItem[]>([]);
+  const [thread, setThread] = useState<AssistantThread>();
+  const [loadingThread, setLoadingThread] = useState(haikuPilot);
+  const [older, setOlder] = useState(false);
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState<Reply>();
   const [review, setReview] = useState<Review>();
@@ -40,8 +49,79 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
   const [saveFailed, setSaveFailed] = useState(false);
   const lock = useRef(false);
   const previousReads = useRef<ReadPlan[]>([]);
-  const history = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
+
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!haikuPilot) return;
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const response = await fetch("/api/platform/assistant/threads", { signal: controller.signal });
+        if (!response.ok) throw new Error("Conversation list unavailable");
+        const { data } = await response.json() as { data: AssistantThreadListItem[] };
+        if (controller.signal.aborted) return;
+        setThreads(data);
+        const selected = data.find(item => item.id === localStorage.getItem(activeThreadKey));
+        if (selected) {
+          const saved = await fetch(`/api/platform/assistant/threads?id=${selected.id}`, { signal: controller.signal });
+          if (!saved.ok) throw new Error("Conversation unavailable");
+          const { data: restored } = await saved.json() as { data: AssistantThread };
+          if (!controller.signal.aborted) {
+            setThread(restored);
+            setOlder(restored.turns.length === 25);
+          }
+        }
+      } catch {
+        if (!controller.signal.aborted) setNotice("Saved conversations couldn’t load.");
+      } finally {
+        if (!controller.signal.aborted) setLoadingThread(false);
+      }
+    })();
+    return () => controller.abort();
+  }, [haikuPilot]);
+
+  async function openThread(id: string) {
+    setLoadingThread(true);
+    setNotice("");
+    try {
+      if (!id) {
+        setThread(undefined);
+        setOlder(false);
+        localStorage.removeItem(activeThreadKey);
+      } else {
+        const response = await fetch(`/api/platform/assistant/threads?id=${id}`);
+        if (!response.ok) throw new Error("Conversation unavailable");
+        const { data } = await response.json() as { data: AssistantThread };
+        setThread(data);
+        setOlder(data.turns.length === 25);
+        localStorage.setItem(activeThreadKey, id);
+      }
+      setReply(undefined);
+      setQuestion("");
+      setPrompt("");
+    } catch {
+      setNotice("That conversation couldn’t load.");
+    } finally {
+      setLoadingThread(false);
+    }
+  }
+
+  async function loadEarlier() {
+    if (!thread || !thread.turns.length) return;
+    setLoadingThread(true);
+    try {
+      const response = await fetch(`/api/platform/assistant/threads?id=${thread.id}&before=${thread.turns[0].id}`);
+      if (!response.ok) throw new Error("Earlier messages unavailable");
+      const { data } = await response.json() as { data: AssistantThread };
+      setThread({ ...thread, turns: [...data.turns, ...thread.turns] });
+      setOlder(data.turns.length === 25);
+    } catch {
+      setNotice("Earlier messages couldn’t load.");
+    } finally {
+      setLoadingThread(false);
+    }
+  }
 
   async function run(action: () => Promise<void>, failure: string) {
     if (lock.current) return;
@@ -84,7 +164,7 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
   }
 
   function ask(text: string) {
-    if (!text.trim() || review || lock.current) return;
+    if (!text.trim() || review || lock.current || loadingThread) return;
     setQuestion(text.trim());
     setNotice("");
     setPrompt("");
@@ -110,18 +190,24 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
           const today = new Intl.DateTimeFormat("sv-SE").format(new Date());
           const response = await fetch("/api/platform/assistant/chat", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt: text, history: history.current, today }),
+            body: JSON.stringify({ prompt: text, threadId: thread?.id, context, contextGigId, today }),
           });
           if (response.ok) {
-            const { answer } = await response.json();
-            if (typeof answer === "string" && answer.trim()) {
-              history.current = [...history.current, { role: "user" as const, content: text.slice(0, 500) },
-                { role: "assistant" as const, content: answer.slice(0, 600) }].slice(-4);
-              setReply({ kind: "chat", answer });
+            const { thread: saved } = await response.json() as { thread: AssistantThread };
+            if (saved?.id) {
+              localStorage.setItem(activeThreadKey, saved.id);
+              setThread(saved);
+              setOlder(saved.turns.length === 25);
+              setThreads(current => [{ id: saved.id, title: saved.title, updated_at: new Date().toISOString() },
+                ...current.filter(item => item.id !== saved.id)].slice(0, 50));
+              setQuestion("");
               return;
             }
           }
-          setNotice(response.status === 429
+          setPrompt(text);
+          setNotice(response.status === 409
+            ? "This conversation was updated elsewhere. Reopen it before sending again."
+            : response.status === 429
             ? "The AI pilot allowance has been used."
             : "The AI Assistant couldn’t complete that request. Try a shorter question or a narrower date range.");
           return;
@@ -197,17 +283,42 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
 
   return (
     <div className="mt-6 space-y-5">
-      <div className="flex flex-wrap gap-2">
+      {haikuPilot && (
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="min-w-0 flex-1 text-sm" htmlFor={composerId + "-thread"}>Conversation
+            <select id={composerId + "-thread"} className={field} value={thread?.id ?? ""}
+              disabled={busy || loadingThread || !!review} onChange={event => void openThread(event.target.value)}>
+              <option value="">New conversation</option>
+              {threads.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </select>
+          </label>
+          <button type="button" className={secondary} disabled={busy || loadingThread || !!review || !thread} onClick={() => void openThread("")}>New chat</button>
+        </div>
+      )}
+      {!thread && !compactPanel && <div className="flex flex-wrap gap-2">
         {prompts.map((example) => (
-          <button type="button" key={example} className={secondary} onClick={() => ask(example)} disabled={busy || !!review}>{example}</button>
+          <button type="button" key={example} className={secondary} onClick={() => ask(example)} disabled={busy || loadingThread || !!review}>{example}</button>
         ))}
-      </div>
+      </div>}
+      {thread && (
+        <div aria-label="Conversation messages" className="space-y-4">
+          {older && <button type="button" className={secondary} disabled={busy || loadingThread} onClick={() => void loadEarlier()}>Load earlier messages</button>}
+          {thread.turns.map(turn => (
+            <div key={turn.id} className="space-y-2">
+              <p className="ml-auto w-fit max-w-[90%] break-words rounded-xl bg-zinc-100 px-4 py-2 dark:bg-zinc-800">{turn.prompt}</p>
+              <div className="break-words rounded-xl border border-current/20 p-4 [&_p+p]:mt-3 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5">
+                <Markdown skipHtml disallowedElements={["a", "img"]} unwrapDisallowed>{turn.answer}</Markdown>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       <form className="flex items-end gap-2" onSubmit={(event) => { event.preventDefault(); ask(prompt); }}>
         <label className="min-w-0 flex-1 text-sm">Ask GigDock
-          <input className={field} value={prompt} maxLength={500} required disabled={busy || !!review}
+          <input className={field} value={prompt} maxLength={500} required disabled={busy || loadingThread || !!review}
             onChange={(event) => setPrompt(event.target.value)} placeholder="Which gigs still owe me money?" />
         </label>
-        <button className={primary} disabled={busy || !!review}>Send</button>
+        <button className={primary} disabled={busy || loadingThread || !!review}>Send</button>
       </form>
 
       {question && <p className="ml-auto w-fit rounded-xl bg-zinc-100 px-4 py-2 dark:bg-zinc-800">{question}</p>}
@@ -218,11 +329,6 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
         <section aria-label="Assistant response" className="space-y-3 rounded-xl border border-current/20 p-5">
           {reply.kind === "help" && <p>Try asking about earnings last year, pay from a company, missing gig details, or outstanding balances. You can also record a payment or update a work date.</p>}
           {reply.kind === "builder" && <p>Create and share solutions in <Link className="underline" href="/workspace/builder">GigDock Builder</Link>.</p>}
-          {reply.kind === "chat" && (
-            <div className="break-words [&_p+p]:mt-3 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5 [&_li+li]:mt-1">
-              <Markdown skipHtml disallowedElements={["a", "img"]} unwrapDisallowed>{reply.answer}</Markdown>
-            </div>
-          )}
           {reply.kind === "read" && <div className="space-y-4">
             <EarningsComparison entries={reply.results} />
             {reply.results.map(({ plan, result }, index) => (
@@ -234,7 +340,7 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
           {(reply.kind === "payment" || reply.kind === "workDate") && reply.work.length === 0 && <p>Add a gig before recording a payment.</p>}
           {(reply.kind === "payment" || reply.kind === "workDate") && reply.work.length > 0 && (
             <form onSubmit={prepare} className="space-y-3">
-              <fieldset disabled={busy || !!review} className="space-y-3">
+              <fieldset disabled={busy || loadingThread || !!review} className="space-y-3">
                 <legend className="font-semibold">{reply.kind === "payment" ? "Payment details" : "Work-date details"}</legend>
                 <div>
                   <label htmlFor="assistant-payment-gig" className="block text-sm">Gig</label>

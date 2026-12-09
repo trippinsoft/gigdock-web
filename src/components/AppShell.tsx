@@ -1,5 +1,7 @@
 "use client";
 
+import AskAiPanel from "./AskAiPanel";
+
 // Authenticated back-office shell. Desktop-first: a persistent grouped left rail
 // on large screens, a top bar + slide-down menu on mobile. Provides the Pro plan
 // to nested client components and shows the account control.
@@ -83,6 +85,7 @@ export default function AppShell({
   plan = "free",
   hasExtraJobs = false,
   hasWorkspace = false,
+  hasAiPanel = false,
 }: {
   children: React.ReactNode;
   userEmail?: string | null;
@@ -93,6 +96,7 @@ export default function AppShell({
    *  mobile menu. */
   hasExtraJobs?: boolean;
   hasWorkspace?: boolean;
+  hasAiPanel?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -243,6 +247,7 @@ export default function AppShell({
         {/* Main content */}
         <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6">
           {children}
+          {hasAiPanel && pathname !== "/workspace/assistant" && !pathname.startsWith("/workspace/builder") && <AskAiPanel pathname={pathname} />}
         </main>
       </div>
       </div>

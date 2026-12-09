@@ -62,7 +62,7 @@ const baselinePolicies=new Map((await policies()).map(p=>[p.name,p.definition]))
 const prerequisites=(await readdir(root+"/sql/release-prerequisites")).sort().map(f=>"sql/release-prerequisites/"+f);
 const progress=await readFile(root+"/docs/platform-development-progress.md","utf8");
 const files=[...prerequisites,...[...progress.matchAll(/\| \d{14} \| platform_[a-z_]+ \| `(sql\/platform-[^\x60]+\.sql)` \|/g)].map(m=>m[1])];
-assert.equal(files.length,25);
+assert.equal(files.length,26);
 const migrationStatements = [];
 for (const file of files) {
   const sql = await readFile(join(root, file), "utf8");
