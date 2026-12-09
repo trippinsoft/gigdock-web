@@ -162,3 +162,9 @@ Haiku now chooses how to phrase and format a read answer within the existing 420
 Assistant responses no longer render the redundant **Verified result** or **Details** disclosures. The verified fallback answer, requested comparison tables, and links to relevant gigs remain available.
 
 Assistant payment-detail requests now use the existing Insights receipt records instead of an annual aggregate. The reply lists each recorded date, the linked gig, and gross and available net amounts. A request for exact receipts can run without a model call, and a follow-up about payment dates reuses the preceding period. This is an authenticated, pilot-gated read with no database migration.
+
+## Tool-driven Vision Assistant
+
+The Vision pilot uses a read-only tool loop in place of a predefined report planner. Haiku can choose a dataset, filter by date, request rows or totals, exclude the earliest or latest record, and request additional reads before writing its own reply. Work and payment calculations use the existing Insights and MCP-backed reads. Record searches use the signed-in user's Supabase session and RLS. Expense and mileage entitlement checks still apply. Other parts of GigDock retain their existing read and confirmed write flows.
+
+Each model step uses the same one-time pilot reservation and can send at most 9,000 input bytes and generate at most 420 output tokens. A turn can make at most four such calls. Tests cover a two-read mock conversation, selection on different datasets, and the excluded-gig example. The underlying development records reconcile to two worked gigs and $680 gross after excluding the first worked gig, Pine Street Event.

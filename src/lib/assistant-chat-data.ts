@@ -1,0 +1,94 @@
+import { createSupabaseServer } from "@/lib/supabase-server";
+import { presentWorkRows, type WorkQuery, type WorkRow } from "@/lib/assistant-chat";
+
+type Supabase = Awaited<ReturnType<typeof createSupabaseServer>>;
+const rows = (x: unknown): Record<string, unknown>[] => Array.isArray(x) ? x : [];
+const word = (x: unknown, max = 100) => typeof x === "string" ? x.slice(0, max) : undefined;
+const number = (x: unknown) => typeof x === "number" && Number.isFinite(x) ? x : undefined;
+
+export async function readAssistantWork(supabase: Supabase, userId: string, query: WorkQuery) {
+  const { dataset, start, end, gig_id } = query;
+  const queryError = { error: "GigDock could not load these records." };
+  const show = <T extends WorkRow>(data: T[]) => presentWorkRows(data, query);
+  if (dataset === "company_earnings" || (dataset === "gigs" && query.filter)) {
+    if (dataset === "company_earnings" && !query.search) return { error: "Specify a company or client name with search." };
+    if (dataset === "company_earnings" && query.exclude) return { error: "Read the individual records before excluding one." };
+    if (dataset === "gigs" && (start || end)) return { error: "The attention filter applies to the active gig list without date filters." };
+    const { data, error } = await supabase.rpc("platform_assistant_read", {
+      p_operation: dataset === "company_earnings" ? "get_earnings_by_company" : "list_gigs",
+      p_start: start ?? null, p_end: end ?? null, p_company: dataset === "company_earnings" ? query.search : null,
+      p_filter: query.filter ?? null, p_search: dataset === "gigs" ? query.search ?? null : null,
+    });
+    if (error || !data || data.error) return queryError;
+    const records = show(rows(data.gigs).map(r => ({
+      id: word(r.id ?? r.gig_id), date: word(r.start_date), title: word(r.title), company: word(r.company),
+      gross: number(r.gross_earned), outstanding: number(r.outstanding),
+    })));
+    return dataset === "company_earnings"
+      ? { gross: data.gross_earned, received: data.received, outstanding: data.outstanding, ...records }
+      : records;
+  }
+  if (dataset === "gig_financials" || dataset === "outstanding" || dataset === "earnings_summary") {
+    if (query.search || query.category || query.exclude || (dataset !== "gig_financials" && gig_id))
+      return { error: "Use a record dataset when selecting particular rows." };
+    if (dataset === "gig_financials" && !gig_id) return { error: "Look up the gig ID first." };
+    const { data, error } = await supabase.rpc("platform_assistant_read", {
+      p_operation: dataset === "gig_financials" ? "get_gig_financials" : dataset === "outstanding" ? "get_outstanding" : "get_earnings",
+      p_start: start ?? null, p_end: end ?? null, p_gig_id: gig_id ?? null,
+    });
+    if (error || !data) return queryError;
+    if (data.error) return { error: "The gig was not found." };
+    const out = { gross: data.gross_earned, received: data.received, outstanding: data.outstanding, worked_gigs: data.gig_count, worked_days: data.days_worked ?? data.worked_days };
+    if (dataset === "outstanding") return { ...out, ...show(rows(data.items).map(r => ({
+      id: word(r.gig_id), title: word(r.title), outstanding: number(r.outstanding),
+    }))) };
+    if (dataset === "gig_financials") return { ...out, title: word(data.title), ...show(rows(data.dates).map(r => ({
+      date: word(r.date), status: word(r.status), gross: number(r.earned), hours: number(r.hours), reason: word(r.reason, 130),
+    }))) };
+    return out;
+  }
+  if (dataset === "worked_gigs" || dataset === "payments" || dataset === "monthly_earnings") {
+    if (!start || !end) return { error: "Provide a start and end date for this dataset." };
+    const next = new Date(end + "T00:00:00Z");
+    next.setUTCDate(next.getUTCDate() + 1);
+    const { data, error } = await supabase.rpc("load_insights_overview", {
+      p_start_date: start, p_end_date: next.toISOString().slice(0, 10), p_bucket: "year",
+    });
+    if (error || !data) return queryError;
+    if (dataset === "monthly_earnings") return show(rows(data.trend).map(r => ({ date: word(r.date), gross: number(r.gross) })));
+    const key = dataset === "payments" ? "payments" : "gigs";
+    return show(rows(data[key]).filter(r =>
+      (!gig_id || r.gig_id === gig_id) && (!query.search || String(r.title).toLowerCase().includes(query.search.toLowerCase()))
+    ).map(r => ({
+      id: word(r.id ?? r.gig_id), gig_id: word(r.gig_id), title: word(r.title),
+      date: word(r.pay_date ?? r.first_worked_date), gross: number(r.gross), net: number(r.net),
+      days_worked: number(r.days_worked), paid_against_work: number(r.received), outstanding: number(r.outstanding),
+    })));
+  }
+
+  const direct = {
+    gigs: { table: "gigs", columns: "id,title,start_date,status_overall", date: "start_date" },
+    work_dates: { table: "gig_dates", columns: "id,gig_id,date,status_for_day,hours_total", date: "date" },
+    expenses: { table: "work_expenses", columns: "id,gig_id,expense_date,amount,category_key,merchant", date: "expense_date" },
+    mileage: { table: "work_mileage", columns: "id,gig_id,trip_date,miles,purpose", date: "trip_date" },
+  } as const;
+  const spec = direct[dataset];
+  if (dataset === "expenses" || dataset === "mileage") {
+    const allowed = await supabase.rpc("can_use_expenses_mileage");
+    if (allowed.data !== true) return { error: "The account does not have expense and mileage access." };
+  }
+  let select = supabase.from(spec.table).select(spec.columns).eq("user_id", userId).is("deleted_at", null);
+  if (start) select = select.gte(spec.date, start);
+  if (end) select = select.lte(spec.date, end);
+  if (gig_id) select = select.eq(dataset === "gigs" ? "id" : "gig_id", gig_id);
+  if (query.category && (dataset === "expenses" || dataset === "mileage")) select = select.eq(dataset === "expenses" ? "category_key" : "purpose", query.category);
+  if (query.search && (dataset === "gigs" || dataset === "expenses")) select = select.ilike(dataset === "gigs" ? "title" : "merchant", `%${query.search.replace(/[\\%_]/g, "\\$&")}%`);
+  const { data, error } = await select.order(spec.date, { ascending: true }).order("id").limit(501);
+  if (error) return queryError;
+  if ((data?.length ?? 0) > 500) return { error: "Too many matching records. Query a shorter date range before calculating a total." };
+  return show(rows(data).map(r => ({
+    id: word(r.id), gig_id: word(r.gig_id), date: word(r[spec.date]), title: word(r.title ?? r.merchant),
+    status: word(r.status_overall ?? r.status_for_day), category: word(r.category_key ?? r.purpose),
+    amount: number(r.amount), miles: number(r.miles), hours: number(r.hours_total),
+  })));
+}
