@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { money } from "@/lib/format";
-import { bestMonthAnswer, monthLabel, periodLabel, type MonthlyEarnings } from "@/lib/assistant-answer";
+import { bestMonthAnswer, periodLabel, type MonthlyEarnings } from "@/lib/assistant-answer";
 import type { ReadPlan } from "@/lib/assistant-reads";
 
 type DateDetail = { date: string; reason?: string; status?: string; status_label?: string; hours?: number | null; earned?: number };
@@ -62,33 +62,11 @@ export default function AssistantReadResult({ result, plan, onGig, busy, compact
   result: ReadResult; plan: ReadPlan; onGig: (id: string, title: string) => void; busy: boolean; compact?: boolean; narrated?: boolean;
 }) {
   if (result.error) return <p>{result.message ?? "GigDock couldn’t find a matching record."}</p>;
-  const metrics = [
-    ["Gross earned", result.gross_earned, true], ["Gross received", result.received, true],
-    ["Outstanding", result.outstanding, true], ["Days worked", result.days_worked ?? result.worked_days, false],
-    ["Gigs", result.gig_count, false], ["Average per day", result.avg_per_day, true],
-  ] as const;
   const rows = result.items ?? result.gigs;
+  if ((compact || narrated) && !result.dates && !rows) return null;
   return (
     <article className="space-y-3">
       {!compact && !narrated && <p className="font-medium">{answerFact(plan, result)}</p>}
-      {narrated && <details className="text-sm">
-        <summary className="cursor-pointer underline">Verified result</summary>
-        <p className="mt-2">{answerFact(plan, result)}</p>
-      </details>}
-      {!!result.months?.length && <details className="text-sm">
-        <summary className="cursor-pointer underline">Monthly breakdown</summary>
-        <ul className="mt-2 divide-y divide-current/15">{result.months.map(row => <li key={row.date} className="flex justify-between gap-3 py-2"><span>{monthLabel(row.date)}</span><span>{money(row.gross)}</span></li>)}</ul>
-      </details>}
-      {metrics.some(([, value]) => value != null) && <details className="text-sm">
-        <summary className="cursor-pointer underline">{compact ? `${periodLabel(plan)} details` : "Details"}</summary>
-        <dl className="mt-2 divide-y divide-current/15">
-          {metrics.map(([label, value, currency]) => value != null && (
-            <div key={label} className="flex justify-between gap-3 py-1">
-              <dt>{label}</dt><dd className="tabular-nums">{currency ? money(value) : value}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>}
       {result.dates && <DateBreakdown dates={result.dates} />}
       {rows && (rows.length === 0 ? <p className="text-sm">No matching gigs.</p> : (
         <ul className="divide-y divide-current/15">
