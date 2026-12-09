@@ -1,3 +1,4 @@
+import { hasSupportedDollarAmounts } from "@/lib/assistant-answer";
 import { parseAssistantPlan, validAssistantRead } from "@/lib/assistant-reads";
 import { createSupabaseServer } from "@/lib/supabase-server";
 
@@ -44,9 +45,9 @@ export async function POST(request: Request) {
   const credential = process.env.VERCEL_OIDC_TOKEN || request.headers.get("x-vercel-oidc-token");
   if (!credential) return reply(503, { error: "model_unavailable" });
   const payload = JSON.stringify({
-    model: "anthropic/claude-haiku-4.5", max_tokens: facts ? 150 : 420, temperature: 0,
+    model: "anthropic/claude-haiku-4.5", max_tokens: 420, temperature: 0,
     messages: [
-      { role: "system", content: facts ? "Answer the question directly in one or two short sentences using only the supplied facts. Include the figures exactly as written. Do not guess, offer next steps, use Markdown, or describe your process." : instruction },
+      { role: "system", content: facts ? "Answer the question naturally using the facts provided. Choose whatever length and format best answer the question. Use the supplied facts for financial claims and say when the facts do not answer part of the question." : instruction },
       { role: "user", content: JSON.stringify(facts ? { question: content.prompt, facts } : { question: content.prompt, previous, localDate }) },
     ],
   });
@@ -65,14 +66,10 @@ export async function POST(request: Request) {
     if (!response.ok) return reply(503, { error: "model_unavailable" });
     const output = await response.json();
     const text = output.choices?.[0]?.message?.content;
-    if (facts && typeof text === "string" && text.trim() && text.length <= 500) {
-      const numbers = (value: string): string[] => value.match(/\$?\d[\d,]*(?:\.\d+)?/g) ?? [];
-      const expected = numbers(facts.join(" "));
-      const actual = numbers(text);
-      if (expected.every((value) => actual.includes(value)) && actual.every((value) => expected.includes(value))) {
-        return reply(200, { answer: text.trim() });
-      }
-      return reply(422, { error: "unverified_answer" });
+    if (facts) {
+      return typeof text === "string" && text.trim() && hasSupportedDollarAmounts(text, facts)
+        ? reply(200, { answer: text.trim() })
+        : reply(422, { error: "unverified_answer" });
     }
     const plan = typeof text === "string" ? parseAssistantPlan(text) : null;
     return plan ? reply(200, plan) : reply(503, { error: "model_unavailable" });

@@ -71,6 +71,10 @@ export default function AssistantReadResult({ result, plan, onGig, busy, compact
   return (
     <article className="space-y-3">
       {!compact && !narrated && <p className="font-medium">{answerFact(plan, result)}</p>}
+      {narrated && <details className="text-sm">
+        <summary className="cursor-pointer underline">Verified result</summary>
+        <p className="mt-2">{answerFact(plan, result)}</p>
+      </details>}
       {!!result.months?.length && <details className="text-sm">
         <summary className="cursor-pointer underline">Monthly breakdown</summary>
         <ul className="mt-2 divide-y divide-current/15">{result.months.map(row => <li key={row.date} className="flex justify-between gap-3 py-2"><span>{monthLabel(row.date)}</span><span>{money(row.gross)}</span></li>)}</ul>

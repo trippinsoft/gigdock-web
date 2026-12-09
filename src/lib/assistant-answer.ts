@@ -28,3 +28,13 @@ export function bestMonthAnswer(months: MonthlyEarnings[], period: string) {
   if (winners.length === 1) return `Your highest-earning month was ${winners[0]} at ${usd.format(highest)} gross.`;
   return `${new Intl.ListFormat("en-US").format(winners)} tied at ${usd.format(highest)} gross each.`;
 }
+
+/** Check explicit USD amounts without enforcing the model's phrasing or formatting. */
+export function hasSupportedDollarAmounts(answer: string, facts: string[]) {
+  const amounts = (text: string) => Array.from(
+    text.matchAll(/(-?)(?:\$|\bUSD\s+)(-?)\s*(\d[\d,]*(?:\.\d+)?)(?![\d]|\.\d)/gi),
+    ([, leadingSign, trailingSign, digits]) => Number(digits.replaceAll(",", "")) * (leadingSign || trailingSign ? -1 : 1),
+  );
+  const known = new Set(facts.flatMap(amounts));
+  return amounts(answer).every((amount) => known.has(amount));
+}

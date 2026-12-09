@@ -50,3 +50,13 @@ test("resolves best-month and worked-gig questions without batching", async () =
   assert.match(bestMonthAnswer([], "2026"), /No earnings/);
   assert.equal(directAssistantRead("How many gigs did I work and who owes me?", today), undefined);
 });
+
+test("lets Haiku choose wording while checking explicit dollar values", async () => {
+  const { hasSupportedDollarAmounts } = await import("../src/lib/assistant-answer.ts");
+  const facts = ["December 2026 was $680.00 gross.", "$1,500.00 outstanding."];
+  assert.equal(hasSupportedDollarAmounts("**December:** $680 gross.", facts), true);
+  assert.equal(hasSupportedDollarAmounts("USD 1500 remains due.", facts), true);
+  assert.equal(hasSupportedDollarAmounts("December was your best month.", facts), true);
+  assert.equal(hasSupportedDollarAmounts("Gross earned was $681.", facts), false);
+  assert.equal(hasSupportedDollarAmounts("Gross earned was -$680.", facts), false);
+});

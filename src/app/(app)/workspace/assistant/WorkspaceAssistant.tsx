@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Markdown from "react-markdown";
 import { useRef, useState, type FormEvent } from "react";
 import { money } from "@/lib/format";
 import { callPlatform, listPlatformRows } from "@/lib/platform-client";
@@ -236,7 +237,11 @@ export default function WorkspaceAssistant({ haikuPilot = false }: { haikuPilot?
           {reply.kind === "help" && <p>Try asking about earnings last year, pay from a company, missing gig details, or outstanding balances. You can also record a payment or update a work date.</p>}
           {reply.kind === "builder" && <p>Create and share solutions in <Link className="underline" href="/workspace/builder">GigDock Builder</Link>.</p>}
           {reply.kind === "read" && <div className="space-y-4">
-            {reply.answer && <p className="font-medium">{reply.answer}</p>}
+            {reply.answer && (
+              <div className="break-words [&_p+p]:mt-3 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5 [&_li+li]:mt-1">
+                <Markdown skipHtml disallowedElements={["a", "img"]} unwrapDisallowed>{reply.answer}</Markdown>
+              </div>
+            )}
             <EarningsComparison entries={reply.results} />
             {reply.results.map(({ plan, result }, index) => (
               <AssistantReadResult key={index} result={result} plan={plan} onGig={explainGig} busy={busy} narrated={!!reply.answer}
