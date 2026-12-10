@@ -68,12 +68,12 @@ export const platformOperations = {
     rpc: "platform_get_period_financials",
     externalRpc: "platform_solution_period_financials",
     scope: "financials:read",
-    description: "Read gross earned, signed cash received, recorded net, and work-period outstanding for [start_date,end_date). An empty role selects unclassified work.",
+    description: "Read gross earned, signed cash received, gross receipts associated with work performed in the period, recorded net, and work-period outstanding for [start_date,end_date). An empty role selects unclassified work.",
     input: schema({ start_date: date, end_date: date, bucket: { enum: ["month", "year"] },
       primary_role_key: { type: "string" } }, ["start_date", "end_date", "bucket"]),
-    output: schema({ gross_earned: money, gross_received: money, net_recorded: money,
+    output: schema({ gross_earned: money, gross_received: money, gross_received_for_work_period: money, net_recorded: money,
       net_complete_payments: money, payment_count: money, outstanding: money },
-      ["gross_earned", "gross_received", "net_recorded", "net_complete_payments", "payment_count", "outstanding"]),
+      ["gross_earned", "gross_received", "gross_received_for_work_period", "net_recorded", "net_complete_payments", "payment_count", "outstanding"]),
   },
   list_outstanding_work: {
     rpc: "platform_list_outstanding_work",
@@ -81,7 +81,7 @@ export const platformOperations = {
     scope: "financials:read",
     description: "List owned work with a positive outstanding gross balance. Includes archived work. Paginate by last work_id.",
     input: schema({ after: id }, []),
-    output: rows({ work_id: id, title: { type: "string" }, company: nullableText,
+    output: rows({ work_id: id, title: { type: "string" }, company: nullableText, primary_role_key: nullableText,
       gross_earned: money, total_paid: money, remaining: money }),
   },
   list_payments: {
@@ -108,7 +108,7 @@ export const platformOperations = {
     description: "List owned work dates from start_date inclusive to end_date exclusive. Paginate by last work_date_id.",
     input: schema({ start_date: date, end_date: date, after: id }, ["start_date", "end_date"]),
     output: rows({ work_date_id: id, work_id: id, title: { type: "string" }, date,
-      status: nullableText, hours: nullableMoney }),
+      primary_role_key: nullableText, status: nullableText, hours: nullableMoney }),
   },
 
   set_work_active: {

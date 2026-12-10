@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getDocuments, getSignedDocUrls, getUserGigsForPicker } from "@/lib/backoffice";
+import { getDocuments, getSignedDocUrls, getUserGigsForPicker, getWorkRolesCatalog } from "@/lib/backoffice";
 import DocumentsLibrary from "@/components/app/DocumentsLibrary";
 import { parseTypesQuery, parseYearQuery } from "@/lib/documentTypes";
 
@@ -14,13 +14,14 @@ export default async function DocumentsPage({
   searchParams: Promise<{ types?: string; year?: string }>;
 }) {
   const sp = await searchParams;
-  const [docs, gigs] = await Promise.all([getDocuments(), getUserGigsForPicker()]);
+  const [docs, gigs, roles] = await Promise.all([getDocuments(), getUserGigsForPicker(), getWorkRolesCatalog()]);
   const urls = await getSignedDocUrls(docs.map((d) => d.storage_path));
   const withUrls = docs.map((d) => ({ ...d, url: urls[d.storage_path] }));
   return (
     <DocumentsLibrary
       docs={withUrls}
       gigs={gigs}
+      roles={roles}
       initialTypes={parseTypesQuery(sp.types)}
       initialYear={parseYearQuery(sp.year)}
     />

@@ -1,3 +1,4 @@
+import { selectedWorkRole } from "@/lib/work-role-filter";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getInsights, getPlan, getWorkRolesCatalog } from "@/lib/backoffice";
@@ -73,8 +74,7 @@ export default async function InsightsPage({
   const mode: Mode = sp.mode === "month" ? "month" : "year";
   const current = currentPeriod(mode);
   const [plan, roles] = await Promise.all([getPlan(), getWorkRolesCatalog()]);
-  const role = sp.role === "unclassified" || roles.some((option) => option.role_key === sp.role)
-    ? sp.role : undefined;
+  const role = selectedWorkRole(sp.role, roles);
 
   const requested = sp.p && (mode === "year" ? /^\d{4}$/.test(sp.p) : /^\d{4}-\d{2}$/.test(sp.p)) ? sp.p : current;
   const period = plan === "pro" ? requested : current;

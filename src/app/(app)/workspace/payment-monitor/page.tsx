@@ -1,3 +1,4 @@
+import { getWorkRolesCatalog } from "@/lib/backoffice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase-server";
@@ -12,7 +13,7 @@ export default async function PaymentMonitorPage() {
     <main className="mx-auto max-w-5xl px-5 py-8">
       <Link href="/workspace" className="text-sm underline">Workspace</Link>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Payment Monitor</h1>
-      <PaymentMonitor />
+      <PaymentMonitor roles={await getWorkRolesCatalog()} />
     </main>
   );
 }

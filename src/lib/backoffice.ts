@@ -75,6 +75,13 @@ export async function getGig(id: string): Promise<GigWithNames | null> {
   return (data as GigWithNames | null) ?? null;
 }
 
+export async function getGigRole(id: string): Promise<string | null> {
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.from("gigs").select("primary_role_key").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data?.primary_role_key ?? null;
+}
+
 /** Per-gig earnings roll-up (gross earned, paid, remaining, % received). */
 export async function getGigEarnings(
   gigId: string
@@ -278,7 +285,8 @@ export async function getCalendarDates(
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase
     .from("gig_dates")
-    .select("id, gig_id, date, status_for_day, hours_total, bumps, gig:gigs(title, location)")
+    .select("id, gig_id, date, status_for_day, hours_total, bumps, gig:gigs!inner(title, location, primary_role_key)")
+    .is("gig.deleted_at", null)
     .is("deleted_at", null)
     .gte("date", start)
     .lt("date", end)
@@ -339,18 +347,18 @@ export async function getDateFlags(
 }
 
 /** All of the user's documents, newest first. */
-export async function getDocuments(): Promise<(DocumentRow & { gig: { title: string } | null })[]> {
+export async function getDocuments(): Promise<(DocumentRow & { gig: { title: string; primary_role_key: string | null } | null })[]> {
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase
     .from("documents")
     .select(
-      "id, user_id, gig_id, project_id, payment_id, document_type, display_name, storage_path, original_file_name, mime_type, file_size, document_date, notes, created_at, gig:gigs(title)"
+      "id, user_id, gig_id, project_id, payment_id, document_type, display_name, storage_path, original_file_name, mime_type, file_size, document_date, notes, created_at, gig:gigs(title, primary_role_key)"
     )
     .is("deleted_at", null)
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw error;
-  return (data ?? []) as unknown as (DocumentRow & { gig: { title: string } | null })[];
+  return (data ?? []) as unknown as (DocumentRow & { gig: { title: string; primary_role_key: string | null } | null })[];
 }
 
 /** Short-lived signed URLs for document storage paths (bucket: documents).

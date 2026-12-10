@@ -57,6 +57,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261208231014 | platform_assistant_pilot_budget | `sql/platform-assistant-pilot-budget.sql` |
 | 20261209042510 | platform_ai_conversations | `sql/platform-ai-conversations.sql` |
 | 20261210151634 | platform_assistant_gig_drafts | `sql/platform-assistant-gig-drafts.sql` |
+| 20261210233955 | platform_commercial_work_roles | `sql/platform-commercial-work-roles.sql` |
 
 ### Verification
 
@@ -182,3 +183,14 @@ The full Assistant and Ask AI panel now keep the prompt field at the bottom whil
 ## Multi-turn Assistant gig drafts
 
 Vision can draft a new gig with a title, first work date, rate and pay type, existing project, and location. An incomplete draft stays in its Assistant conversation. Confirming uses the existing work creation and editor operations in one transaction. Confirmation is tied to the reviewed draft revision and retries return the same gig. The first date is required by the existing work creation flow. Builder histories remain separate. Conversational editing of already-saved gigs is a follow-up.
+
+## Commercial implementation assessment
+
+The [commercial assessment](platform-commercial-assessment.md) records the December 10 scope, compatibility evidence, and acceptance tests for the first three commercial priorities. The local release-chain rehearsal and unit tests passed. Live development schema inspection was read-only. The next proposed implementation step is the ExtraJobs and Background Gig Tracker compatibility pass, followed by shared occupation filtering and the first freelance billing workflow.
+
+## Commercial implementation
+
+- Compatibility tests exercise active and lapsed ExtraJobs Alerts access, paid-through cancellation, public opportunity discovery, saved and applied history, alert preferences, and notification-device record isolation with fictional accounts. Development Auth and Storage confirmed login, private upload, metadata association and rename, signed viewing, anonymous denial, and cleanup of the fixture. Native mobile and actual provider delivery still require device and delivery fixtures.
+- Development migration `20261210233955` adds Graphic designer to the existing catalog and preserves omission of the role field for older work update callers. Gig creation and editing can leave older work unclassified. Calendar, Financial Insights, Payment Monitor, Gig Tracker, Document Manager, Expense Tracker, Mileage Tracker and Pay Checker use the shared work classification where applicable. Unattached documents and costs are visible in combined views. Assistant can resolve role keys and request combined or filtered work and reporting data.
+- Expense and mileage web surfaces use the existing entitlement, ownership and relationship guards. They support creation, edits, period and role filters, removal and restoration. Document Manager retains the existing permanently deleted file behavior and can filter by the linked gig role. Pay Checker uses authoritative gig totals and links to the existing compensation breakdown. Payment Monitor can also open active work with a zero remaining balance.
+- The cross-occupation regression verifies $771.25 earned across four fictional engagements, work-period receipts that differ from cash received in the month, outstanding balances, optional role behavior for legacy callers, and cross-account isolation. The release-chain rehearsal passed. No billing or audition development was included.

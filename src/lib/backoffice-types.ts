@@ -248,7 +248,7 @@ export interface CalendarDate {
   status_for_day: string | null;
   hours_total: number | null;
   bumps: number | null;
-  gig: { title: string; location: string | null } | null;
+  gig: { title: string; location: string | null; primary_role_key: string | null } | null;
   gross_earned?: number | null;
   total_paid?: number | null;
   remaining?: number | null;

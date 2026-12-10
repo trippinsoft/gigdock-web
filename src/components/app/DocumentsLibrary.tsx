@@ -22,13 +22,15 @@ import {
   isDocumentType,
 } from "@/lib/documentTypes";
 import type { DocumentTypeId } from "@/lib/documentTypes";
+import WorkRoleOptions from "@/components/WorkRoleOptions";
+import { matchesWorkRole, type RoleOption } from "@/lib/work-role-filter";
 import AddDocumentSheet from "@/components/app/AddDocumentSheet";
 import GigPickerSheet, { type PickerGig } from "@/components/app/GigPickerSheet";
 import { ProBadge, useIsPro } from "@/components/app/pro";
 import { trackPro } from "@/lib/monetization";
 import { trackDoc } from "@/lib/documentEvents";
 
-type Doc = DocumentRow & { gig: { title: string } | null; url?: string };
+type Doc = DocumentRow & { gig: { title: string; primary_role_key: string | null } | null; url?: string };
 
 function bytes(n: number): string {
   if (!n) return "";
@@ -40,14 +42,17 @@ function bytes(n: number): string {
 export default function DocumentsLibrary({
   docs,
   gigs,
+  roles,
   initialTypes = null,
   initialYear = null,
 }: {
   docs: Doc[];
   gigs: PickerGig[];
+  roles: RoleOption[];
   initialTypes?: DocumentTypeId[] | null;
   initialYear?: string | null;
 }) {
+  const [role, setRole] = useState("");
   const [q, setQ] = useState("");
   const [typeFilter, setTypeFilter] = useState<string[] | null>(initialTypes);
   const [year, setYear] = useState<string | null>(initialYear);
@@ -55,9 +60,8 @@ export default function DocumentsLibrary({
   const [adding, setAdding] = useState(false);
 
   const yearScoped = useMemo(() => {
-    if (!year) return docs;
-    return docs.filter((d) => documentYearKey(d) === year);
-  }, [docs, year]);
+    return docs.filter(doc => (!year || documentYearKey(doc) === year) && matchesWorkRole(doc.gig?.primary_role_key, role));
+  }, [docs, year, role]);
 
   const types = useMemo(() => {
     const set = new Map<string, number>();
@@ -79,7 +83,7 @@ export default function DocumentsLibrary({
     <div className="max-w-6xl">
       <div className="flex items-center justify-between gap-4 mb-4">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Documents</h1>
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Document Manager</h1>
           <span className="text-sm text-zinc-400 dark:text-zinc-500">{visible.length}{visible.length !== docs.length ? ` of ${docs.length}` : ""}</span>
         </div>
         <button
@@ -92,6 +96,11 @@ export default function DocumentsLibrary({
         </button>
       </div>
 
+      <label className="mb-3 flex items-center gap-2 text-sm">Work role
+        <select className="rounded border border-current/25 p-2" value={role} onChange={event => setRole(event.target.value)}>
+          <WorkRoleOptions roles={roles} />
+        </select>
+      </label>
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
         <div className="relative sm:w-72">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>

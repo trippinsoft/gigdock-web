@@ -71,6 +71,7 @@ export interface GigFields {
   gig_company_id: string | null;
   payroll_company_id: string | null;
   project_id: string | null;
+  primary_role_key?: string | null;
 }
 
 /** Save gig-level fields and finalize a draft only after it has a title and a saved date. */

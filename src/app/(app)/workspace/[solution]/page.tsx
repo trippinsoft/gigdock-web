@@ -1,3 +1,4 @@
+import { getWorkRolesCatalog } from "@/lib/backoffice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase-server";
@@ -7,6 +8,7 @@ const names = {
   "work-calendar": "Work Calendar",
   "gig-tracker": "Gig Tracker",
   "financial-insights": "Financial Insights",
+  "pay-checker": "Pay Checker",
 } as const;
 
 export default async function ReferenceSolutionPage({ params }: { params: Promise<{ solution: string }> }) {
@@ -20,7 +22,7 @@ export default async function ReferenceSolutionPage({ params }: { params: Promis
     <main className="mx-auto max-w-5xl px-5 py-8">
       <Link href="/workspace" className="text-sm underline">Workspace</Link>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">{names[kind]}</h1>
-      <ReferenceSolution kind={kind} />
+      <ReferenceSolution kind={kind} roles={await getWorkRolesCatalog()} />
     </main>
   );
 }

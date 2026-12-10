@@ -8,8 +8,18 @@ const number = (x: unknown) => typeof x === "number" && Number.isFinite(x) ? x :
 
 export async function readAssistantWork(supabase: Supabase, userId: string, query: WorkQuery) {
   const { dataset, start, end, gig_id } = query;
+  const role = query.work_role === "unclassified" ? "" : query.work_role;
   const queryError = { error: "GigDock could not load these records." };
   const show = <T extends WorkRow>(data: T[]) => presentWorkRows(data, query);
+  if (dataset === "work_roles" || role) {
+    const catalog = await supabase.from("work_roles_catalog").select("role_key,label").eq("is_active", true).order("sort_order");
+    if (catalog.error) return queryError;
+    if (dataset === "work_roles") return { roles: [...catalog.data, { role_key: "unclassified", label: "Unclassified" }] };
+    if (!catalog.data.some(item => item.role_key === role)) return { error: "Unknown work role. Look up the catalog." };
+  }
+  if (role !== undefined && (dataset === "company_earnings" || (dataset === "gigs" && query.filter) || dataset === "gig_financials")) {
+    return { error: "For an occupation, use worked_gigs, earnings_summary, outstanding, payments or gigs without the attention filter." };
+  }
   if (dataset === "company_earnings" || (dataset === "gigs" && query.filter)) {
     if (dataset === "company_earnings" && !query.search) return { error: "Specify a company or client name with search." };
     if (dataset === "company_earnings" && query.exclude) return { error: "Read the individual records before excluding one." };
@@ -28,7 +38,7 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
       ? { gross: data.gross_earned, received: data.received, outstanding: data.outstanding, ...records }
       : records;
   }
-  if (dataset === "gig_financials" || dataset === "outstanding" || dataset === "earnings_summary") {
+  if (dataset === "gig_financials" || (role === undefined && (dataset === "outstanding" || dataset === "earnings_summary"))) {
     if (query.search || query.category || query.exclude || (dataset !== "gig_financials" && gig_id))
       return { error: "Use a record dataset when selecting particular rows." };
     if (dataset === "gig_financials" && !gig_id) return { error: "Look up the gig ID first." };
@@ -47,15 +57,23 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
     }))) };
     return out;
   }
-  if (dataset === "worked_gigs" || dataset === "payments" || dataset === "monthly_earnings") {
+  if (dataset === "worked_gigs" || dataset === "payments" || dataset === "monthly_earnings" || dataset === "earnings_summary" || dataset === "outstanding") {
     if (!start || !end) return { error: "Provide a start and end date for this dataset." };
     const next = new Date(end + "T00:00:00Z");
     next.setUTCDate(next.getUTCDate() + 1);
     const { data, error } = await supabase.rpc("load_insights_overview", {
-      p_start_date: start, p_end_date: next.toISOString().slice(0, 10), p_bucket: "year",
+      p_start_date: start, p_end_date: next.toISOString().slice(0, 10), p_bucket: "year", ...(role !== undefined && { p_primary_role_key: role }),
     });
     if (error || !data) return queryError;
     if (dataset === "monthly_earnings") return show(rows(data.trend).map(r => ({ date: word(r.date), gross: number(r.gross) })));
+    if (dataset === "earnings_summary") return {
+      gross: data.gross_earned, received: data.received, gross_received_for_work_period: rows(data.gigs).reduce((total, gig) => total + Math.round((number(gig.received) ?? 0) * 100), 0) / 100,
+      paid_against_work: data.paid, outstanding: data.outstanding,
+      worked_gigs: data.gigs_worked, worked_days: data.days_worked,
+    };
+    if (dataset === "outstanding") return { outstanding: data.outstanding, ...show(rows(data.outstanding_items).map(r => ({
+      id: word(r.gig_id), title: word(r.title), date: word(r.worked_date), gross: number(r.earned), outstanding: number(r.outstanding),
+    }))) };
     const key = dataset === "payments" ? "payments" : "gigs";
     return show(rows(data[key]).filter(r =>
       (!gig_id || r.gig_id === gig_id) && (!query.search || String(r.title).toLowerCase().includes(query.search.toLowerCase()))
@@ -77,7 +95,13 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
     const allowed = await supabase.rpc("can_use_expenses_mileage");
     if (allowed.data !== true) return { error: "The account does not have expense and mileage access." };
   }
-  let select = supabase.from(spec.table).select(spec.columns).eq("user_id", userId).is("deleted_at", null);
+  const rolePath = dataset === "gigs" ? "primary_role_key" : "gig.primary_role_key";
+  const related = role !== undefined && dataset !== "gigs";
+  const columns = spec.columns + (related ? ",gig:gigs!inner(primary_role_key)" : dataset === "gigs" ? ",primary_role_key" : "");
+  let select = supabase.from(spec.table).select(columns).eq("user_id", userId).is("deleted_at", null);
+  if (related) select = select.is("gig.deleted_at", null);
+  if (role === "") select = select.is(rolePath, null);
+  else if (role) select = select.eq(rolePath, role);
   if (start) select = select.gte(spec.date, start);
   if (end) select = select.lte(spec.date, end);
   if (gig_id) select = select.eq(dataset === "gigs" ? "id" : "gig_id", gig_id);
@@ -88,6 +112,7 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
   if ((data?.length ?? 0) > 500) return { error: "Too many matching records. Query a shorter date range before calculating a total." };
   return show(rows(data).map(r => ({
     id: word(r.id), gig_id: word(r.gig_id), date: word(r[spec.date]), title: word(r.title ?? r.merchant),
+    work_role: word(r.primary_role_key),
     status: word(r.status_overall ?? r.status_for_day), category: word(r.category_key ?? r.purpose),
     amount: number(r.amount), miles: number(r.miles), hours: number(r.hours_total),
   })));

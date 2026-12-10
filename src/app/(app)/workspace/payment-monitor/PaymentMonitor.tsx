@@ -1,20 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import WorkRoleOptions from "@/components/WorkRoleOptions";
+import { matchesWorkRole, type RoleOption } from "@/lib/work-role-filter";
 import { money } from "@/lib/format";
 import { callPlatform, listPlatformRows } from "@/lib/platform-client";
 
 type Balance = { gross_earned: number; total_paid: number; remaining: number };
-type Outstanding = Balance & { work_id: string; title: string; company: string | null };
+type Work = { primary_role_key: string | null; work_id: string; title: string };
+type Outstanding = Work & Balance & { company: string | null };
 type Receipt = { payment_id: string; pay_date: string; gross_pay: number | null; net_pay: number | null; notes: string | null };
 
 const input = "block w-full rounded-md border border-current/25 bg-transparent px-3 py-2";
 const action = "rounded-md bg-blue-700 px-3 py-2 font-medium text-white disabled:opacity-50";
 const message = (error: unknown) => error instanceof Error ? error.message : "Could not load the requested data.";
 
-export default function PaymentMonitor() {
+export default function PaymentMonitor({ roles }: { roles: RoleOption[] }) {
+  const [role, setRole] = useState("");
   const [gigs, setGigs] = useState<Outstanding[]>();
-  const [selected, setSelected] = useState<Outstanding>();
+  const [selected, setSelected] = useState<Work>();
+  const [allWork, setAllWork] = useState<Work[]>();
+  const [includePaid, setIncludePaid] = useState(false);
   const [balance, setBalance] = useState<Balance>();
   const [payments, setPayments] = useState<Receipt[]>();
   const [editing, setEditing] = useState<Receipt>();
@@ -33,6 +39,14 @@ export default function PaymentMonitor() {
   }, [revision]);
 
   useEffect(() => {
+    if (!includePaid) return;
+    const controller = new AbortController();
+    void listPlatformRows<Work>("list_work", "work_id", {}, controller.signal)
+      .then(setAllWork).catch((error: unknown) => { if (!controller.signal.aborted) setError(message(error)); });
+    return () => controller.abort();
+  }, [includePaid]);
+
+  useEffect(() => {
     if (!selected) return;
     const controller = new AbortController();
     const args = { gig_id: selected.work_id };
@@ -46,9 +60,9 @@ export default function PaymentMonitor() {
     return () => controller.abort();
   }, [selected, revision]);
 
-  function select(gig: Outstanding) {
+  function select(gig: Work) {
     setSelected(gig);
-    setBalance(gig);
+    setBalance(undefined);
     setPayments(undefined);
     setEditing(undefined);
     setError("");
@@ -87,21 +101,30 @@ export default function PaymentMonitor() {
     }
   }
 
+  const openBalances = new Map(gigs?.map(gig => [gig.work_id, gig]));
+  const candidates = includePaid && gigs && allWork
+    ? [...new Map([...allWork, ...gigs].map(gig => [gig.work_id, gig])).values()]
+    : includePaid ? undefined : gigs;
+  const filtered = candidates?.filter(gig => matchesWorkRole(gig.primary_role_key, role))
+    .sort((a, b) => a.title.localeCompare(b.title));
   return (
     <div className="mt-6 space-y-6">
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       <section aria-labelledby="outstanding">
-        <h2 id="outstanding" className="text-xl font-semibold">Outstanding work</h2>
-        {!gigs && !error && <p>Loading balances…</p>}
-        {gigs?.length === 0 && <p>No outstanding balances.</p>}
+        <h2 id="outstanding" className="text-xl font-semibold">{includePaid ? "Work and payment history" : "Outstanding work"}</h2>
+        <label className="my-3 block max-w-xs">Work role <select className={input} value={role} disabled={busy} onChange={event => { setRole(event.target.value); setSelected(undefined); setEditing(undefined); }}><WorkRoleOptions roles={roles} /></select></label>
+        <label className="mb-3 flex items-center gap-2"><input type="checkbox" checked={includePaid} disabled={busy}
+          onChange={event => setIncludePaid(event.target.checked)} /> Include active gigs without a balance</label>
+        {!filtered && !error && <p>Loading balances…</p>}
+        {filtered?.length === 0 && <p>{includePaid ? "No matching work." : "No outstanding balances."}</p>}
         <ul className="divide-y divide-current/15">
-          {gigs?.map((gig) => (
+          {filtered?.map((gig) => (
             <li key={gig.work_id}>
               <button className="flex w-full justify-between gap-3 py-3 text-left" onClick={() => select(gig)}
                 aria-pressed={selected?.work_id === gig.work_id} disabled={busy}>
-                <span>{gig.title}{gig.company && <span className="block text-sm opacity-70">{gig.company}</span>}</span>
-                <span>{money(gig.remaining)}</span>
+                <span>{gig.title}{openBalances.get(gig.work_id)?.company && <span className="block text-sm opacity-70">{openBalances.get(gig.work_id)?.company}</span>}</span>
+                <span>{openBalances.has(gig.work_id) ? money(openBalances.get(gig.work_id)!.remaining) : "View payments"}</span>
               </button>
             </li>
           ))}

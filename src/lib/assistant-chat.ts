@@ -1,10 +1,11 @@
-export const datasets = ["gigs", "worked_gigs", "work_dates", "payments", "expenses", "mileage", "monthly_earnings", "earnings_summary", "company_earnings", "outstanding", "gig_financials"] as const;
+export const datasets = ["work_roles", "gigs", "worked_gigs", "work_dates", "payments", "expenses", "mileage", "monthly_earnings", "earnings_summary", "company_earnings", "outstanding", "gig_financials"] as const;
 type Dataset = typeof datasets[number];
 export type WorkQuery = {
   dataset: Dataset;
   start?: string;
   end?: string;
   search?: string;
+  work_role?: string;
   category?: string;
   gig_id?: string;
   view?: "records" | "summary";
@@ -24,6 +25,7 @@ export const workTool = {
         dataset: { type: "string", enum: datasets },
         start: { type: "string", description: "Inclusive YYYY-MM-DD" },
         end: { type: "string", description: "Inclusive YYYY-MM-DD" },
+        work_role: { type: "string", description: "Role key from work_roles, or unclassified. Omit for all occupations." },
         search: { type: "string", description: "Literal title, company or merchant text" },
         category: { type: "string", description: "Expense category key or mileage purpose" },
         gig_id: { type: "string", description: "Gig UUID from a record" },
@@ -50,6 +52,7 @@ export function parseWorkQuery(json: string): WorkQuery | null {
     if (!x || !datasets.includes(x.dataset) || Object.keys(x).some(k => !Object.hasOwn(workTool.function.parameters.properties, k))) return null;
     if ([x.start, x.end].some(v => v !== undefined && !validDate(v)) || (x.start && x.end && x.start > x.end)) return null;
     if ([x.search, x.category].some(v => v !== undefined && (typeof v !== "string" || v.length > 120))) return null;
+    if (x.work_role !== undefined && (typeof x.work_role !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(x.work_role))) return null;
     if (x.gig_id !== undefined && (typeof x.gig_id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(x.gig_id))) return null;
     if (x.view !== undefined && !["records", "summary"].includes(x.view)) return null;
     if (x.exclude !== undefined && !["earliest", "latest"].includes(x.exclude)) return null;

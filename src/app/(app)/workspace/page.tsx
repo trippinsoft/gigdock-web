@@ -15,6 +15,11 @@ type SolutionGrant = {
 };
 
 const solutions = [
+  { href: "/documents", key: "documents", name: "Document Manager", description: "Manage receipts, vouchers and other work documents." },
+  { href: "/expenses", key: "expenses", name: "Expense Tracker", description: "Record and review work expenses." },
+  { href: "/mileage", key: "mileage", name: "Mileage Tracker", description: "Record business trips and review miles." },
+  { href: "/workspace/pay-checker", key: "pay-checker", name: "Pay Checker", description: "Check calculated earnings and recorded payments for a gig." },
+
   { href: "/workspace/financial-insights", key: "insights", name: "Financial Insights", description: "Review earnings, payments received, and outstanding balances." },
   { href: "/workspace/payment-monitor", key: "payments", name: "Payment Monitor", description: "Track payments and balances across your gigs." },
   { href: "/workspace/work-calendar", key: "calendar", name: "Work Calendar", description: "See and update work dates by month." },

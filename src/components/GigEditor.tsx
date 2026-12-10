@@ -26,12 +26,14 @@ export default function GigEditor({
   initial,
   companies,
   projects,
+  roles,
   draftDatesEditor,
 }: {
   gigId: string;
   initial: GigEditorInitial;
   companies: Company[];
   projects: Project[];
+  roles: { role_key: string; label: string }[];
   draftDatesEditor?: React.ReactNode;
 }) {
   const router = useRouter();
@@ -170,6 +172,14 @@ export default function GigEditor({
           />
         </Field>
 
+        <Field label="Work role">
+          <select className={inputCls} value={f.primary_role_key ?? ""} onChange={event => set("primary_role_key", event.target.value || null)}>
+            <option value="">Unclassified</option>
+            {f.primary_role_key && !roles.some(role => role.role_key === f.primary_role_key) &&
+              <option value={f.primary_role_key}>{f.primary_role_key.replaceAll("_", " ")}</option>}
+            {roles.map(role => <option key={role.role_key} value={role.role_key}>{role.label}</option>)}
+          </select>
+        </Field>
         <Field label="Project" className="sm:col-span-2">
           <EntitySelect
             value={f.project_id}

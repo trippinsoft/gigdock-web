@@ -7,6 +7,8 @@ import {
   getGigDatesRaw,
   getGigPayments,
   getProjects,
+  getGigRole,
+  getWorkRolesCatalog,
 } from "@/lib/backoffice";
 import GigEditor, { type GigEditorInitial } from "@/components/GigEditor";
 import GigDatesEditor, { type PayModel, type RawDay } from "@/components/GigDatesEditor";
@@ -27,11 +29,13 @@ export default async function EditGigPage({
   const gig = await getGig(id);
   if (!gig) notFound();
 
-  const [companies, projects, dates, payments] = await Promise.all([
+  const [companies, projects, dates, payments, role, roles] = await Promise.all([
     getCompanies(),
     getProjects(),
     getGigDatesRaw(id),
     getGigPayments(id),
+    getGigRole(id),
+    getWorkRolesCatalog(),
   ]);
 
   const initial: GigEditorInitial = {
@@ -49,6 +53,7 @@ export default async function EditGigPage({
     gig_company_id: gig.gig_company_id,
     payroll_company_id: gig.payroll_company_id,
     project_id: gig.project_id,
+    primary_role_key: role,
     active: gig.active,
   };
 
@@ -84,6 +89,7 @@ export default async function EditGigPage({
         initial={initial}
         companies={companies}
         projects={projects}
+        roles={roles}
         draftDatesEditor={isDraft ? <GigDatesEditor gigId={id} initial={dates as RawDay[]} payModel={payModel} /> : undefined}
       />
 
