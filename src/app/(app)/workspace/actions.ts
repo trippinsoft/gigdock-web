@@ -37,4 +37,5 @@ export async function setWorkspaceSolution(form: FormData) {
   });
   if (error) throw new Error("Could not update the workspace.");
   revalidatePath("/workspace");
+  revalidatePath("/workspace/library/[slug]", "page");
 }

@@ -1,4 +1,4 @@
-import { createSupabaseServer } from "@/lib/supabase-server";
+import type { createSupabaseServer } from "@/lib/supabase-server";
 import { presentWorkRows, type WorkQuery, type WorkRow } from "@/lib/assistant-chat";
 
 type Supabase = Awaited<ReturnType<typeof createSupabaseServer>>;
@@ -38,7 +38,9 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
       ? { gross: data.gross_earned, received: data.received, outstanding: data.outstanding, ...records }
       : records;
   }
-  if (dataset === "gig_financials" || (role === undefined && (dataset === "outstanding" || dataset === "earnings_summary"))) {
+  const periodSummary = dataset === "outstanding" || dataset === "earnings_summary";
+  if (periodSummary && (query.search || query.category || query.exclude || gig_id)) return { error: "Use a record dataset when selecting particular rows." };
+  if (dataset === "gig_financials" || (periodSummary && role === undefined && (!start || !end))) {
     if (query.search || query.category || query.exclude || (dataset !== "gig_financials" && gig_id))
       return { error: "Use a record dataset when selecting particular rows." };
     if (dataset === "gig_financials" && !gig_id) return { error: "Look up the gig ID first." };
@@ -57,7 +59,7 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
     }))) };
     return out;
   }
-  if (dataset === "worked_gigs" || dataset === "payments" || dataset === "monthly_earnings" || dataset === "earnings_summary" || dataset === "outstanding") {
+  if (dataset === "worked_gigs" || dataset === "payments" || dataset === "monthly_earnings" || periodSummary) {
     if (!start || !end) return { error: "Provide a start and end date for this dataset." };
     const next = new Date(end + "T00:00:00Z");
     next.setUTCDate(next.getUTCDate() + 1);

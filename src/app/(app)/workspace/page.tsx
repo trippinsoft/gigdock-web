@@ -1,3 +1,5 @@
+import { solutionListings } from "@/lib/solution-listings";
+import SolutionListingHeader from "./SolutionListing";
 import { WorkspaceAskAi } from "@/components/AskAiPanel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,18 +15,6 @@ type SolutionGrant = {
   expires_at: string;
   revoked_at: string | null;
 };
-
-const solutions = [
-  { href: "/documents", key: "documents", name: "Document Manager", description: "Manage receipts, vouchers and other work documents." },
-  { href: "/expenses", key: "expenses", name: "Expense Tracker", description: "Record and review work expenses." },
-  { href: "/mileage", key: "mileage", name: "Mileage Tracker", description: "Record business trips and review miles." },
-  { href: "/workspace/pay-checker", key: "pay-checker", name: "Pay Checker", description: "Check calculated earnings and recorded payments for a gig." },
-
-  { href: "/workspace/financial-insights", key: "insights", name: "Financial Insights", description: "Review earnings, payments received, and outstanding balances." },
-  { href: "/workspace/payment-monitor", key: "payments", name: "Payment Monitor", description: "Track payments and balances across your gigs." },
-  { href: "/workspace/work-calendar", key: "calendar", name: "Work Calendar", description: "See and update work dates by month." },
-  { href: "/workspace/gig-tracker", key: "gigs", name: "Gig Tracker", description: "Create work and see your active assignments." },
-];
 
 type Activity = { solution_name: string; operation: string; target_id: string; happened_at: string };
 const activityLabel: Record<string, string> = {
@@ -52,20 +42,21 @@ export default async function WorkspacePage() {
       {process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2" && <WorkspaceAskAi />}
       <Link href="/workspace/assistant" className="mb-6 inline-block rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white">Open GigDock Assistant</Link>
       <Link href="/workspace/builder" className="mb-6 ml-3 inline-block rounded-md border border-current/25 px-4 py-2 text-sm font-medium">Create a solution</Link>
-      <h2 className="mb-3 text-xl font-semibold">Solution Library</h2>
+      <h2 id="solution-library" className="mb-3 text-xl font-semibold">Solution Library</h2>
       <ul className="grid gap-4 sm:grid-cols-2">
-        {solutions.map(({ href, key, name, description }) => (
-          <li key={href} className="rounded-xl border border-current/20 p-5">
-            <h3 className="font-semibold">{name}</h3>
-            <p className="mt-2 text-sm opacity-75">{description}</p>
+        {solutionListings.map(listing => (
+          <li key={listing.key} className="rounded-xl border border-current/20 p-5">
+            <SolutionListingHeader listing={listing} />
+            <p className="mt-2 text-sm opacity-75">{listing.description}</p>
             <div className="mt-4 flex items-center gap-4 text-sm">
-              {!disabled.has(key) && <Link href={href} className="font-medium underline">Open</Link>}
+              {!disabled.has(listing.key) && <Link href={listing.href} className="font-medium underline" aria-label={`Open ${listing.name}`}>Open</Link>}
+              <Link className="underline" href={`/workspace/library/${listing.slug}`} aria-label={`About ${listing.name}`}>About</Link>
               {!preferenceResult.error && (
                 <form action={setWorkspaceSolution}>
-                  <input type="hidden" name="solution_key" value={key} />
-                  <input type="hidden" name="enabled" value={String(disabled.has(key))} />
-                  <button className="rounded-md border border-current/30 px-3 py-1.5" aria-label={`${disabled.has(key) ? "Activate" : "Hide"} ${name}`}>
-                    {disabled.has(key) ? "Activate" : "Hide"}
+                  <input type="hidden" name="solution_key" value={listing.key} />
+                  <input type="hidden" name="enabled" value={String(disabled.has(listing.key))} />
+                  <button className="rounded-md border border-current/30 px-3 py-1.5" aria-label={`${disabled.has(listing.key) ? "Activate" : "Hide"} ${listing.name}`}>
+                    {disabled.has(listing.key) ? "Activate" : "Hide"}
                   </button>
                 </form>
               )}
