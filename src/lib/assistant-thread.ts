@@ -1,7 +1,9 @@
+import type { AssistantGigDraft } from "./assistant-gig-draft";
+
 export const assistantThreadId = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 export type AssistantTurn = { id: number; prompt: string; answer: string };
-export type AssistantThread = { id: string; title: string; turns: AssistantTurn[] };
+export type AssistantThread = { id: string; title: string; turns: AssistantTurn[]; gigDraft?: AssistantGigDraft | null };
 export type AssistantThreadListItem = { id: string; title: string; updated_at: string };
 
 export const assistantContextLabels = {

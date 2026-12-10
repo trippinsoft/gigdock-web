@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Markdown from "react-markdown";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { gigDraftReady } from "@/lib/assistant-gig-draft";
 import { money } from "@/lib/format";
 import { callPlatform, listPlatformRows } from "@/lib/platform-client";
 import { assistantIntent, followingDate, paymentAmount, suggestedPaymentAmount, workDateHours, workDateStatus, workDateStatuses, type WorkDateStatus } from "@/lib/workspace-assistant";
@@ -53,6 +54,7 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
   const [notice, setNotice] = useState("");
   const messages = useRef<HTMLDivElement>(null);
   const lastTurn = thread?.turns.at(-1)?.id;
+  const draft = thread?.gigDraft;
 
   useEffect(() => {
     const scrollArea = messages.current;
@@ -170,6 +172,35 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
     void run(() => read([{ operation: "get_gig_financials", gig_id: id }]), "GigDock couldn’t load this gig’s financials.");
   }
 
+  function showSavedThread(saved: AssistantThread) {
+    localStorage.setItem(activeThreadKey, saved.id);
+    setThread(saved);
+    setOlder(saved.turns.length === 25);
+    setThreads(current => [{ id: saved.id, title: saved.title, updated_at: new Date().toISOString() },
+      ...current.filter(item => item.id !== saved.id)].slice(0, 50));
+    setQuestion("");
+  }
+
+  function saveGigDraft() {
+    if (!thread?.gigDraft || review || lock.current) return;
+    const { id, gigDraft } = thread;
+    setNotice("");
+    void run(async () => {
+      const response = await fetch("/api/platform/assistant/confirm-gig", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ threadId: id, revision: gigDraft.revision }),
+      });
+      if (response.status === 409) {
+        setNotice("This draft changed elsewhere. Reopen the conversation to review it again.");
+        return;
+      }
+      if (!response.ok) throw new Error("Gig draft save failed");
+      const { thread: saved } = await response.json() as { thread: AssistantThread };
+      showSavedThread(saved);
+      setReply(undefined);
+    }, "GigDock couldn’t confirm the save. You can retry from this draft.");
+  }
+
   function ask(text: string) {
     if (!text.trim() || review || lock.current || loadingThread) return;
     setQuestion(text.trim());
@@ -202,12 +233,7 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
           if (response.ok) {
             const { thread: saved } = await response.json() as { thread: AssistantThread };
             if (saved?.id) {
-              localStorage.setItem(activeThreadKey, saved.id);
-              setThread(saved);
-              setOlder(saved.turns.length === 25);
-              setThreads(current => [{ id: saved.id, title: saved.title, updated_at: new Date().toISOString() },
-                ...current.filter(item => item.id !== saved.id)].slice(0, 50));
-              setQuestion("");
+              showSavedThread(saved);
               return;
             }
           }
@@ -324,6 +350,26 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
         )}
 
 
+        {draft && (
+          <section aria-label="Gig draft" className="space-y-3 rounded-xl border border-current/25 p-4">
+            <h2 className="font-semibold">{draft.workId ? "Saved gig" : "Review new gig"}</h2>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm [&_dd]:break-words">
+              <dt>Title</dt><dd>{draft.fields.title ?? "Needed"}</dd>
+              <dt>Work date</dt><dd>{draft.fields.date ?? "Needed"}</dd>
+              <dt>Pay</dt><dd>{draft.fields.rate == null ? "—" : money(draft.fields.rate)}
+                {draft.fields.payType && ` · ${{ dayRate: "per day", hourly: "per hour", flatRate: "flat rate" }[draft.fields.payType]}`}</dd>
+              {draft.projectTitle && <><dt>Project</dt><dd>{draft.projectTitle}</dd></>}
+              {draft.fields.location && <><dt>Location</dt><dd>{draft.fields.location}</dd></>}
+            </dl>
+            {draft.workId ? <Link className="text-sm underline" href={`/gigs/${draft.workId}`}>Open gig</Link> : (
+              <>
+                <p className="text-sm">Send another message to change these details.</p>
+                <button type="button" className={primary} onClick={saveGigDraft}
+                  disabled={busy || loadingThread || !!review || !gigDraftReady(draft.fields)}>Confirm and save gig</button>
+              </>
+            )}
+          </section>
+        )}
         {question && <p className="ml-auto w-fit rounded-xl bg-zinc-100 px-4 py-2 dark:bg-zinc-800">{question}</p>}
         {busy && <p role="status">{review ? "Saving…" : "Looking that up…"}</p>}
         {error && <p role="alert" className="text-red-700 dark:text-red-400">{error}</p>}

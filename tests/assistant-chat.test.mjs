@@ -47,3 +47,22 @@ test("Haiku can make a follow-up read and its final response is returned verbati
   assert.equal(chosen.length,2);
   assert.deepEqual(result,{answer:reply});
 });
+
+test("draft tools accept only reviewable fields and return the model's reply", async () => {
+  const { parseGigProposal, gigDraftReady } = await import("../src/lib/assistant-gig-draft.ts");
+  const { runWorkChat } = await import("../src/lib/assistant-chat.ts");
+  const request = '{"title":"New Gig","payType":"dayRate","rate":200}';
+  assert.equal(parseGigProposal('{"projectId":"untrusted-id"}'), null);
+  assert.equal(parseGigProposal('{"date":"2026-02-29"}'), null);
+  assert.equal(parseGigProposal('{"rate":200.001}'), null);
+  assert.equal(gigDraftReady(parseGigProposal(request)), false);
+  assert.equal(gigDraftReady({ ...parseGigProposal(request), date:"2026-12-15" }), true);
+  const result = await runWorkChat([{role:"user",content:"Add a new gig at 200 per day"}], async messages => {
+    if (messages.length === 1) return {message:{role:"assistant",content:null,tool_calls:[
+      {type:"function",id:"draft",function:{name:"draft_new_gig",arguments:request}}
+    ]}};
+    assert.equal(JSON.parse(messages.at(-1).content).saved, false);
+    return {message:{role:"assistant",content:"What is the first work date?"}};
+  }, async () => assert.fail("Expected a draft request"), async args => ({draft:parseGigProposal(args),saved:false}));
+  assert.deepEqual(result,{answer:"What is the first work date?"});
+});

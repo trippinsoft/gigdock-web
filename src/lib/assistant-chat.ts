@@ -105,6 +105,7 @@ export async function runWorkChat(
   initial: ChatMessage[],
   complete: (messages: ChatMessage[], finalStep: boolean) => Promise<{ message: ChatMessage } | ChatFailure>,
   read: (query: WorkQuery) => Promise<unknown>,
+  draftGig?: (args: string) => Promise<unknown>,
 ) {
   const messages = [...initial];
   for (let step = 0; step < 4; step++) {
@@ -119,7 +120,9 @@ export async function runWorkChat(
     const call = assistant.tool_calls[0];
     const query = call.function?.name === "read_work_data" && typeof call.function.arguments === "string"
       ? parseWorkQuery(call.function.arguments) : null;
-    const data = query ? await read(query) : { error: "Invalid read tool request. Check the dataset and filters." };
+    const data = call.function?.name === "draft_new_gig" && typeof call.function.arguments === "string" && draftGig
+      ? await draftGig(call.function.arguments)
+      : query ? await read(query) : { error: "Invalid tool request. Check the operation and inputs." };
     const resultJson = JSON.stringify(data);
     messages.push({ role: "assistant", content: assistant.content ?? null, tool_calls: [call] });
     messages.push({ role: "tool", tool_call_id: call.id, content: Buffer.byteLength(resultJson) <= 1800 ? resultJson :
