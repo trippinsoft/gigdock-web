@@ -347,7 +347,7 @@ export async function getDateFlags(
 }
 
 /** All of the user's documents, newest first. */
-export async function getDocuments(): Promise<(DocumentRow & { gig: { title: string; primary_role_key: string | null } | null })[]> {
+export async function getDocuments(): Promise<(DocumentRow & { gig: { title: string; primary_role_key?: string | null } | null })[]> {
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase
     .from("documents")
@@ -358,7 +358,7 @@ export async function getDocuments(): Promise<(DocumentRow & { gig: { title: str
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw error;
-  return (data ?? []) as unknown as (DocumentRow & { gig: { title: string; primary_role_key: string | null } | null })[];
+  return (data ?? []) as unknown as (DocumentRow & { gig: { title: string; primary_role_key?: string | null } | null })[];
 }
 
 /** Short-lived signed URLs for document storage paths (bucket: documents).

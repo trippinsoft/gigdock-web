@@ -30,7 +30,7 @@ import { ProBadge, useIsPro } from "@/components/app/pro";
 import { trackPro } from "@/lib/monetization";
 import { trackDoc } from "@/lib/documentEvents";
 
-type Doc = DocumentRow & { gig: { title: string; primary_role_key: string | null } | null; url?: string };
+type Doc = DocumentRow & { gig: { title: string; primary_role_key?: string | null } | null; url?: string };
 
 function bytes(n: number): string {
   if (!n) return "";
