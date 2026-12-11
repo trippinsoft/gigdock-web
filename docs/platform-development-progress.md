@@ -63,6 +63,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261211040706 | platform_freelance_billing | `sql/platform-freelance-billing.sql` |
 | 20261211040710 | platform_freelance_stripe_test | `sql/platform-freelance-stripe-test.sql` |
 | 20261211040939 | platform_freelance_hourly_corrections | `sql/platform-freelance-hourly-corrections.sql` |
+| 20261211192636 | platform_monetization | `sql/platform-monetization.sql` |
 
 ### Verification
 
@@ -223,3 +224,7 @@ An authenticated Chromium walkthrough against development created a fictional cl
 All three acceptance scenarios passed in the local release-chain rehearsal and as rolled-back fixtures on development Supabase. Chromium verified two hourly invoices on one ongoing project, the guest view, and immediate link revocation. The authenticated MCP HTTP smoke used a fictional project and scoped grant to create hourly work, log time, draft an invoice and read billing. It revoked the grant afterward. The confirmed Assistant invoice operation was covered by the database test. No live model call was made.
 
 Sandbox reconciliation tests checked a partial direct payment, refund, duplicate delivery under different event IDs, and rejection of the wrong connected account. No Stripe API call or actual provider delivery was necessary for the fixture. Vision configuration currently lacks the dedicated sandbox Checkout and invoice-email settings; native device workflows and live notification delivery still require their test setup. Production, subscriptions and live payment infrastructure were untouched.
+
+## Monetization foundations
+
+The [monetization design](platform-monetization.md) and development migration `20261211192636` add separate AI usage pools, monthly allowance and credit policies, owner reports, and a configurable marketplace commission. The Assistant preview dispatch is instrumented. Builder model integration and commercial checkouts remain pending. The local release rehearsal and live development rollback fixture passed with synthetic usage. No paid model call or payment was made.

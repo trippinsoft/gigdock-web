@@ -43,6 +43,7 @@ export default async function WorkspacePage() {
       <Link href="/workspace/assistant" className="mb-6 inline-block rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white">Open GigDock Assistant</Link>
       <Link href="/workspace/builder" className="mb-6 ml-3 inline-block rounded-md border border-current/25 px-4 py-2 text-sm font-medium">Create a solution</Link>
       <Link href="/workspace/freelance" className="mb-6 ml-3 inline-block rounded-md border border-current/25 px-4 py-2 text-sm font-medium">Freelance Projects</Link>
+      <Link href="/workspace/ai-usage" className="mb-6 ml-3 inline-block text-sm underline">AI usage</Link>
       <h2 id="solution-library" className="mb-3 text-xl font-semibold">Solution Library</h2>
       <ul className="grid gap-4 sm:grid-cols-2">
         {solutionListings.map(listing => (

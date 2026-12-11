@@ -1,3 +1,5 @@
+import { createClient } from "@supabase/supabase-js";
+import { readGatewayUsage } from "@/lib/ai-usage";
 import { draftInvoiceTool, parseInvoiceProposal, type InvoiceProposal } from "@/lib/assistant-invoice";
 import { parseProjectTime, projectTimeTool, type ProjectTimeFields } from "@/lib/assistant-project-time";
 import { gigDraftTool, parseGigProposal, type GigDraftFields } from "@/lib/assistant-gig-draft";
@@ -40,6 +42,11 @@ export async function POST(request: Request) {
   const credential = request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
   if (!credential) return reply(503, { error: "model_unavailable" });
 
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) return reply(503, { error: "usage_unavailable" });
+  const usage = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  let usageWarning = false;
+
   const previous: ChatMessage[] = [];
   let expected: number | null = null;
   let currentInvoiceDraft: AssistantThread["invoiceDraft"];
@@ -78,17 +85,35 @@ export async function POST(request: Request) {
       });
       if (Buffer.byteLength(payload, "utf8") > 9000) return { status: 422, error: "request_too_broad" };
 
-      const reservation = await supabase.rpc("platform_reserve_assistant_pilot_call");
-      if (reservation.error) return { status: reservation.error.code === "42501" ? 403 : 503, error: "pilot_unavailable" };
-      if (reservation.data !== true) return { status: 429, error: "pilot_limit_reached" };
-
-      const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
-        method: "POST", signal: AbortSignal.timeout(12000), cache: "no-store",
-        headers: { Authorization: `Bearer ${credential}`, "Content-Type": "application/json" }, body: payload,
+      const callId = crypto.randomUUID();
+      const reservation = await usage.rpc("platform_begin_ai_usage", {
+        p_id: callId, p_user: user.id, p_experience: "assistant", p_operation: "work_chat",
+        p_provider: "anthropic", p_model: "claude-haiku-4.5", p_funding: "gigdock",
       });
-      if (!response.ok) return { status: 503, error: "model_unavailable" };
-      const output = await response.json();
-      const message = output.choices?.[0]?.message as ChatMessage | undefined;
+      if (reservation.error) return { status: reservation.error.code === "42501" ? 403 : 503, error: "pilot_unavailable" };
+      if (!reservation.data?.allowed) return { status: 429, error: reservation.data?.reason === "allocation" ? "assistant_allocation_reached" : "pilot_limit_reached" };
+      usageWarning ||= reservation.data.warning === true;
+
+      let outcome = "failed";
+      let measurement: unknown;
+      let message: ChatMessage | undefined;
+      try {
+        const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+          method: "POST", signal: AbortSignal.timeout(12000), cache: "no-store",
+          headers: { Authorization: `Bearer ${credential}`, "Content-Type": "application/json" }, body: payload,
+        });
+        if (response.ok) {
+          const output = await response.json();
+          measurement = output.usage;
+          message = output.choices?.[0]?.message as ChatMessage | undefined;
+          if (message) outcome = "succeeded";
+        }
+      } finally {
+        const finalized = await usage.rpc("platform_finish_ai_usage", {
+          p_id: callId, p_outcome: outcome, ...readGatewayUsage(measurement),
+        });
+        if (finalized.error) console.error("Assistant usage finalization failed", finalized.error.code);
+      }
       return message ? { message } : { status: 503, error: "model_unavailable" };
     }, query => readAssistantWork(supabase, user.id, query), async args => {
       if (pendingTime || pendingInvoice) return { error: "Finish the time draft before proposing a new gig in this response." };
@@ -139,7 +164,7 @@ export async function POST(request: Request) {
       ...((pendingInvoice || pendingTime || pendingPatch) && { p_patch: pendingInvoice || pendingTime || pendingPatch }),
     });
     if (stored.error) return reply(stored.error.code === "40001" ? 409 : 503, { error: "thread_save_failed" });
-    return reply(200, { thread: stored.data });
+    return reply(200, { thread: stored.data, usageWarning });
   } catch {
     return reply(503, { error: "model_unavailable" });
   }

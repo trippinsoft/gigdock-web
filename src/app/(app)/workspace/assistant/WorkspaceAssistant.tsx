@@ -235,17 +235,19 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
             body: JSON.stringify({ prompt: text, threadId: thread?.id, context, contextGigId, today }),
           });
           if (response.ok) {
-            const { thread: saved } = await response.json() as { thread: AssistantThread };
+            const { thread: saved, usageWarning } = await response.json() as { thread: AssistantThread; usageWarning?: boolean };
             if (saved?.id) {
               showSavedThread(saved);
+              if (usageWarning) setNotice("You’re approaching this month’s Assistant allowance.");
               return;
             }
           }
           setPrompt(text);
+          const failure = await response.json().catch(() => null);
           setNotice(response.status === 409
             ? "This conversation was updated elsewhere. Reopen it before sending again."
             : response.status === 429
-            ? "The AI pilot allowance has been used."
+            ? failure?.error === "assistant_allocation_reached" ? "This month’s Assistant allowance has been used." : "The AI pilot allowance has been used."
             : "The AI Assistant couldn’t complete that request. Try a shorter question or a narrower date range.");
           return;
         }
