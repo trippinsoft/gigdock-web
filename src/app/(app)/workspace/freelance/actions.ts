@@ -18,11 +18,30 @@ export async function saveEngagement(form: FormData) {
   const request = read("request_key");
   if (!assistantThreadId.test(request)) redirect(href + "?error=1");
   const action = read("action");
+  const hourly = read("pricing") === "hourly";
   const result = action === "start" && !work
-    ? await supabase.rpc("platform_start_freelance", {
-      p_request_key: request, p_title: read("title"), p_fee: Number(read("fee")), p_accepted_on: read("date"),
+    ? await supabase.rpc(hourly ? "platform_start_hourly_freelance" : "platform_start_freelance", {
+      p_request_key: request, p_title: read("title"), ...(hourly ? { p_hourly_rate: Number(read("fee")) } : { p_fee: Number(read("fee")) }), p_accepted_on: read("date"),
       p_scope: read("scope"), p_role: optional("role"), p_client_id: optional("client_id"),
       p_client_name: optional("client_name"), p_client_email: optional("client_email"),
+    })
+    : action === "billing" && work
+    ? await supabase.rpc("platform_manage_billing", {
+      p_request_key: request, p_work_id: work, p_action: read("billing_action"),
+      p_invoice_id: optional("invoice_id"), p_kind: optional("kind"), p_date: optional("date"), p_due_date: optional("due_date"),
+      p_issuer: optional("issuer"), p_description: optional("description"), p_amount: read("amount") ? Number(read("amount")) : null,
+      p_time_ids: form.getAll("selected_time"), p_expense_ids: form.getAll("selected_expense"),
+      p_payment_id: optional("payment_id"), p_contact_id: optional("contact_id"),
+    })
+    : action === "timer" && work
+    ? await supabase.rpc("platform_freelance_timer", {
+      p_request_key: request, p_work_id: work, p_action: read("timer_action"),
+      p_date: optional("date"), p_billable: form.has("billable"), p_notes: optional("notes"),
+    })
+    : action === "client" && work
+    ? await supabase.rpc("platform_save_client_billing", {
+      p_request_key: request, p_client_id: read("client_id"), p_name: read("name"), p_email: optional("email"),
+      p_notes: optional("notes"), p_contact_id: optional("contact_id"), p_address: form.has("address") ? read("address") : null,
     })
     : action === "payment" && work
     ? await supabase.rpc("platform_record_payment", {
@@ -41,4 +60,43 @@ export async function saveEngagement(form: FormData) {
   revalidatePath("/insights");
   revalidatePath("/gigs");
   redirect(base + "/" + (work || result.data.work_id));
+}
+
+export async function shareProjectInvoice(work: string, invoice: string, token: string | null) {
+  if (!assistantThreadId.test(work) || !assistantThreadId.test(invoice) || (token !== null && !/^[a-f0-9]{64}$/.test(token))) return false;
+  const supabase = await createSupabaseServer();
+  if ((await supabase.rpc("platform_can_access_workspace")).data !== true) return false;
+  const { data } = await supabase.rpc("platform_share_billing_invoice", {
+    p_work_id: work, p_invoice_id: invoice, p_token: token,
+  });
+  return data === true;
+}
+
+export async function sendProjectInvoiceTest(work: string, invoice: string, token: string) {
+  const address = process.env.GIGDOCK_BILLING_TEST_RECIPIENT;
+  const sender = process.env.GIGDOCK_BILLING_TEST_SENDER;
+  const credential = process.env.GIGDOCK_BILLING_TEST_RESEND_KEY;
+  if (process.env.VERCEL_ENV !== "preview" || process.env.VERCEL_GIT_COMMIT_REF !== "gigdock-v2"
+    || process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://ztktayggiadnnbxbrigw.supabase.co"
+    || !address || !sender || !credential || !/^[^\s@,;]+@[^\s@,;]+$/.test(address)) return "Test delivery is unavailable.";
+  if (!assistantThreadId.test(work) || !assistantThreadId.test(invoice) || !/^[a-f0-9]{64}$/.test(token)) return "Invalid invoice link.";
+  const supabase = await createSupabaseServer();
+  if ((await supabase.rpc("platform_can_access_workspace")).data !== true) return "Invoice unavailable.";
+  const [billing, shared] = await Promise.all([
+    supabase.rpc("platform_project_billing", { p_work_id: work }),
+    supabase.rpc("platform_client_billing_invoice", { p_token: token }),
+  ]);
+  if (!billing.data?.invoices?.some((item: { id: string }) => item.id === invoice) || shared.data?.id !== invoice) return "Invoice unavailable.";
+  const url = "https://gigdock-vision.vercel.app/invoice-view/" + token;
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST", signal: AbortSignal.timeout(10000),
+      headers: { Authorization: "Bearer " + credential, "Content-Type": "application/json", "Idempotency-Key": "invoice-test/" + invoice },
+      body: JSON.stringify({ from: sender, to: [address], subject: "GigDock development invoice delivery test",
+        text: "You have an invoice from a GigDock development test. View the invoice at " + url }),
+    });
+    return response.ok ? "Email accepted by the test provider." : "The test provider rejected the request.";
+  } catch {
+    return "The test provider did not respond.";
+  }
 }

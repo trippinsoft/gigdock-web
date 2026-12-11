@@ -1,0 +1,27 @@
+# Freelance billing in Vision
+
+## Business rules
+
+- Hourly projects reuse company/client, project, gig, work-date and payment records. Billable time projects onto the existing gig date and earnings operation for the date worked. Nonbillable time stays visible as effort. The contracted hourly rate is fixed for the project. Hourly invoice lines snapshot their rate and amount, and rounding happens per line. Period earned compensation continues to round per worked date. Invoice issuance never creates earnings.
+- A user can have one running timer. The chosen work date anchors the entry. Stop rounds down to whole minutes with a one-minute minimum, and the saved entry can be corrected before billing. A draft reserves selected time and approved expenses, and voiding an unissued draft releases them. Issued lines are retained. Correct their balance with a credit, or record an actual refund separately.
+- Flexible invoices can coexist on a project. Fixed installments are capped at the agreed fee, exclusive of reimbursable expenses. The original final invoice continues to work for projects that already have one; explicit conversion of those invoices to allocations remains pending. New fixed-fee engagements can use the same project page to draft deposits, milestones or a single final installment. The existing completion operation still recognizes the fixed fee.
+- Allocation links an existing signed receipt to an invoice. It cannot exceed the receipt amount across invoices and does not create cash. The invoice payment form can also record and allocate one new external receipt transactionally. Overpayment is shown as credit. Issued invoice details retain a recipient and billing-address snapshot.
+- Client view links are explicitly created and revocable. The database stores a hash of the random token. The public response excludes internal receipt IDs, sets no-store and no-referrer headers, and escapes invoice content. Test email routes exclusively to a server-configured recipient from the Vision development branch. Issuing never sends an email.
+
+## Connect sandbox
+
+The initial design uses direct charges in one explicitly configured Stripe Connect sandbox account mapped to a single development owner. The sandbox endpoints fail closed without preview branch, development Supabase, the designated owner, a test key, a connected account and a dedicated webhook secret. Existing subscription handlers and secrets have no role in the flow.
+
+Checkout prepares a server-validated amount against the balance and can accept a partial payment. The payment and refund handlers validate the signed event, mode, connected account and known Checkout/PaymentIntent identifiers. The database deduplicates by event ID and by PaymentIntent or refund ID and uses the existing receipt write. Captured gross and known processing fees are recorded separately. Only card Checkout is covered by this first adapter. Unconfigured previews show no checkout button.
+
+The protected preview configuration uses `GIGDOCK_FREELANCE_STRIPE_TEST_KEY`, `GIGDOCK_FREELANCE_STRIPE_TEST_ACCOUNT`, `GIGDOCK_FREELANCE_STRIPE_TEST_OWNER`, and `GIGDOCK_FREELANCE_STRIPE_TEST_WEBHOOK_SECRET` with a development service credential. The test email uses `GIGDOCK_BILLING_TEST_RECIPIENT`, `GIGDOCK_BILLING_TEST_SENDER`, and `GIGDOCK_BILLING_TEST_RESEND_KEY`. Those dedicated provider settings were absent in the checked Vision branch. Provider checkout and inbox delivery remain unverified. The reconciliation test injects synthetic provider events into the same database entry point.
+
+Before wider collection, confirm who is merchant of record, who pays Stripe and platform fees, who handles refunds and disputes, who bears negative balances, and the onboarding and payout requirements. Confirm whether to introduce client payment reminders, balance collection after issued credits, and business or tax invoice requirements beyond the USD pilot. [Stripe direct charges](https://docs.stripe.com/connect/direct-charges) · [Stripe Connect pricing](https://stripe.com/connect/pricing)
+
+## AI and MCP
+
+Haiku remains the default. Assistant can retrieve project billing and unbilled time, refine a time or invoice proposal over multiple turns, and commit a draft after review. Issuance, delivery, sharing and Stripe collection stay outside autonomous tool execution. Scoped MCP access now exposes project and billing reads, creation of hourly engagements with new or existing clients, reviewed time entry, and invoice drafting. Existing payment scopes continue to record external receipts. Invoice-specific allocation and issuance are performed in the project UI. Existing tokens need explicit new scopes.
+
+## Verification
+
+The rollback fixture includes an ongoing developer invoiced twice, a designer with a previously recorded deposit and two milestones, a consultant with billable and nonbillable time, a reimbursable expense, partial settlement and refund, plus background work on the same account. Expected combined March earnings and receipts are $1,980 and $625 respectively. The tests also cover duplicate invoice creation, locked billed entries, draft void and time correction, access scopes, Assistant draft confirmation, token revocation, and Stripe event replay. Chromium verified two issued hourly invoices and an anonymous client link that stopped working after revocation. Live Haiku, native mobile, provider email/push and a configured Stripe sandbox are independent outstanding checks.

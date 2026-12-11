@@ -1,10 +1,11 @@
+import type { AssistantInvoiceDraft } from "./assistant-invoice";
 import type { ProjectTimeDraft } from "./assistant-project-time";
 import type { AssistantGigDraft } from "./assistant-gig-draft";
 
 export const assistantThreadId = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 export type AssistantTurn = { id: number; prompt: string; answer: string };
-export type AssistantThread = { id: string; title: string; turns: AssistantTurn[]; gigDraft?: AssistantGigDraft | null; projectTimeDraft?: ProjectTimeDraft | null };
+export type AssistantThread = { id: string; title: string; turns: AssistantTurn[]; gigDraft?: AssistantGigDraft | null; projectTimeDraft?: ProjectTimeDraft | null; invoiceDraft?: AssistantInvoiceDraft | null };
 export type AssistantThreadListItem = { id: string; title: string; updated_at: string };
 
 export const assistantContextLabels = {

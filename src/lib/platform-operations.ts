@@ -24,6 +24,8 @@ type Property = {
   maximum?: number;
   default?: number;
   anyOf?: readonly Property[];
+  items?: Property;
+  maxItems?: number;
 };
 
 function schema(properties: Record<string, Property>, required: string[]) {
@@ -33,15 +35,19 @@ function schema(properties: Record<string, Property>, required: string[]) {
 export function validPlatformInput(
   input: Record<string, unknown>,
   spec: ReturnType<typeof schema>,
-) {
+): boolean {
   return spec.required.every((key) => Object.hasOwn(input, key)) &&
     Object.entries(input).every(([key, value]) => {
       if (!Object.hasOwn(spec.properties, key)) return false;
       const property = spec.properties[key];
+      if (property.type === "array") {
+        return Array.isArray(value) && value.length <= (property.maxItems ?? 200) &&
+          value.every(item => validPlatformInput({ item }, schema({ item: property.items ?? {} }, ["item"])));
+      }
       if (property.enum) return typeof value === "string" && property.enum.includes(value);
       if (property.type === "boolean") return typeof value === "boolean";
-      if (property.type === "number") {
-        return typeof value === "number" && Number.isFinite(value) &&
+      if (property.type === "number" || property.type === "integer") {
+        return typeof value === "number" && Number.isFinite(value) && (property.type !== "integer" || Number.isInteger(value)) &&
           value >= (property.minimum ?? -Infinity) && value <= (property.maximum ?? Infinity);
       }
       if (typeof value !== "string" || value.length < (property.minLength ?? 0) ||
@@ -53,11 +59,42 @@ export function validPlatformInput(
 }
 
 export const platformOperations = {
+  get_project_billing: {
+    rpc: "platform_project_billing", externalRpc: "platform_solution_project_billing", scope: "billing:read",
+    description: "Read invoice balances, receipts, approved reimbursement candidates and unbilled hours on an owned freelance project.",
+    input: schema({ work_id: id }, ["work_id"]),
+    output: { type: "object" },
+  },
+  draft_project_invoice: {
+    rpc: "platform_draft_project_invoice", externalRpc: "platform_solution_draft_project_invoice", scope: "billing:draft",
+    description: "Reserve selected unbilled time or an installment in an invoice draft for review. This cannot issue or send invoices.",
+    input: schema({ request_key: { ...requestKey, maxLength: 140 }, work_id: id, kind: { enum: ["hourly","deposit","milestone"] },
+      date, due_date: date, issuer: { type: "string", maxLength: 200 }, description: { type: "string", maxLength: 2000 }, amount: money,
+      time_ids: { type: "array", items: id, maxItems: 200 } }, ["request_key","work_id","kind","date","due_date","issuer"]),
+    output: { type: "object" },
+  },
+  log_project_time: {
+    rpc: "platform_log_project_time", externalRpc: "platform_solution_log_project_time", scope: "billing:draft",
+    description: "Log or correct billable or nonbillable project time after the user confirms. Billed time is locked.",
+    input: schema({ request_key: { ...requestKey, maxLength: 140 }, work_id: id, date,
+      minutes: { type: "integer", minimum: 1, maximum: 1440 }, billable: { type: "boolean" },
+      notes: { type: "string", maxLength: 2000 }, time_id: id }, ["request_key","work_id","date","minutes","billable"]),
+    output: { type: "object" },
+  },
   list_freelance: {
-    rpc: "platform_list_freelance",
+    rpc: "platform_list_freelance", externalRpc: "platform_solution_list_freelance", scope: "billing:read",
     description: "Read owned fixed-fee engagements, earned compensation, cash, invoice balance and project costs.",
     input: schema({ work_id: id }, []),
     output: { type: "array", items: { type: "object" } },
+  },
+  start_hourly_freelance: {
+    rpc: "platform_start_hourly_freelance", externalRpc: "platform_solution_start_hourly_freelance", scope: "billing:projects",
+    description: "Create an hourly engagement for a new or existing client after the user confirms the details.",
+    input: schema({ request_key: { ...requestKey, maxLength: 140 }, title: { type: "string", maxLength: 200 },
+      hourly_rate: { ...money, minimum: 0.01, maximum: 1000000 }, accepted_on: date, scope: { type: "string", maxLength: 4000 },
+      role: { type: "string" }, client_id: id, client_name: { type: "string", maxLength: 200 }, client_email: { type: "string", maxLength: 254 } },
+    ["request_key", "title", "hourly_rate", "accepted_on", "scope"]),
+    output: schema({ work_id: id, project_id: id, client_id: id }, ["work_id", "project_id", "client_id"]),
   },
   start_freelance: {
     rpc: "platform_start_freelance",

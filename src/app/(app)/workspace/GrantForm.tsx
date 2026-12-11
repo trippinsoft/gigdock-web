@@ -4,6 +4,9 @@ import { useActionState } from "react";
 import { grantSolution } from "./actions";
 
 const permissions = [
+  ["billing:projects", "Create hourly freelance projects and client records"],
+  ["billing:read", "Read freelance billing and unbilled time"],
+  ["billing:draft", "Log project time and create invoice drafts"],
   ["solutions:write", "Create private solution drafts"],
   ["work:read", "Read work records"],
   ["work:write", "Create work records"],

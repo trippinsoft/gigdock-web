@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { assistantThreadId } from "@/lib/assistant-thread";
 import { money } from "@/lib/format";
 import { createSupabaseServer } from "@/lib/supabase-server";
-import type { FreelanceEngagement } from "@/lib/freelance";
+import type { FreelanceEngagement, ProjectBilling } from "@/lib/freelance";
 import { saveEngagement } from "../actions";
+import BillingPanel from "./BillingPanel";
 
 const field = "block w-full rounded border border-current/25 bg-transparent px-3 py-2";
 const button = "justify-self-start rounded-md bg-blue-700 px-3 py-2 text-sm text-white";
@@ -19,7 +20,11 @@ export default async function EngagementPage({ params, searchParams }: {
   if (!assistantThreadId.test(id)) notFound();
   const supabase = await createSupabaseServer();
   if ((await supabase.rpc("platform_can_access_workspace")).data !== true) notFound();
-  const result = await supabase.rpc("platform_list_freelance", { p_work_id: id });
+  const [result,billingResult] = await Promise.all([
+    supabase.rpc("platform_list_freelance", { p_work_id: id }),
+    supabase.rpc("platform_project_billing", { p_work_id: id }),
+  ]);
+  const billing = billingResult.data as ProjectBilling | null;
   const engagement = (result.data as FreelanceEngagement[] | null)?.[0];
   if (!engagement) notFound();
   const { invoice, time_entries: times } = engagement;
@@ -52,7 +57,7 @@ export default async function EngagementPage({ params, searchParams }: {
     {error && <p role="alert">Could not save the change. Review the dates, amounts, and current engagement status.</p>}
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {[
-        ["Agreed fee", engagement.fixed_fee], ["Gross earned", engagement.gross_earned],
+        [billing?.hourly_rate != null ? "Hourly rate" : "Agreed fee", billing?.hourly_rate ?? engagement.fixed_fee], ["Gross earned", engagement.gross_earned],
         ["Gross cash received", engagement.total_paid], ["Outstanding earned", engagement.earned_outstanding],
         ["Recorded expenses", engagement.expenses], ["Estimated project profit", engagement.estimated_profit],
       ].map(([label, value]) => <div key={label} className="rounded-lg border border-current/20 p-3">
@@ -71,9 +76,11 @@ export default async function EngagementPage({ params, searchParams }: {
       {timeForm()}
       {times?.map(time => <details key={time.id}>
         <summary className="cursor-pointer">{time.worked_on} · {time.minutes} minutes · {time.billable ? "Billable" : "Nonbillable"}{time.notes && ` · ${time.notes}`}</summary>
-        {timeForm(time)}
+        {billing?.time_status[time.id] === "billed" || billing?.time_status[time.id] === "in draft"
+          ? <p className="text-sm">{billing.time_status[time.id]}</p> : timeForm(time)}
       </details>)}
     </section>
+    {billing && <BillingPanel engagement={engagement} billing={billing} />}
     {engagement.expenses !== null && <form action={saveWorkCost.bind(null, "expenses")} className={card}>
       <h2 className="text-xl font-semibold">Record project expense</h2>
       <input type="hidden" name="command" value="create" />
@@ -98,14 +105,14 @@ export default async function EngagementPage({ params, searchParams }: {
         <label>Notes<input name="notes" className={field} maxLength={2000} /></label>
         <button className={button}>Record payment</button>
       </form>
-      {!engagement.completed_on && <form action={saveEngagement} className={card}>
+      {engagement.fixed_fee !== null && !engagement.completed_on && <form action={saveEngagement} className={card}>
         <h2 className="text-xl font-semibold">Complete engagement</h2>
         {hidden("complete")}
         <p className="text-sm">The agreed fee becomes earned on the completion date.</p>
         <label>Completion date<input type="date" name="date" className={field} min={engagement.accepted_on} required /></label>
         <button className={button}>Confirm completion</button>
       </form>}
-      {engagement.completed_on && (!invoice || invoice.status === "draft") && <form action={saveEngagement} className={card}>
+      {engagement.completed_on && (!billing || billing.has_legacy_invoice || !billing.invoices.length) && (!invoice || invoice.status === "draft") && <form action={saveEngagement} className={card}>
         <h2 className="text-xl font-semibold">{invoice ? "Edit invoice draft" : "Draft invoice"}</h2>
         {hidden("draft_invoice")}
         <label>Bill from<input name="issuer" className={field} required maxLength={200} defaultValue={invoice?.issuer} /></label>

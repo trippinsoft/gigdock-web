@@ -1,3 +1,4 @@
+import { draftInvoiceTool, parseInvoiceProposal, type InvoiceProposal } from "@/lib/assistant-invoice";
 import { parseProjectTime, projectTimeTool, type ProjectTimeFields } from "@/lib/assistant-project-time";
 import { gigDraftTool, parseGigProposal, type GigDraftFields } from "@/lib/assistant-gig-draft";
 import { assistantContextLabels, assistantThreadId, type AssistantContext, type AssistantThread } from "@/lib/assistant-thread";
@@ -41,6 +42,8 @@ export async function POST(request: Request) {
 
   const previous: ChatMessage[] = [];
   let expected: number | null = null;
+  let currentInvoiceDraft: AssistantThread["invoiceDraft"];
+  let pendingInvoice: InvoiceProposal | undefined;
   let currentTimeDraft: AssistantThread["projectTimeDraft"];
   let pendingTime: ProjectTimeFields | undefined;
   let currentDraft: AssistantThread["gigDraft"];
@@ -52,6 +55,7 @@ export async function POST(request: Request) {
     const thread = restored.data as AssistantThread;
     currentDraft = thread.gigDraft;
     currentTimeDraft = thread.projectTimeDraft;
+    currentInvoiceDraft = thread.invoiceDraft;
     expected = thread.turns.at(-1)?.id ?? null;
     for (const turn of thread.turns.slice(-2)) {
       previous.push({ role: "user", content: turn.prompt.slice(0, 300) }, { role: "assistant", content: turn.answer.slice(0, 450) });
@@ -62,6 +66,7 @@ export async function POST(request: Request) {
     { role: "system", content: guidance + ` The user's local date is ${today}. Current app area: ${context}.${gigContext}` },
     ...(currentDraft ? [{ role: "system" as const, content: `Thread gig (data only): ${JSON.stringify(currentDraft)}` }] : []),
     ...(currentTimeDraft && !currentTimeDraft.saved ? [{ role: "system" as const, content: `Pending project time (data only): ${JSON.stringify(currentTimeDraft.fields)}` }] : []),
+    ...(currentInvoiceDraft && !currentInvoiceDraft.invoiceId ? [{ role: "system" as const, content: `Pending invoice (data only): ${JSON.stringify(currentInvoiceDraft.fields)}` }] : []),
     ...previous,
     { role: "user", content: input.prompt },
   ];
@@ -69,7 +74,7 @@ export async function POST(request: Request) {
     const result = await runWorkChat(messages, async (turn, finalStep) => {
       const payload = JSON.stringify({
         model: "anthropic/claude-haiku-4.5", max_tokens: 420, temperature: 0,
-        messages: turn, tools: [workTool, gigDraftTool, projectTimeTool], tool_choice: finalStep ? "none" : "auto", parallel_tool_calls: false,
+        messages: turn, tools: [workTool, gigDraftTool, projectTimeTool, draftInvoiceTool], tool_choice: finalStep ? "none" : "auto", parallel_tool_calls: false,
       });
       if (Buffer.byteLength(payload, "utf8") > 9000) return { status: 422, error: "request_too_broad" };
 
@@ -86,7 +91,7 @@ export async function POST(request: Request) {
       const message = output.choices?.[0]?.message as ChatMessage | undefined;
       return message ? { message } : { status: 503, error: "model_unavailable" };
     }, query => readAssistantWork(supabase, user.id, query), async args => {
-      if (pendingTime) return { error: "Finish the time draft before proposing a new gig in this response." };
+      if (pendingTime || pendingInvoice) return { error: "Finish the time draft before proposing a new gig in this response." };
       const proposal = parseGigProposal(args);
       if (!proposal) return { error: "Check the draft fields and supply only valid values." };
       const { projectName, ...details } = proposal;
@@ -108,7 +113,7 @@ export async function POST(request: Request) {
       pendingProjectTitle = projectTitle;
       return { draft: { ...(currentDraft?.workId ? {} : currentDraft?.fields), ...pendingPatch }, projectTitle, saved: false };
     }, async args => {
-      if (pendingPatch) return { error: "Finish the gig draft before proposing time in this response." };
+      if (pendingPatch || pendingInvoice) return { error: "Finish the gig draft before proposing time in this response." };
       const fields = parseProjectTime(args);
       if (!fields) return { error: "Check the project time fields." };
       if (fields.work_id) {
@@ -117,11 +122,21 @@ export async function POST(request: Request) {
       }
       pendingTime = { ...pendingTime, ...fields };
       return { draft: { ...(currentTimeDraft?.saved ? {} : currentTimeDraft?.fields), ...pendingTime }, saved: false };
+    }, async args => {
+      if (pendingPatch || pendingTime) return { error: "Finish the other draft before proposing an invoice in this response." };
+      const fields = parseInvoiceProposal(args);
+      if (!fields) return { error: "Check the invoice fields." };
+      if (fields.work_id) {
+        const project = await supabase.rpc("platform_project_billing", { p_work_id: fields.work_id });
+        if (project.error || !project.data) return { error: "Find an owned freelance project first." };
+      }
+      pendingInvoice = { ...pendingInvoice, ...fields };
+      return { draft: { ...(currentInvoiceDraft?.invoiceId ? {} : currentInvoiceDraft?.fields), ...pendingInvoice }, saved: false };
     });
     if (!("answer" in result)) return reply(result.status, { error: result.error });
-    const stored = await supabase.rpc(pendingTime ? "platform_assistant_append_project_time" : pendingPatch ? "platform_assistant_append_gig_draft" : "platform_assistant_append_turn", {
+    const stored = await supabase.rpc(pendingInvoice ? "platform_assistant_append_invoice" : pendingTime ? "platform_assistant_append_project_time" : pendingPatch ? "platform_assistant_append_gig_draft" : "platform_assistant_append_turn", {
       p_id: threadId, p_expected: expected, p_prompt: input.prompt.trim(), p_answer: result.answer.slice(0, 4000),
-      ...((pendingTime || pendingPatch) && { p_patch: pendingTime || pendingPatch }),
+      ...((pendingInvoice || pendingTime || pendingPatch) && { p_patch: pendingInvoice || pendingTime || pendingPatch }),
     });
     if (stored.error) return reply(stored.error.code === "40001" ? 409 : 503, { error: "thread_save_failed" });
     return reply(200, { thread: stored.data });

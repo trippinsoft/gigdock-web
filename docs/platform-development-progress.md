@@ -60,6 +60,9 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261210233955 | platform_commercial_work_roles | `sql/platform-commercial-work-roles.sql` |
 | 20261211032504 | platform_freelance_foundation | `sql/platform-freelance-foundation.sql` |
 | 20261211032755 | platform_freelance_same_day_completion | `sql/platform-freelance-same-day-completion.sql` |
+| 20261211040706 | platform_freelance_billing | `sql/platform-freelance-billing.sql` |
+| 20261211040710 | platform_freelance_stripe_test | `sql/platform-freelance-stripe-test.sql` |
+| 20261211040939 | platform_freelance_hourly_corrections | `sql/platform-freelance-hourly-corrections.sql` |
 
 ### Verification
 
@@ -212,3 +215,11 @@ Delivery readiness inspection found the Expo push and Resend email workers deplo
 The local release-chain rehearsal and live development rollback fixture passed. A fictional developer recorded $300 in December without earning the fixed fee, completed in January, applied the deposit, settled $700, and reopened $50 with a refund. Linked expenses yielded $920 estimated profit before the refund. Combined January earnings also included $200 of background work. The Assistant time draft survived follow-up and confirming twice saved one entry. No external sends, model diagnostics, subscription changes or Stripe API writes were needed.
 
 An authenticated Chromium walkthrough against development created a fictional client and project, recorded the deposit and time, completed the engagement, drafted and issued the invoice, recorded settlement, and downloaded the escaped HTML invoice. Migration `20261211032755` corrected same-day completion and prevents independently removing the recognized completion date while preserving whole-gig soft delete and restore. The expanded SQL fixture passed in development.
+
+## Hourly and repeat freelance billing
+
+[Billing design, operating limits and sandbox configuration](platform-freelance-billing.md). Development migrations `20261211040706`, `20261211040710` and `20261211040939` add ongoing hourly engagements, editable timer and manual time, reserved invoice items, deposit and milestone invoices, canonical receipt allocations, credits, client contacts, and revocable invoice links. Moving an unbilled entry also removes the old accrued work hours. The historical final invoice remains accessible via its existing path.
+
+All three acceptance scenarios passed in the local release-chain rehearsal and as rolled-back fixtures on development Supabase. Chromium verified two hourly invoices on one ongoing project, the guest view, and immediate link revocation. The authenticated MCP HTTP smoke used a fictional project and scoped grant to create hourly work, log time, draft an invoice and read billing. It revoked the grant afterward. The confirmed Assistant invoice operation was covered by the database test. No live model call was made.
+
+Sandbox reconciliation tests checked a partial direct payment, refund, duplicate delivery under different event IDs, and rejection of the wrong connected account. No Stripe API call or actual provider delivery was necessary for the fixture. Vision configuration currently lacks the dedicated sandbox Checkout and invoice-email settings; native device workflows and live notification delivery still require their test setup. Production, subscriptions and live payment infrastructure were untouched.

@@ -1,4 +1,4 @@
-import type { FreelanceEngagement } from "@/lib/freelance";
+import type { FreelanceEngagement, ProjectBilling } from "@/lib/freelance";
 import type { createSupabaseServer } from "@/lib/supabase-server";
 import { presentWorkRows, type WorkQuery, type WorkRow } from "@/lib/assistant-chat";
 
@@ -12,6 +12,21 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
   const role = query.work_role === "unclassified" ? "" : query.work_role;
   const queryError = { error: "GigDock could not load these records." };
   const show = <T extends WorkRow>(data: T[]) => presentWorkRows(data, query);
+  if (dataset === "project_billing") {
+    if (!gig_id) return { error: "Look up a freelance project work ID first." };
+    if (start || end || query.work_role || query.exclude) return { error: "Project invoice balances are current. Use period financial reads for date filters." };
+    const result = await supabase.rpc("platform_project_billing", { p_work_id: gig_id });
+    const billing = result.data as ProjectBilling | null;
+    if (result.error || !billing) return queryError;
+    const issued = billing.invoices.filter(invoice => invoice.status !== "draft" && invoice.status !== "void");
+    const invoiceRows = issued.map(invoice => ({
+      title: invoice.number, date: invoice.invoice_date, due_date: invoice.due_date,
+      gross: invoice.amount, outstanding: invoice.balance, overdue: invoice.overdue, status: invoice.status,
+    }));
+    return { ...show(invoiceRows), unbilled_minutes: billing.unbilled_minutes,
+      outstanding: issued.reduce((sum, invoice) => sum + Math.round(invoice.balance * 100), 0) / 100,
+      overdue: issued.reduce((sum, invoice) => sum + (invoice.overdue ? Math.round(invoice.balance * 100) : 0), 0) / 100 };
+  }
   if (dataset === "freelance_projects" || dataset === "project_time") {
     if (query.work_role || query.category || query.filter) return { error: "Use a project name or work ID for this view." };
     if (dataset === "project_time" && !gig_id) return { error: "Look up the freelance project work ID first." };
@@ -25,7 +40,10 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
         const billable_minutes = entries.reduce((sum, t) => sum + (t.billable ? t.minutes : 0), 0);
         return { count: entries.length, minutes, billable_minutes };
       }
-      return show(entries.map(t => ({ date: t.worked_on, minutes: t.minutes, billable: t.billable, notes: word(t.notes) })));
+      const state = await supabase.rpc("platform_project_billing", { p_work_id: gig_id });
+      if (state.error) return queryError;
+      const status = (state.data as ProjectBilling | null)?.time_status ?? {};
+      return show(entries.map(t => ({ id: t.id, date: t.worked_on, minutes: t.minutes, billable: t.billable, billing_status: status[t.id], notes: word(t.notes) })));
     }
     if (start || end) return { error: "Freelance project balances are current. Use a dated earnings or payments read for period totals." };
     return show(work.filter(w => !query.search || `${w.title} ${w.client}`.toLowerCase().includes(query.search.toLowerCase()))

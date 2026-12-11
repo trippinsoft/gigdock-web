@@ -23,11 +23,11 @@ export default async function FreelancePage({ searchParams }: { searchParams: Pr
     {rows.length > 0 && <ul className="divide-y divide-current/15 rounded-lg border border-current/20">
       {rows.map(row => <li key={row.work_id} className="flex flex-wrap justify-between gap-2 p-4">
         <Link href={`/workspace/freelance/${row.work_id}`} className="font-medium underline">{row.title}</Link>
-        <span>{row.client} · {money(row.fixed_fee)}</span>
+        <span>{row.client} · {row.fixed_fee === null ? "Hourly" : money(row.fixed_fee)}</span>
       </li>)}
     </ul>}
     <form action={saveEngagement} className="grid gap-4 rounded-xl border border-current/20 p-5 sm:grid-cols-2">
-      <h2 className="text-xl font-semibold sm:col-span-2">Start a fixed-fee engagement</h2>
+      <h2 className="text-xl font-semibold sm:col-span-2">Start an engagement</h2>
       <input type="hidden" name="action" value="start" />
       <input type="hidden" name="request_key" value={crypto.randomUUID()} />
       <label>Project title<input name="title" className={field} maxLength={200} required /></label>
@@ -36,7 +36,8 @@ export default async function FreelancePage({ searchParams }: { searchParams: Pr
       </select></label>
       <label>New client name<input name="client_name" className={field} maxLength={200} /></label>
       <label>New client email<input name="client_email" type="email" className={field} maxLength={254} /></label>
-      <label>Agreed fee (USD)<input name="fee" type="number" min="0.01" max="1000000" step="0.01" className={field} required /></label>
+      <label>Pricing<select className={field} name="pricing"><option value="fixed">Fixed fee</option><option value="hourly">Hourly</option></select></label>
+      <label>Agreed fee or hourly rate (USD)<input name="fee" type="number" min="0.01" max="1000000" step="0.01" className={field} required /></label>
       <label>Date accepted<input name="date" type="date" className={field} required /></label>
       <label>Work role<select name="role" className={field}><option value="">Unclassified</option>
         {roles.map(role => <option value={role.role_key} key={role.role_key}>{role.label}</option>)}

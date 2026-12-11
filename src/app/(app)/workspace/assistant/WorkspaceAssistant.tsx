@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Markdown from "react-markdown";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { draftInvoiceReady } from "@/lib/assistant-invoice";
 import { gigDraftReady } from "@/lib/assistant-gig-draft";
 import { money } from "@/lib/format";
 import { callPlatform, listPlatformRows } from "@/lib/platform-client";
@@ -55,6 +56,7 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
   const messages = useRef<HTMLDivElement>(null);
   const lastTurn = thread?.turns.at(-1)?.id;
   const draft = thread?.gigDraft;
+  const invoiceDraft = thread?.invoiceDraft;
   const timeDraft = thread?.projectTimeDraft;
 
   useEffect(() => {
@@ -182,8 +184,8 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
     setQuestion("");
   }
 
-  function saveDraft(kind: "gig" | "project-time") {
-    const proposed = kind === "gig" ? draft : timeDraft;
+  function saveDraft(kind: "gig" | "project-time" | "invoice") {
+    const proposed = kind === "gig" ? draft : kind === "invoice" ? invoiceDraft : timeDraft;
     if (!thread || !proposed || review || lock.current) return;
     const { id } = thread;
     setNotice("");
@@ -385,6 +387,22 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
             disabled={busy || loadingThread || !!review || !timeDraft.fields.work_id || !timeDraft.fields.date ||
               !timeDraft.fields.minutes || timeDraft.fields.billable === undefined}>Confirm and log time</button>
         </section>}
+        {invoiceDraft && !invoiceDraft.invoiceId && <section aria-label="Invoice draft" className="space-y-3 rounded-xl border border-current/25 p-4">
+          <h2 className="font-semibold">Review invoice draft</h2>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+            <dt>Project</dt><dd>{invoiceDraft.fields.title ?? "Needed"}</dd>
+            <dt>Invoice type</dt><dd>{invoiceDraft.fields.kind ?? "Needed"}</dd>
+            <dt>Invoice date</dt><dd>{invoiceDraft.fields.date ?? "Needed"}</dd>
+            <dt>Due date</dt><dd>{invoiceDraft.fields.due_date ?? "Needed"}</dd>
+            <dt>Bill from</dt><dd>{invoiceDraft.fields.issuer ?? "Needed"}</dd>
+            {invoiceDraft.fields.kind === "hourly" ? <><dt>Time entries</dt><dd>{invoiceDraft.fields.time_ids?.length ?? 0} selected</dd></>
+              : <><dt>Amount</dt><dd>{invoiceDraft.fields.amount ? money(invoiceDraft.fields.amount) : "Needed"}</dd>
+                <dt>Description</dt><dd>{invoiceDraft.fields.description ?? "Needed"}</dd></>}
+          </dl>
+          <button type="button" className={primary} onClick={() => saveDraft("invoice")}
+            disabled={busy || loadingThread || !!review || !draftInvoiceReady(invoiceDraft.fields)}>Confirm and save invoice draft</button>
+        </section>}
+        {invoiceDraft?.invoiceId && invoiceDraft.fields.work_id && <Link className="text-sm underline" href={`/workspace/freelance/${invoiceDraft.fields.work_id}`}>Open saved invoice draft</Link>}
         {question && <p className="ml-auto w-fit rounded-xl bg-zinc-100 px-4 py-2 dark:bg-zinc-800">{question}</p>}
         {busy && <p role="status">{review ? "Saving…" : "Looking that up…"}</p>}
         {error && <p role="alert" className="text-red-700 dark:text-red-400">{error}</p>}
