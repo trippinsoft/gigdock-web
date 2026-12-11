@@ -1,13 +1,17 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { assistantThreadId } from "@/lib/assistant-thread";
 import { createSupabaseServer } from "@/lib/supabase-server";
 
 export async function saveWorkCost(kind: "expenses" | "mileage", form: FormData) {
   if (kind !== "expenses" && kind !== "mileage") return;
-  const path = "/" + kind;
+  const project = String(form.get("project") ?? "");
+  const projectReturn = kind === "expenses" && assistantThreadId.test(project) && project === form.get("gig");
+  const path = projectReturn ? "/workspace/freelance/" + project : "/" + kind;
   const view = new URLSearchParams(String(form.get("view") ?? ""));
   const resultPath = (result: string) => {
+    if (projectReturn) return path + (result === "error" ? "?error=1" : "");
     const params = new URLSearchParams({ result });
     for (const key of ["month", "role", "removed", "gig"]) {
       const value = view.get(key);

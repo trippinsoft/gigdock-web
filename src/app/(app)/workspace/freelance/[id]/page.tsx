@@ -1,3 +1,4 @@
+import { saveWorkCost } from "@/app/(app)/expenses/actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { assistantThreadId } from "@/lib/assistant-thread";
@@ -73,6 +74,20 @@ export default async function EngagementPage({ params, searchParams }: {
         {timeForm(time)}
       </details>)}
     </section>
+    {engagement.expenses !== null && <form action={saveWorkCost.bind(null, "expenses")} className={card}>
+      <h2 className="text-xl font-semibold">Record project expense</h2>
+      <input type="hidden" name="command" value="create" />
+      <input type="hidden" name="id" value={crypto.randomUUID()} />
+      <input type="hidden" name="project" value={id} />
+      <input type="hidden" name="gig" value={id} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label>Expense date<input name="date" className={field} type="date" required /></label>
+        <label>Expense amount (USD)<input name="quantity" className={field} type="number" min="0.01" step="0.01" required /></label>
+        <label>Category<input name="category" className={field} pattern="[a-z][a-z0-9_]*" placeholder="supplies" maxLength={120} required /></label>
+        <label>Merchant<input name="merchant" className={field} maxLength={200} /></label>
+      </div>
+      <button className={button}>Add project expense</button>
+    </form>}}
     <div className="grid gap-4 md:grid-cols-2">
       <form action={saveEngagement} className={card}>
         <h2 className="text-xl font-semibold">Record an external payment</h2>
