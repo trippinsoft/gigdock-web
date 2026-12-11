@@ -65,6 +65,7 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261211040939 | platform_freelance_hourly_corrections | `sql/platform-freelance-hourly-corrections.sql` |
 | 20261211192636 | platform_monetization | `sql/platform-monetization.sql` |
 | 20261211220949 | platform_ai_failed_usage | `sql/platform-ai-failed-usage.sql` |
+| 20261211230555 | platform_builder_included_allowance | `sql/platform-builder-included-allowance.sql` |
 
 ### Verification
 
