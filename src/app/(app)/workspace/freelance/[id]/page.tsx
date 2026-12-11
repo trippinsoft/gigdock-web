@@ -67,7 +67,7 @@ export default async function EngagementPage({ params, searchParams }: {
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">Time</h2>
       <p>{(timeTotal / 60).toFixed(2)} hours logged · {(billable / 60).toFixed(2)} billable</p>
-      {!!timeTotal && !!engagement.completed_on && <p>Gross earned per logged hour {money(engagement.gross_earned * 60 / timeTotal)}</p>
+      {!!timeTotal && !!engagement.completed_on && <p>Gross earned per logged hour {money(engagement.gross_earned * 60 / timeTotal)}</p>}
       {timeForm()}
       {times?.map(time => <details key={time.id}>
         <summary className="cursor-pointer">{time.worked_on} · {time.minutes} minutes · {time.billable ? "Billable" : "Nonbillable"}{time.notes && ` · ${time.notes}`}</summary>
@@ -87,7 +87,7 @@ export default async function EngagementPage({ params, searchParams }: {
         <label>Merchant<input name="merchant" className={field} maxLength={200} /></label>
       </div>
       <button className={button}>Add project expense</button>
-    </form>}}
+    </form>}
     <div className="grid gap-4 md:grid-cols-2">
       <form action={saveEngagement} className={card}>
         <h2 className="text-xl font-semibold">Record an external payment</h2>
