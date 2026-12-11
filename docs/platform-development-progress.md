@@ -58,6 +58,8 @@ The December 2026 Platform Vision v2.0 governs product direction. The master tec
 | 20261209042510 | platform_ai_conversations | `sql/platform-ai-conversations.sql` |
 | 20261210151634 | platform_assistant_gig_drafts | `sql/platform-assistant-gig-drafts.sql` |
 | 20261210233955 | platform_commercial_work_roles | `sql/platform-commercial-work-roles.sql` |
+| 20261211032504 | platform_freelance_foundation | `sql/platform-freelance-foundation.sql` |
+| 20261211032755 | platform_freelance_same_day_completion | `sql/platform-freelance-same-day-completion.sql` |
 
 ### Verification
 
@@ -202,3 +204,11 @@ The official Solution Library now gives each listing its own name, icon, publish
 The authenticated Assistant read layer now uses the same period reporting operation for combined and role-specific questions with explicit dates. The development fixture reconciled $400 earned across four gigs, including $160 for graphic design, $40 unclassified, and $30 received after the work period. Calendar-date and worked-gig reads returned the correct record in each role. These requests used the real development database with no model calls.
 
 Delivery readiness inspection found the Expo push and Resend email workers deployed in development. Development has no registered enabled push device, no configured scheduler in the database, no delivery history and no dedicated inbox in the connected Resend account. The workers have no single-recipient test mode. Actual delivery requires an isolated test inbox and a registered development device. GitHub exposed only the web repository and the workspace has no native simulator or development build. Native testing requires a development-configured Draftbit build and test device. Live Haiku response validation remains pending after the earlier paid diagnostic was rejected by automatic approval review.
+
+## Freelance fixed-fee foundation
+
+[Technical design and Stripe assessment](platform-freelance-foundation.md). Development migration `20261211032504` adds private accepted terms, project time, invoices and reviewed Assistant time drafts over existing companies, projects, gigs, expenses and receipts. Completion recognizes the fixed fee on its canonical date. One invoice per engagement uses signed existing receipts to derive its balance. Invoice issuance locks the draft internally, and the downloaded HTML is available only to the owner for manual delivery.
+
+The local release-chain rehearsal and live development rollback fixture passed. A fictional developer recorded $300 in December without earning the fixed fee, completed in January, applied the deposit, settled $700, and reopened $50 with a refund. Linked expenses yielded $920 estimated profit before the refund. Combined January earnings also included $200 of background work. The Assistant time draft survived follow-up and confirming twice saved one entry. No external sends, model diagnostics, subscription changes or Stripe API writes were needed.
+
+An authenticated Chromium walkthrough against development created a fictional client and project, recorded the deposit and time, completed the engagement, drafted and issued the invoice, recorded settlement, and downloaded the escaped HTML invoice. Migration `20261211032755` corrected same-day completion and prevents independently removing the recognized completion date while preserving whole-gig soft delete and restore. The expanded SQL fixture passed in development.

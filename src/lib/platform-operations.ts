@@ -53,6 +53,30 @@ export function validPlatformInput(
 }
 
 export const platformOperations = {
+  list_freelance: {
+    rpc: "platform_list_freelance",
+    description: "Read owned fixed-fee engagements, earned compensation, cash, invoice balance and project costs.",
+    input: schema({ work_id: id }, []),
+    output: { type: "array", items: { type: "object" } },
+  },
+  start_freelance: {
+    rpc: "platform_start_freelance",
+    description: "Create a fixed-fee engagement from accepted terms using a new or existing client.",
+    input: schema({ request_key: requestKey, title: { type: "string", maxLength: 200 }, fee: { ...money, minimum: 0.01, maximum: 1000000 },
+      accepted_on: date, scope: { type: "string", maxLength: 4000 }, role: { type: "string" }, client_id: id,
+      client_name: { type: "string", maxLength: 200 }, client_email: { type: "string", maxLength: 254 } },
+    ["request_key", "title", "fee", "accepted_on", "scope"]),
+    output: schema({ work_id: id, project_id: id, client_id: id }, ["work_id", "project_id", "client_id"]),
+  },
+  freelance_action: {
+    rpc: "platform_freelance_action",
+    description: "Log or edit time, recognize a completed fixed-fee engagement, or draft and issue an invoice. Issuing does not send the invoice.",
+    input: schema({ request_key: requestKey, work_id: id, action: { enum: ["log_time", "complete", "draft_invoice", "issue_invoice"] },
+      date, due_date: date, minutes: { ...money, minimum: 1, maximum: 1440 }, billable: { type: "boolean" },
+      notes: { type: "string", maxLength: 2000 }, issuer: { type: "string", maxLength: 200 }, time_id: id },
+    ["request_key", "work_id", "action"]),
+    output: schema({ work_id: id, time_id: nullableText }, ["work_id", "time_id"]),
+  },
   create_hosted_solution: {
     rpc: "platform_create_hosted_solution",
     externalRpc: "platform_solution_create_hosted_solution",

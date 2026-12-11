@@ -1,4 +1,4 @@
-export const datasets = ["work_roles", "gigs", "worked_gigs", "work_dates", "payments", "expenses", "mileage", "monthly_earnings", "earnings_summary", "company_earnings", "outstanding", "gig_financials"] as const;
+export const datasets = ["work_roles", "freelance_projects", "project_time", "gigs", "worked_gigs", "work_dates", "payments", "expenses", "mileage", "monthly_earnings", "earnings_summary", "company_earnings", "outstanding", "gig_financials"] as const;
 type Dataset = typeof datasets[number];
 export type WorkQuery = {
   dataset: Dataset;
@@ -18,7 +18,7 @@ export const workTool = {
   type: "function",
   function: {
     name: "read_work_data",
-    description: "Read the user's GigDock data. worked_gigs returns distinct gigs with work done in the period, their first worked date and period gross. gigs also includes booked work. payments uses receipt dates. Use summary to compute count and totals; optional exclude removes one record by chronological order first. Use records to see individual dates, amounts and titles; paginate via next_offset. earnings_summary and monthly_earnings use Insights. company_earnings uses search as a company/client name and returns authoritative totals; outstanding returns amounts due; gig_financials explains pay for a known gig ID.",
+    description: "Read the user's GigDock data. worked_gigs returns distinct gigs with work done in the period, their first worked date and period gross. gigs also includes booked work. payments uses receipt dates. Use summary to compute count and totals; optional exclude removes one record by chronological order first. Use records to see individual dates, amounts and titles; paginate via next_offset. earnings_summary and monthly_earnings use Insights. company_earnings uses search as a company/client name and returns authoritative totals; outstanding returns amounts due; gig_financials explains pay for a known gig ID. freelance_projects returns invoice balances, overdue status and estimated profit. project_time lists logged time for a known project work ID.",
     parameters: {
       type: "object",
       properties: {
@@ -109,6 +109,7 @@ export async function runWorkChat(
   complete: (messages: ChatMessage[], finalStep: boolean) => Promise<{ message: ChatMessage } | ChatFailure>,
   read: (query: WorkQuery) => Promise<unknown>,
   draftGig?: (args: string) => Promise<unknown>,
+  draftTime?: (args: string) => Promise<unknown>,
 ) {
   const messages = [...initial];
   for (let step = 0; step < 4; step++) {
@@ -125,6 +126,8 @@ export async function runWorkChat(
       ? parseWorkQuery(call.function.arguments) : null;
     const data = call.function?.name === "draft_new_gig" && typeof call.function.arguments === "string" && draftGig
       ? await draftGig(call.function.arguments)
+      : call.function?.name === "draft_project_time" && typeof call.function.arguments === "string" && draftTime
+      ? await draftTime(call.function.arguments)
       : query ? await read(query) : { error: "Invalid tool request. Check the operation and inputs." };
     const resultJson = JSON.stringify(data);
     messages.push({ role: "assistant", content: assistant.content ?? null, tool_calls: [call] });

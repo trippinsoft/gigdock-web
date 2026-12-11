@@ -1,3 +1,4 @@
+import type { FreelanceEngagement } from "@/lib/freelance";
 import type { createSupabaseServer } from "@/lib/supabase-server";
 import { presentWorkRows, type WorkQuery, type WorkRow } from "@/lib/assistant-chat";
 
@@ -11,6 +12,27 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
   const role = query.work_role === "unclassified" ? "" : query.work_role;
   const queryError = { error: "GigDock could not load these records." };
   const show = <T extends WorkRow>(data: T[]) => presentWorkRows(data, query);
+  if (dataset === "freelance_projects" || dataset === "project_time") {
+    if (query.work_role || query.category || query.filter) return { error: "Use a project name or work ID for this view." };
+    if (dataset === "project_time" && !gig_id) return { error: "Look up the freelance project work ID first." };
+    const { data, error } = await supabase.rpc("platform_list_freelance", { p_work_id: gig_id ?? null });
+    if (error || !data) return queryError;
+    const work = data as FreelanceEngagement[];
+    if (dataset === "project_time") {
+      const entries = (work[0]?.time_entries ?? []).filter(t => (!start || t.worked_on >= start) && (!end || t.worked_on <= end));
+      if (query.view === "summary" && !query.exclude) {
+        const minutes = entries.reduce((sum, t) => sum + t.minutes, 0);
+        const billable_minutes = entries.reduce((sum, t) => sum + (t.billable ? t.minutes : 0), 0);
+        return { count: entries.length, minutes, billable_minutes };
+      }
+      return show(entries.map(t => ({ date: t.worked_on, minutes: t.minutes, billable: t.billable, notes: word(t.notes) })));
+    }
+    if (start || end) return { error: "Freelance project balances are current. Use a dated earnings or payments read for period totals." };
+    return show(work.filter(w => !query.search || `${w.title} ${w.client}`.toLowerCase().includes(query.search.toLowerCase()))
+      .map(w => ({ id: w.work_id, title: word(w.title), client: word(w.client), gross: w.gross_earned,
+        cash_received: w.total_paid, estimated_profit: w.estimated_profit, earned_outstanding: w.earned_outstanding,
+        invoice_balance: w.invoice?.balance, invoice_status: w.invoice?.status, overdue: w.invoice?.overdue })));
+  }
   if (dataset === "work_roles" || role) {
     const catalog = await supabase.from("work_roles_catalog").select("role_key,label").eq("is_active", true).order("sort_order");
     if (catalog.error) return queryError;

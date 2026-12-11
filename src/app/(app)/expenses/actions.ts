@@ -9,7 +9,7 @@ export async function saveWorkCost(kind: "expenses" | "mileage", form: FormData)
   const view = new URLSearchParams(String(form.get("view") ?? ""));
   const resultPath = (result: string) => {
     const params = new URLSearchParams({ result });
-    for (const key of ["month", "role", "removed"]) {
+    for (const key of ["month", "role", "removed", "gig"]) {
       const value = view.get(key);
       if (value && /^[a-z0-9_-]{1,80}$/.test(value)) params.set(key, value);
     }

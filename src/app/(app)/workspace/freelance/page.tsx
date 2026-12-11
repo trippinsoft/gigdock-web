@@ -1,0 +1,48 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getCompanies, getWorkRolesCatalog } from "@/lib/backoffice";
+import { money } from "@/lib/format";
+import { createSupabaseServer } from "@/lib/supabase-server";
+import type { FreelanceEngagement } from "@/lib/freelance";
+import { saveEngagement } from "./actions";
+
+const field = "block w-full rounded-md border border-current/25 bg-transparent px-3 py-2";
+
+export default async function FreelancePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const supabase = await createSupabaseServer();
+  if ((await supabase.rpc("platform_can_access_workspace")).data !== true) notFound();
+  const [projects, companies, roles, params] = await Promise.all([
+    supabase.rpc("platform_list_freelance"), getCompanies(), getWorkRolesCatalog(), searchParams,
+  ]);
+  const rows = (projects.data ?? []) as FreelanceEngagement[];
+  return <section className="mx-auto max-w-4xl space-y-6">
+    <Link href="/workspace" className="text-sm underline">Workspace</Link>
+    <h1 className="text-3xl font-semibold">Freelance Projects</h1>
+    {params.error && <p role="alert">Could not save the engagement. Check the accepted terms and client information.</p>}
+    {projects.error && <p role="alert">Could not load engagements.</p>}
+    {rows.length > 0 && <ul className="divide-y divide-current/15 rounded-lg border border-current/20">
+      {rows.map(row => <li key={row.work_id} className="flex flex-wrap justify-between gap-2 p-4">
+        <Link href={`/workspace/freelance/${row.work_id}`} className="font-medium underline">{row.title}</Link>
+        <span>{row.client} · {money(row.fixed_fee)}</span>
+      </li>)}
+    </ul>}
+    <form action={saveEngagement} className="grid gap-4 rounded-xl border border-current/20 p-5 sm:grid-cols-2">
+      <h2 className="text-xl font-semibold sm:col-span-2">Start a fixed-fee engagement</h2>
+      <input type="hidden" name="action" value="start" />
+      <input type="hidden" name="request_key" value={crypto.randomUUID()} />
+      <label>Project title<input name="title" className={field} maxLength={200} required /></label>
+      <label>Existing client<select name="client_id" className={field}><option value="">Create a new client</option>
+        {companies.filter(company => company.kind === "gig").map(company => <option value={company.id} key={company.id}>{company.name}</option>)}
+      </select></label>
+      <label>New client name<input name="client_name" className={field} maxLength={200} /></label>
+      <label>New client email<input name="client_email" type="email" className={field} maxLength={254} /></label>
+      <label>Agreed fee (USD)<input name="fee" type="number" min="0.01" max="1000000" step="0.01" className={field} required /></label>
+      <label>Date accepted<input name="date" type="date" className={field} required /></label>
+      <label>Work role<select name="role" className={field}><option value="">Unclassified</option>
+        {roles.map(role => <option value={role.role_key} key={role.role_key}>{role.label}</option>)}
+      </select></label>
+      <label className="sm:col-span-2">Accepted scope<textarea name="scope" className={field} maxLength={4000} required /></label>
+      <button className="justify-self-start rounded-md bg-blue-700 px-4 py-2 text-white">Create engagement</button>
+    </form>
+  </section>;
+}

@@ -55,6 +55,7 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
   const messages = useRef<HTMLDivElement>(null);
   const lastTurn = thread?.turns.at(-1)?.id;
   const draft = thread?.gigDraft;
+  const timeDraft = thread?.projectTimeDraft;
 
   useEffect(() => {
     const scrollArea = messages.current;
@@ -181,14 +182,15 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
     setQuestion("");
   }
 
-  function saveGigDraft() {
-    if (!thread?.gigDraft || review || lock.current) return;
-    const { id, gigDraft } = thread;
+  function saveDraft(kind: "gig" | "project-time") {
+    const proposed = kind === "gig" ? draft : timeDraft;
+    if (!thread || !proposed || review || lock.current) return;
+    const { id } = thread;
     setNotice("");
     void run(async () => {
-      const response = await fetch("/api/platform/assistant/confirm-gig", {
+      const response = await fetch(`/api/platform/assistant/confirm-${kind}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ threadId: id, revision: gigDraft.revision }),
+        body: JSON.stringify({ threadId: id, revision: proposed.revision }),
       });
       if (response.status === 409) {
         setNotice("This draft changed elsewhere. Reopen the conversation to review it again.");
@@ -364,12 +366,25 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
             {draft.workId ? <Link className="text-sm underline" href={`/gigs/${draft.workId}`}>Open gig</Link> : (
               <>
                 <p className="text-sm">Send another message to change these details.</p>
-                <button type="button" className={primary} onClick={saveGigDraft}
+                <button type="button" className={primary} onClick={() => saveDraft("gig")}
                   disabled={busy || loadingThread || !!review || !gigDraftReady(draft.fields)}>Confirm and save gig</button>
               </>
             )}
           </section>
         )}
+        {timeDraft && !timeDraft.saved && <section aria-label="Project time draft" className="space-y-3 rounded-xl border border-current/25 p-4">
+          <h2 className="font-semibold">Review project time</h2>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+            <dt>Project</dt><dd>{timeDraft.fields.title ?? "Needed"}</dd>
+            <dt>Date</dt><dd>{timeDraft.fields.date ?? "Needed"}</dd>
+            <dt>Minutes</dt><dd>{timeDraft.fields.minutes ?? "Needed"}</dd>
+            <dt>Billable</dt><dd>{timeDraft.fields.billable === undefined ? "Needed" : timeDraft.fields.billable ? "Yes" : "No"}</dd>
+            {timeDraft.fields.notes && <><dt>Notes</dt><dd>{timeDraft.fields.notes}</dd></>}
+          </dl>
+          <button type="button" className={primary} onClick={() => saveDraft("project-time")}
+            disabled={busy || loadingThread || !!review || !timeDraft.fields.work_id || !timeDraft.fields.date ||
+              !timeDraft.fields.minutes || timeDraft.fields.billable === undefined}>Confirm and log time</button>
+        </section>}
         {question && <p className="ml-auto w-fit rounded-xl bg-zinc-100 px-4 py-2 dark:bg-zinc-800">{question}</p>}
         {busy && <p role="status">{review ? "Saving…" : "Looking that up…"}</p>}
         {error && <p role="alert" className="text-red-700 dark:text-red-400">{error}</p>}

@@ -66,3 +66,21 @@ test("draft tools accept only reviewable fields and return the model's reply", a
   }, async () => assert.fail("Expected a draft request"), async args => ({draft:parseGigProposal(args),saved:false}));
   assert.deepEqual(result,{answer:"What is the first work date?"});
 });
+
+test("project time accepts a partial draft and asks for review without writing", async () => {
+  const { runWorkChat } = await import("../src/lib/assistant-chat.ts");
+  const { parseProjectTime } = await import("../src/lib/assistant-project-time.ts");
+  assert.equal(parseProjectTime('{"minutes":1.25}'), null);
+  assert.equal(parseProjectTime('{"date":"2027-02-29"}'), null);
+  assert.equal(parseProjectTime('{"saved":true}'), null);
+  const result = await runWorkChat([{role:"user",content:"Make it 45 minutes and nonbillable"}], async messages => {
+    if (messages.length === 1) return {message:{role:"assistant",content:null,tool_calls:[
+      {id:"project-time",type:"function",function:{name:"draft_project_time",arguments:'{"minutes":45,"billable":false}'}}
+    ]}};
+    assert.deepEqual(JSON.parse(messages.at(-1).content),{draft:{minutes:45,billable:false},saved:false});
+    return {message:{role:"assistant",content:"Review the updated entry."}};
+  }, async () => assert.fail("Unexpected read"), async () => assert.fail("Unexpected gig draft"), async args => ({
+    draft:parseProjectTime(args),saved:false,
+  }));
+  assert.deepEqual(result,{answer:"Review the updated entry."});
+});

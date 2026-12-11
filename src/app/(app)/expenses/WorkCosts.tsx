@@ -1,3 +1,4 @@
+import { assistantThreadId } from "@/lib/assistant-thread";
 import { getWorkRolesCatalog } from "@/lib/backoffice";
 import WorkRoleOptions from "@/components/WorkRoleOptions";
 import { selectedWorkRole } from "@/lib/work-role-filter";
@@ -11,7 +12,7 @@ type Entry = {
   amount?: number; expense_date?: string; category_key?: string; merchant?: string; receipt_document_id?: string;
   miles?: number; trip_date?: string; purpose?: string; start_location?: string; end_location?: string;
 };
-type Props = { searchParams: Promise<{ month?: string; result?: string; removed?: string; role?: string }> };
+type Props = { searchParams: Promise<{ month?: string; result?: string; removed?: string; role?: string; gig?: string }> };
 const field = "block w-full rounded border border-current/25 bg-transparent p-2";
 const button = "rounded border border-current/25 px-3 py-2";
 
@@ -30,8 +31,10 @@ export default async function WorkCosts({ kind, searchParams }: Props & { kind: 
   const date = expenses ? "expense_date" : "trip_date";
   const roles = await getWorkRolesCatalog();
   const role = selectedWorkRole(sp.role, roles);
+  const gigFilter = sp.gig && assistantThreadId.test(sp.gig) ? sp.gig : undefined;
   let records = supabase.from(expenses ? "work_expenses" : "work_mileage").select(role ? "*,gig:gigs!inner(primary_role_key)" : "*")
     .gte(date, month + "-01").lt(date, end).order(date, { ascending: false }).order("id");
+  if (gigFilter) records = records.eq("gig_id", gigFilter);
   if (role) records = records.is("gig.deleted_at", null);
   if (role === "unclassified") records = records.is("gig.primary_role_key", null);
   else if (role) records = records.eq("gig.primary_role_key", role);
@@ -45,7 +48,7 @@ export default async function WorkCosts({ kind, searchParams }: Props & { kind: 
   const quantity = (entry: Entry) => Number(entry.amount ?? entry.miles ?? 0);
   const total = rows.reduce((sum, entry) => sum + Math.round(quantity(entry) * 100), 0) / 100;
   const amount = (value: number) => expenses ? money(value) : value.toLocaleString(undefined, { maximumFractionDigits: 2 }) + " mi";
-  const location = new URLSearchParams({ month, ...(role && { role }), ...(sp.removed && { removed: "1" }) });
+  const location = new URLSearchParams({ month, ...(role && { role }), ...(sp.removed && { removed: "1" }), ...(gigFilter && { gig: gigFilter }) });
   function returnState() {
     return <input type="hidden" name="view" value={location.toString()} />;
   }
@@ -59,7 +62,7 @@ export default async function WorkCosts({ kind, searchParams }: Props & { kind: 
       <label>{expenses ? "Amount (USD)" : "Miles"}<input className={field} name="quantity" type="number" min="0.01" max="99999999.99" step="0.01" defaultValue={entry && quantity(entry)} required /></label>
       <label>{expenses ? "Category" : "Purpose"}<input className={field} name="category" pattern={expenses ? "[a-z][a-z0-9_]*" : undefined}
         title={expenses ? "Use lowercase letters, numbers and underscores, for example meals or supplies" : undefined} maxLength={120} required defaultValue={entry?.category_key ?? entry?.purpose} /></label>
-      <label>Related gig<select className={field} name="gig" defaultValue={entry?.gig_id ?? ""}><option value="">None</option>
+      <label>Related gig<select className={field} name="gig" defaultValue={entry?.gig_id ?? gigFilter ?? ""}><option value="">None</option>
         {entry?.gig_id && !availableGigs.some(gig => gig.id === entry.gig_id) && <option value={entry.gig_id}>Existing linked gig</option>}
         {availableGigs.map(gig => <option key={gig.id} value={gig.id}>{gig.title}</option>)}
       </select></label>
@@ -85,10 +88,11 @@ export default async function WorkCosts({ kind, searchParams }: Props & { kind: 
     {failed ? <p role="alert">Could not load records. Try again.</p> : <>
       <form className="flex flex-wrap items-end gap-2">
         <label>Month<input name="month" type="month" defaultValue={month} className={field} /></label>
+        {gigFilter && <input type="hidden" name="gig" value={gigFilter} />}
         {sp.removed && <input type="hidden" name="removed" value="1" />}
         <label>Work role<select className={field} name="role" defaultValue={role ?? ""}><WorkRoleOptions roles={roles} /></select></label>
         <button className={button}>Apply</button>
-        <Link className="px-2 py-2 underline" href={`/${kind}?month=${month}${role ? "&role=" + encodeURIComponent(role) : ""}${sp.removed ? "" : "&removed=1"}`}>{sp.removed ? "View active records" : "View removed records"}</Link>
+        <Link className="px-2 py-2 underline" href={`/${kind}?month=${month}${role ? "&role=" + encodeURIComponent(role) : ""}${gigFilter ? "&gig=" + gigFilter : ""}${sp.removed ? "" : "&removed=1"}`}>{sp.removed ? "View active records" : "View removed records"}</Link>
       </form>
       {!sp.removed && <><p className="font-semibold">Monthly total {amount(total)}</p>{editor()}</>}
       {!rows.length && <p>No records for this month.</p>}

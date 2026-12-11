@@ -1,0 +1,114 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { assistantThreadId } from "@/lib/assistant-thread";
+import { money } from "@/lib/format";
+import { createSupabaseServer } from "@/lib/supabase-server";
+import type { FreelanceEngagement } from "@/lib/freelance";
+import { saveEngagement } from "../actions";
+
+const field = "block w-full rounded border border-current/25 bg-transparent px-3 py-2";
+const button = "justify-self-start rounded-md bg-blue-700 px-3 py-2 text-sm text-white";
+const card = "grid gap-3 rounded-xl border border-current/20 p-5";
+
+export default async function EngagementPage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { id } = await params;
+  if (!assistantThreadId.test(id)) notFound();
+  const supabase = await createSupabaseServer();
+  if ((await supabase.rpc("platform_can_access_workspace")).data !== true) notFound();
+  const result = await supabase.rpc("platform_list_freelance", { p_work_id: id });
+  const engagement = (result.data as FreelanceEngagement[] | null)?.[0];
+  if (!engagement) notFound();
+  const { invoice, time_entries: times } = engagement;
+  const { error } = await searchParams;
+  const timeTotal = (times ?? []).reduce((sum, time) => sum + time.minutes, 0);
+  const billable = (times ?? []).reduce((sum, time) => sum + (time.billable ? time.minutes : 0), 0);
+  const hidden = (action: string) => <>
+    <input type="hidden" name="work_id" value={id} />
+    <input type="hidden" name="action" value={action} />
+    <input type="hidden" name="request_key" value={crypto.randomUUID()} />
+  </>;
+  const timeForm = (entry?: NonNullable<FreelanceEngagement["time_entries"]>[number]) => (
+    <form action={saveEngagement} className={card}>
+      {hidden("log_time")}
+      {entry && <input type="hidden" name="time_id" value={entry.id} />}
+      <label>Work date<input type="date" name="date" className={field} min={engagement.accepted_on} defaultValue={entry?.worked_on} required /></label>
+      <label>Minutes<input type="number" name="minutes" className={field} min={1} max={1440} defaultValue={entry?.minutes} required /></label>
+      <label><input name="billable" type="checkbox" defaultChecked={entry?.billable ?? true} /> Billable</label>
+      <label>Notes<input name="notes" className={field} maxLength={2000} defaultValue={entry?.notes} /></label>
+      <button className={button}>{entry ? "Save time entry" : "Log time"}</button>
+    </form>
+  );
+  return <section className="mx-auto max-w-4xl space-y-6">
+    <Link href="/workspace/freelance" className="text-sm underline">Freelance Projects</Link>
+    <header>
+      <h1 className="text-3xl font-semibold">{engagement.title}</h1>
+      <p className="mt-1">{engagement.client} · {engagement.completed_on ? `Completed ${engagement.completed_on}` : `Accepted ${engagement.accepted_on}`}</p>
+      <p className="mt-2 whitespace-pre-wrap">{engagement.scope}</p>
+    </header>
+    {error && <p role="alert">Could not save the change. Review the dates, amounts, and current engagement status.</p>}
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {[
+        ["Agreed fee", engagement.fixed_fee], ["Gross earned", engagement.gross_earned],
+        ["Gross cash received", engagement.total_paid], ["Outstanding earned", engagement.earned_outstanding],
+        ["Recorded expenses", engagement.expenses], ["Estimated project profit", engagement.estimated_profit],
+      ].map(([label, value]) => <div key={label} className="rounded-lg border border-current/20 p-3">
+        <dt className="text-sm">{label}</dt><dd className="text-xl font-semibold">{typeof value === "number" ? money(value) : "Unavailable"}</dd>
+      </div>)}
+    </dl>
+    <nav className="flex flex-wrap gap-4 text-sm underline">
+      <Link href={`/gigs/${id}`}>Work record and payment history</Link>
+      <Link href={`/expenses?gig=${id}`}>Project expenses</Link>
+      <Link href="/insights">Period financial insights</Link>
+    </nav>
+    <section className="space-y-3">
+      <h2 className="text-xl font-semibold">Time</h2>
+      <p>{(timeTotal / 60).toFixed(2)} hours logged · {(billable / 60).toFixed(2)} billable</p>
+      {!!timeTotal && !!engagement.completed_on && <p>Gross earned per logged hour {money(engagement.gross_earned * 60 / timeTotal)}</p>
+      {timeForm()}
+      {times?.map(time => <details key={time.id}>
+        <summary className="cursor-pointer">{time.worked_on} · {time.minutes} minutes · {time.billable ? "Billable" : "Nonbillable"}{time.notes && ` · ${time.notes}`}</summary>
+        {timeForm(time)}
+      </details>)}
+    </section>
+    <div className="grid gap-4 md:grid-cols-2">
+      <form action={saveEngagement} className={card}>
+        <h2 className="text-xl font-semibold">Record an external payment</h2>
+        {hidden("payment")}
+        <p className="text-sm">Use a negative amount to record a refund.</p>
+        <label>Receipt date<input type="date" name="date" className={field} required /></label>
+        <label>Gross amount (USD)<input type="number" name="amount" className={field} step="0.01" required /></label>
+        <label>Notes<input name="notes" className={field} maxLength={2000} /></label>
+        <button className={button}>Record payment</button>
+      </form>
+      {!engagement.completed_on && <form action={saveEngagement} className={card}>
+        <h2 className="text-xl font-semibold">Complete engagement</h2>
+        {hidden("complete")}
+        <p className="text-sm">The agreed fee becomes earned on the completion date.</p>
+        <label>Completion date<input type="date" name="date" className={field} min={engagement.accepted_on} required /></label>
+        <button className={button}>Confirm completion</button>
+      </form>}
+      {engagement.completed_on && (!invoice || invoice.status === "draft") && <form action={saveEngagement} className={card}>
+        <h2 className="text-xl font-semibold">{invoice ? "Edit invoice draft" : "Draft invoice"}</h2>
+        {hidden("draft_invoice")}
+        <label>Bill from<input name="issuer" className={field} required maxLength={200} defaultValue={invoice?.issuer} /></label>
+        <label>Invoice date<input type="date" name="date" className={field} required min={engagement.completed_on} defaultValue={invoice?.invoice_date ?? engagement.completed_on} /></label>
+        <label>Due date<input type="date" name="due_date" className={field} required defaultValue={invoice?.due_date} /></label>
+        <button className={button}>Save invoice draft</button>
+      </form>}
+    </div>
+    {invoice && <section className={card}>
+      <h2 className="text-xl font-semibold">Invoice GD-{invoice.invoice_number}</h2>
+      <p>{invoice.status.replaceAll("_", " ")}{invoice.overdue ? " · Overdue" : ""} · Due {invoice.due_date}</p>
+      <p>{money(invoice.amount)} invoiced · {money(invoice.balance)} balance{invoice.credit > 0 ? ` · ${money(invoice.credit)} credit` : ""}</p>
+      <Link href={`/workspace/freelance/${id}/invoice`} className="justify-self-start underline" prefetch={false}>{invoice.status === "draft" ? "Download draft" : "Download invoice"}</Link>
+      {invoice.status === "draft" && <form action={saveEngagement} className="space-y-3">
+        {hidden("issue_invoice")}
+        <p className="text-sm">Issuing locks the invoice details. Download the issued copy to deliver it to your client.</p>
+        <button className={button}>Confirm issuance</button>
+      </form>}
+    </section>}
+  </section>;
+}
