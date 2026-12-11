@@ -61,7 +61,7 @@ export function validPlatformInput(
 export const platformOperations = {
   get_project_billing: {
     rpc: "platform_project_billing", externalRpc: "platform_solution_project_billing", scope: "billing:read",
-    description: "Read invoice balances, receipts, approved reimbursement candidates and unbilled hours on an owned freelance project.",
+    description: "Read invoice balances, receipts and unbilled hours on an owned freelance project.",
     input: schema({ work_id: id }, ["work_id"]),
     output: { type: "object" },
   },
