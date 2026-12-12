@@ -124,10 +124,10 @@ const homeAiExample = [
 ];
 
 const accessMethods = [
-  ["work", "My GigDock", "A proposed personal workspace for the solutions you use."],
+  ["work", "My GigDock", "Your personal workspace for the solutions you use."],
   ["calendar", "Native apps", "Compatible mobile apps designed for different ways of working."],
-  ["link", "Websites", "Compatible websites that would work directly in your browser."],
-  ["ai", "Compatible AI assistants", "Authorized assistants that could answer questions or help with tasks."],
+  ["link", "Websites", "Compatible independent web applications."],
+  ["ai", "Compatible AI assistants", "Authorized assistants that can help answer questions and accomplish tasks."],
 ];
 
 function Home() {
@@ -135,35 +135,67 @@ function Home() {
     <section className="hero"><div className="shell hero-grid">
       <div className="hero-copy"><p className="eyebrow"><span className="live-dot" /> Built for gig workers & freelancers</p>
         <h1>All the ways you work. <span>One place to manage them.</span></h1>
-        <p className="lead">Explore the GigDock vision for managing gigs, projects, clients, schedules and finances with connected tools and AI.</p>
+        <p className="lead">Choose the tools you need to manage your gigs, projects, clients, schedules and finances. Keep everything connected and let AI help you get things done.</p>
+        <p><strong>Your work. Your solutions. Your data.</strong></p>
       </div><Artwork />
     </div></section>
-    <section className="principles" aria-label="Why connected work matters"><div className="shell principle-grid">
-      <div><Icon name="files" /><div><h2>Work gets scattered.</h2><p>A booking in your inbox, a date in your calendar and a payment in a spreadsheet. Keeping them in sync takes time.</p></div></div>
-      <div><Icon name="link" /><div><h2>Keep one connected record.</h2><p>The vision is to keep your gigs, client projects, dates and payments together as you add or switch solutions.</p></div></div>
-    </div></section>
-    <section className="shell section" aria-labelledby="once-title">
-      <div className="section-title"><p className="eyebrow">One record, many uses</p><h2 id="once-title">Enter a booking once.</h2><p>Add a shoot with its date and agreed pay. Other solutions you authorize can use that same information.</p></div>
-      <ol className="journey-grid">
-        <li><span>1</span><div><h3>Add the booking</h3><p>Record the shoot date and agreed pay.</p></div></li>
-        <li><span>2</span><div><h3>See it on your schedule</h3><p>A connected calendar could show the date alongside your other work.</p></div></li>
-        <li><span>3</span><div><h3>Track what you’re owed</h3><p>After the shoot, a payment tool could show what you earned and what’s still due.</p></div></li>
-      </ol>
-    </section>
-    <section className="market-preview"><div className="shell section"><div className="section-heading-row"><SectionTitle label="Marketplace" title="Choose the solutions that fit your work." copy="The Marketplace vision brings together focused tools from GigDock and independent creators, so you could choose what fits your work." /></div>
-      <div className="product-grid">{["extra","gigs","time","invoice","finance","watchdog"].map(key => <Product key={key} product={products.find(item => item[0] === key)} />)}</div>
-      <div className="market-action"><Primary href="#marketplace" variant="quiet">Browse Marketplace</Primary></div>
-    </div></section>
-    <section className="tinted"><div className="shell section split"><div><SectionTitle label="GigDock AI" title={aiHeadline} copy="With gigs, client projects, schedules and payments connected in one place, AI could answer questions across your work and draft changes for your review." /><Primary href="#ai">Explore AI examples</Primary></div><Conversation entry={homeAiExample} compact /></div></section>
-    <section className="shell section"><SectionTitle label="Access" title="Use GigDock wherever you work." copy="The vision includes four ways to use compatible solutions with the same authorized information." />
+    <section className="principles" aria-label="What makes GigDock different"><div className="shell section">
+      <SectionTitle label="Simplify your work" title="Less time managing. More time doing what you love." copy="Keeping track of your work shouldn't mean juggling multiple apps, spreadsheets and scattered information." />
       <div className="access-grid">
-        {accessMethods.map(([icon, title, copy]) => <article key={title}><span className={"app-icon palette-" + icon}><Icon name={icon} /></span><div><h3>{title}</h3><p>{copy}</p></div></article>)}
+        <article><span className="app-icon palette-work"><Icon name="work" /></span><div><h3>Work &amp; projects</h3><p>Keep track of gigs, clients and projects.</p></div></article>
+        <article><span className="app-icon palette-calendar"><Icon name="calendar" /></span><div><h3>Schedules</h3><p>Know what’s coming up.</p></div></article>
+        <article><span className="app-icon palette-money"><Icon name="money" /></span><div><h3>Earnings &amp; payments</h3><p>See what you’ve earned and what you’re owed.</p></div></article>
+        <article><span className="app-icon palette-files"><Icon name="files" /></span><div><h3>Expenses &amp; records</h3><p>Keep important information together.</p></div></article>
       </div>
+      <p>GigDock brings it all together without forcing you to use tools you don't need.</p>
+      <div className="principle-grid">
+        <div><Icon name="work" /><div><h2>Choose your solutions.</h2><p>Use the tools you need rather than being forced into a predefined application.</p></div></div>
+        <div><Icon name="link" /><div><h2>Keep your information connected.</h2><p>Your information stays with you, even as you add or change solutions.</p></div></div>
+        <div><Icon name="ai" /><div><h2>Make AI work for you.</h2><p>Ask questions and accomplish tasks using information from across all the ways you work.</p></div></div>
+      </div>
+    </div></section>
+    <section className="shell section">
+      <SectionTitle label="Connected by design" title="Different solutions. All your work, connected." copy="Choose solutions from different developers or create your own. Compatible solutions work with the information you authorize them to access." />
+      <p><strong>Enter information once. Use it across your solutions.</strong></p>
+      <p>Change the tools you use without having to start over or lose your work history.</p>
+      <div className="access-grid">
+        <article><span className="app-icon palette-work"><Icon name="work" /></span><div><h3>Entertainment</h3><p>Gigs &amp; engagements</p></div></article>
+        <article><span className="app-icon palette-people"><Icon name="people" /></span><div><h3>Freelance</h3><p>Clients &amp; projects</p></div></article>
+      </div>
+      <div className="notice"><strong>Your connected information</strong><p>Private · Shared across authorized solutions</p></div>
+      <div className="access-grid">{[["calendar","Schedule"],["chart","Earnings"],["money","Payments"],["ai","AI"]].map(([icon,title])=><article key={title}><span className={"app-icon palette-"+icon}><Icon name={icon}/></span><h3>{title}</h3></article>)}</div>
+    </section>
+    <section className="tinted"><div className="shell section" aria-labelledby="once-title">
+      <div className="section-title"><p className="eyebrow">A simple example</p><h2 id="once-title">Everything works together.</h2><p>Imagine completing a gig or project.</p></div>
+      <ol className="journey-grid">
+        <li><span>1</span><div><h3>Record your work</h3><p>Enter what you did and what you earned.</p></div></li>
+        <li><span>2</span><div><h3>Keep everything connected</h3><p>Your earnings, schedule and outstanding payments reflect the same work.</p></div></li>
+        <li><span>3</span><div><h3>Get the complete picture</h3><p>See how much you've made, what's coming up and who still owes you.</p></div></li>
+      </ol>
+      <p><strong>One entry. No unnecessary duplication.</strong></p>
+    </div></section>
+    <section className="market-preview"><div className="shell section">
+      <SectionTitle label="The GigDock Marketplace" title="Find the solutions you need. Create the ones you don’t have." copy="Discover specialized tools that fit the way you work. Start with what you need today and add more whenever you want." />
+      <p>A few examples of marketplace solutions</p>
+      <div className="product-grid">{["extra","gigs","freelance","invoice"].map(key => <Product key={key} product={products.find(item => item[0] === key)} />)}</div>
+      <div className="notice"><strong>Not sure where to start?</strong><p>Explore ready-to-use workspace concepts with solutions designed around the kind of work you do.</p></div>
+      <div className="market-action"><Primary href="#marketplace" variant="quiet">Explore the Marketplace</Primary></div>
+    </div></section>
+    <section className="tinted"><div className="shell section">
+      <SectionTitle label="GigDock AI" title={aiHeadline} copy="Because your information is connected, AI can help you understand your work and get things done across your solutions." />
+      <div className="split"><Conversation entry={["Money & payments","How much have I earned this month, and who still owes me?","You’ve earned $6,850 this month. Of that amount, $1,450 is still outstanding.","Earned · $6,850|Payments applied · $5,400|Outstanding · $1,450"]} compact /><Conversation entry={["Time & invoices","Create an invoice for last week's work.","I've prepared an invoice based on your recorded hours and agreed rate.","Draft invoice · Northline Creative|12 hours × $125 · $1,500|Status · Ready for review"]} compact /></div>
+      <p>Use your solutions normally, or simply have a conversation with AI. It’s your choice.</p>
+      <Primary href="#ai">Explore what AI can do</Primary>
+    </div></section>
+    <section className="shell section"><SectionTitle label="Your choice" title="Work wherever and however you prefer." copy="Your information isn't tied to a single application." />
+      <div className="access-grid">{accessMethods.map(([icon,title,copy]) => <article key={title}><span className={"app-icon palette-"+icon}><Icon name={icon} /></span><div><h3>{title}</h3><p>{copy}</p></div></article>)}</div>
+      <div className="notice"><strong>Your connected GigDock data</strong><p>Access the same authorized information wherever you choose to work.</p></div>
     </section>
     <section className="shell section two-panels">
-      <article><span className="app-icon palette-code"><Icon name="code" /></span><h2>Build for the work you know.</h2><p>Explore the opportunity to create specialized solutions for your own workflow or for other professionals.</p><a className="text-link" href="#creators">Creators & Developers <Icon name="arrow" size={13} /></a></article>
-      <article><span className="app-icon palette-lock"><Icon name="lock" /></span><h2>Your work stays yours.</h2><p>The design puts you in control of what solutions could access and when that access ends.</p><a className="text-link" href="#trust">Trust & Security <Icon name="arrow" size={13} /></a></article>
+      <article><span className="app-icon palette-code"><Icon name="code" /></span><h2>Create the tools you wish existed.</h2><p>Whether you have an idea for a simple tool or an entire application, GigDock gives you a foundation to build upon.</p><ul><li>Describe your idea to AI</li><li>Customize a template</li><li>Build or bring your own application</li></ul><p>Keep it for yourself, share it with others or sell it in the Marketplace.</p><a className="text-link" href="#creators">Explore creator possibilities <Icon name="arrow" size={13} /></a></article>
+      <article><span className="app-icon palette-lock"><Icon name="lock" /></span><h2>Your work. Your data. Your choice.</h2><p>Your information belongs to you. Choose which solutions can access it and retain control as your needs change.</p><ul><li>Private by default</li><li>Permission-controlled access</li><li>Revoke access whenever you choose</li><li>Take your work records with you</li></ul><a className="text-link" href="#trust">Our trust and security principles <Icon name="arrow" size={13} /></a></article>
     </section>
+    <section className="tinted"><div className="shell section"><SectionTitle title="Make GigDock yours." copy="Choose the solutions you need. Keep everything connected. Let AI help you along the way." /><Primary href="#marketplace">Explore the Marketplace</Primary></div></section>
   </>;
 }
 function Marketplace() {
@@ -289,5 +321,5 @@ export default function Page() {
   const views = { home:<Home />, marketplace:<Marketplace />, ai:<Ai />, creators:<Creators />, platform:<Creators technical />, trust:<Trust />,
     detail:<Detail id={route.id} />, my:<Intro label="Workspace concept" title="My GigDock" copy="The proposed My GigDock workspace would bring your selected solutions together in one place."><Primary href="#marketplace">Browse solution concepts</Primary></Intro> };
   return <><a href="#main-content" className="skip" onClick={event => { event.preventDefault(); content.current?.focus(); }}>Skip to content</a><Header view={route.view} menu={menu} setMenu={setMenu} />
-    <main id="main-content" tabIndex={-1} ref={content} key={route.view + (route.id ?? "")}>{views[route.view]}</main><Footer /></>;
+    <div className="vision-disclaimer" style={{textAlign:"center",padding:"8px 16px",fontSize:"12px",background:"#e8effb",color:"#253c60"}}>GigDock Vision preview · Proposed capabilities and illustrative examples, not a live marketplace.</div><main id="main-content" tabIndex={-1} ref={content} key={route.view + (route.id ?? "")}>{views[route.view]}</main><Footer /></>;
 }
