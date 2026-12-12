@@ -11,3 +11,65 @@
 }
 .vision-workspace-links a { color: #165e4c; font-weight: 600; }
 .vision-workspace-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+
+/* Founder review: responsive type and navigation, without shrinking desktop UI. */
+.vision-workspace-links{display:none}
+.review-nav{flex-wrap:nowrap;justify-content:space-between}
+.review-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.review-menu{display:none}
+.review-home .wrap{padding-top:44px;padding-bottom:44px}
+.review-home .hero{padding-top:58px;padding-bottom:58px}
+.review-products{grid-template-columns:repeat(4,minmax(0,1fr))}
+.review-demo{margin:20px 0}
+.review-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.review-home .gd-hero-summary .gd-mobile-tool{font-size:16px}
+.review-home .gd-hero-summary .gd-mobile-data b{font-size:17px}
+body{font-size:16px}
+.head p{font-size:17px}
+.muted,.pill,.demo-note,.securityline,.benefit p,.row small,.packlist span{font-size:13px}
+.small,.link,.side button,.main,.detailtable,.chat,.stat span,.stat small{font-size:14px}
+.detailtable th{font-size:12px}
+.review-nav button{font-size:14px}
+@media(max-width:900px){.review-products{grid-template-columns:repeat(2,minmax(0,1fr))}.review-links{gap:8px}}
+@media(max-width:780px){
+ h1{font-size:clamp(32px,8vw,36px);letter-spacing:-1.3px}
+ h2{font-size:27px;letter-spacing:-.7px}
+ h3,.visual h3{font-size:19px}
+ .lead,.head p{font-size:16px}
+ .eyebrow{font-size:12px;letter-spacing:1px}
+ .review-nav{flex-wrap:wrap;padding:12px 16px}
+ .review-menu{display:block;min-height:44px}
+ .review-links{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;gap:0}
+ .review-links.is-open{display:flex}
+ .review-links button{text-align:left;min-height:44px;border-top:1px solid #e4ebf3;padding:10px 4px;font-size:16px}
+ .review-home .wrap,.wrap{padding:32px 16px}
+ .review-home .hero{padding-top:32px;padding-bottom:32px}
+ .review-home .card{padding:14px}
+ .main,.chat,.side button,.detailtable{font-size:14px}
+ .detailtable th{font-size:12px}
+ .detailtable td:last-child.orange{font-size:13px}
+ .stat b{font-size:22px}
+ .input,select{font-size:16px}
+ .gd-cal-chip{font-size:11px}
+ .gd-cal-dow,.gd-cal-date,.gd-cal-legend{font-size:12px}
+ .gd-cal-detail,.gd-cal-detail p,.gd-cal-note{font-size:13px}
+ .gd-cal-toolbar button{min-height:36px;font-size:14px}
+ .review-products .card .muted{font-size:13px}
+ .review-products .card p{font-size:15px}
+ .actions .btn,.actions .outline{min-height:44px}
+}
+@media(max-width:560px){
+ .detailtable,.detailtable tbody,.detailtable tr,.detailtable td{display:block;width:100%;font-size:14px}
+ .detailtable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .detailtable tr{padding:10px 0;border-bottom:1px solid #e7edf4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 10px}
+ .detailtable td{border:0;padding:2px 0}
+ .detailtable td:first-child{grid-column:1/-1}
+ .detailtable td:nth-child(2)::before{content:"Date: ";color:#64748b}
+ .detailtable td:nth-child(3)::before{content:"Amount: ";color:#64748b}
+ .detailtable td:last-child{grid-column:1/-1}
+ .review-products{gap:10px}
+ .review-products .icon{width:40px!important;height:40px!important;font-size:23px!important}
+ .review-products .card h3{overflow-wrap:anywhere}
+ .gd-cal-chip{font-size:10px}
+}
