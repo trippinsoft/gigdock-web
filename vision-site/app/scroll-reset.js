@@ -1,1 +1,4 @@
-'use client';import {useEffect} from 'react';export default function ScrollReset(){useEffect(()=>{let frame=0,timer=0;const isPage=h=>/^#(?:home|market|marketplace|creators|platform|trust|my|solution\/[^/]+)$/.test(h);let last=window.location.hash;function reset(){cancelAnimationFrame(frame);clearTimeout(timer);const top=()=>window.scrollTo({top:0,left:0,behavior:'instant'});top();frame=requestAnimationFrame(()=>{top();frame=requestAnimationFrame(top)});timer=setTimeout(top,120)}function changed(){const h=window.location.hash;if(h!==last&&(isPage(h)||!h))reset();last=h}window.addEventListener('hashchange',changed);window.addEventListener('popstate',changed);return()=>{window.removeEventListener('hashchange',changed);window.removeEventListener('popstate',changed);cancelAnimationFrame(frame);clearTimeout(timer)}},[]);return null}
+'use client';
+// Page owns scroll restoration after the destination has rendered.
+// Retained as a no-op for layout compatibility; avoid competing scroll handlers.
+export default function ScrollReset(){return null}
