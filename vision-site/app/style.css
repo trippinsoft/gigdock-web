@@ -213,3 +213,11 @@ footer{background:#0a162d;color:#eff5ff}
   .journey-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(min-width:1000px){.access-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.revenue-grid{gap:28px}}
+.product-arrow{grid-column:2;display:inline-flex;align-items:center;gap:4px;font-size:.76rem;line-height:1.25}
+.product{grid-template-columns:auto 1fr;row-gap:5px}
+.solution-detail .detail-section h2,.solution-features h2{font-size:1.32rem}
+.solution-features{margin-top:17px;grid-template-columns:1fr}
+.solution-features ul{color:var(--muted);margin:8px 0 0;padding-inline-start:18px}
+.solution-features li+li{margin-top:4px}
+@media(max-width:649px){.solution-features ul{grid-column:2}}
+@media(min-width:650px){.solution-features{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { aiExamples } from "./vision-content";
+import { aiExamples, solutionDetails } from "./vision-content";
 
 const navigation = [
   ["home", "Home"], ["marketplace", "Marketplace"], ["ai", "GigDock AI"], ["creators", "Creators & Developers"], ["trust", "Trust & Security"],
@@ -76,7 +76,7 @@ function Header({ view, menu, setMenu }) {
   </nav></header>;
 }
 function Footer() {
-  return <footer><div className="shell footer-row"><Brand /><div className="footer-links">{navigation.map(([key,label]) => <a key={key} href={"#" + key}>{label}</a>)}<a href="/workspace">Workspace <Icon name="arrow" size={13} /></a></div></div></footer>;
+  return <footer><div className="shell footer-row"><Brand /><div className="footer-links">{navigation.map(([key,label]) => <a key={key} href={"#" + key}>{label}</a>)}</div></div></footer>;
 }
 function Intro({ label, title, copy, children }) {
   return <div className="intro"><div className="shell"><p className="eyebrow">{label}</p><h1>{title}</h1><p className="lead">{copy}</p>{children}</div></div>;
@@ -89,7 +89,7 @@ function Product({ product }) {
   return <a href={"#solution/" + key} className="product">
     <span className={"app-icon palette-" + icon}><Icon name={icon} /></span>
     <span className="product-text"><strong>{name}</strong><small>{status ? "Community example" : "Solution example"} · {audience}</small><span>{summary}</span></span>
-    <span className="product-arrow"><Icon name="arrow" size={15} /></span>
+    <span className="product-arrow">View Solution <Icon name="arrow" size={13} /></span>
   </a>;
 }
 function Artwork() {
@@ -120,10 +120,10 @@ const homeAiExample = [
 ];
 
 const accessMethods = [
-  ["work", "My GigDock", "Open the solutions you use from your personal workspace."],
-  ["calendar", "Native apps", "Use compatible mobile apps built for the way you work."],
-  ["link", "Websites", "Open a compatible solution directly in your browser."],
-  ["ai", "Compatible AI assistants", "Connect an assistant you authorize to ask questions or help with tasks."],
+  ["work", "My GigDock", "A proposed personal workspace for the solutions you use."],
+  ["calendar", "Native apps", "Compatible mobile apps designed for different ways of working."],
+  ["link", "Websites", "Compatible websites that would work directly in your browser."],
+  ["ai", "Compatible AI assistants", "Authorized assistants that could answer questions or help with tasks."],
 ];
 
 function Home() {
@@ -131,34 +131,34 @@ function Home() {
     <section className="hero"><div className="shell hero-grid">
       <div className="hero-copy"><p className="eyebrow"><span className="live-dot" /> Built for gig workers & freelancers</p>
         <h1>All the ways you work. <span>One place to manage them.</span></h1>
-        <p className="lead">Choose the tools you need to manage gigs, projects, clients, schedules and finances. Keep everything connected, with AI to help you get things done.</p>
+        <p className="lead">Explore the GigDock vision for managing gigs, projects, clients, schedules and finances with connected tools and AI.</p>
       </div><Artwork />
     </div></section>
     <section className="principles" aria-label="Why connected work matters"><div className="shell principle-grid">
       <div><Icon name="files" /><div><h2>Work gets scattered.</h2><p>A booking in your inbox, a date in your calendar and a payment in a spreadsheet. Keeping them in sync takes time.</p></div></div>
-      <div><Icon name="link" /><div><h2>Keep one connected record.</h2><p>Your gigs, client projects, dates and payments stay together as you add or switch solutions.</p></div></div>
+      <div><Icon name="link" /><div><h2>Keep one connected record.</h2><p>The vision is to keep your gigs, client projects, dates and payments together as you add or switch solutions.</p></div></div>
     </div></section>
     <section className="shell section" aria-labelledby="once-title">
       <div className="section-title"><p className="eyebrow">One record, many uses</p><h2 id="once-title">Enter a booking once.</h2><p>Add a shoot with its date and agreed pay. Other solutions you authorize can use that same information.</p></div>
       <ol className="journey-grid">
         <li><span>1</span><div><h3>Add the booking</h3><p>Record the shoot date and agreed pay.</p></div></li>
-        <li><span>2</span><div><h3>See it on your schedule</h3><p>The date appears alongside your other work.</p></div></li>
-        <li><span>3</span><div><h3>Track what you’re owed</h3><p>After the shoot, see what you earned and which payments are still due.</p></div></li>
+        <li><span>2</span><div><h3>See it on your schedule</h3><p>A connected calendar could show the date alongside your other work.</p></div></li>
+        <li><span>3</span><div><h3>Track what you’re owed</h3><p>After the shoot, a payment tool could show what you earned and what’s still due.</p></div></li>
       </ol>
     </section>
-    <section className="market-preview"><div className="shell section"><div className="section-heading-row"><SectionTitle label="Marketplace" title="Choose the solutions that fit your work." copy="The Marketplace brings together focused tools from GigDock and independent creators. Start with what you need and add or switch tools as your work changes." /></div>
+    <section className="market-preview"><div className="shell section"><div className="section-heading-row"><SectionTitle label="Marketplace" title="Choose the solutions that fit your work." copy="The Marketplace vision brings together focused tools from GigDock and independent creators, so you could choose what fits your work." /></div>
       <div className="product-grid">{["extra","gigs","time","invoice","finance","watchdog"].map(key => <Product key={key} product={products.find(item => item[0] === key)} />)}</div>
       <div className="market-action"><Primary href="#marketplace" variant="quiet">Browse Marketplace</Primary></div>
     </div></section>
-    <section className="tinted"><div className="shell section split"><div><SectionTitle label="GigDock AI" title="Ask about your work. Then act on it." copy="AI can use the authorized records you’ve already entered. Ask who owes you across gigs and client projects, then ask it to draft a payment entry for your review." /><Primary href="#ai">Explore AI examples</Primary></div><Conversation entry={homeAiExample} compact /></div></section>
-    <section className="shell section"><SectionTitle label="Access" title="Use GigDock wherever you work." copy="Choose how you access your solutions. Your authorized information stays connected across them." />
+    <section className="tinted"><div className="shell section split"><div><SectionTitle label="GigDock AI" title="Ask about your work. Then act on it." copy="The examples show how AI could use your authorized records. Ask who owes you across gigs and client projects, then ask it to draft a payment entry for your review." /><Primary href="#ai">Explore AI examples</Primary></div><Conversation entry={homeAiExample} compact /></div></section>
+    <section className="shell section"><SectionTitle label="Access" title="Use GigDock wherever you work." copy="The vision includes four ways to use compatible solutions with the same authorized information." />
       <div className="access-grid">
         {accessMethods.map(([icon, title, copy]) => <article key={title}><span className={"app-icon palette-" + icon}><Icon name={icon} /></span><div><h3>{title}</h3><p>{copy}</p></div></article>)}
       </div>
     </section>
     <section className="shell section two-panels">
       <article><span className="app-icon palette-code"><Icon name="code" /></span><h2>Build for the work you know.</h2><p>Explore the opportunity to create specialized solutions for your own workflow or for other professionals.</p><a className="text-link" href="#creators">Creators & Developers <Icon name="arrow" size={13} /></a></article>
-      <article><span className="app-icon palette-lock"><Icon name="lock" /></span><h2>Your work stays yours.</h2><p>Manage what connected solutions can access, and revoke access when you need to.</p><a className="text-link" href="#trust">Trust & Security <Icon name="arrow" size={13} /></a></article>
+      <article><span className="app-icon palette-lock"><Icon name="lock" /></span><h2>Your work stays yours.</h2><p>The design puts you in control of what solutions could access and when that access ends.</p><a className="text-link" href="#trust">Trust & Security <Icon name="arrow" size={13} /></a></article>
     </section>
   </>;
 }
@@ -166,12 +166,12 @@ function Marketplace() {
   const [audience, setAudience] = useState("All");
   const [search, setSearch] = useState("");
   const found = products.filter(p => (audience === "All" || p[3] === "Both" || p[3] === audience) && p.slice(1).join(" ").toLowerCase().includes(search.trim().toLowerCase()));
-  return <><Intro label="Marketplace" title="Choose the tools that fit your work." copy="Explore examples of solutions for entertainment, freelance work and everything you do across both." />
+  return <><Intro label="Marketplace" title="Choose the tools that fit your work." copy="This catalog shows the GigDock product vision. Browse proposed solutions and capabilities. Listings are for exploration, with no installation or purchase through this site." />
     <section className="shell section catalog">
       <div className="filters"><div className="pills" aria-label="Filter by type of work">{["All","Entertainment","Freelance"].map(a => <button key={a} aria-pressed={audience===a} onClick={() => setAudience(a)} type="button">{a}</button>)}</div>
         <label className="search"><Icon name="search" size={18} /><input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search solutions" aria-label="Search solutions" /></label></div>
       {found.length ? <div className="product-grid">{found.map(product => <Product key={product[0]} product={product} />)}</div> : <p className="empty" role="status">No matching solutions. Try a different search.</p>}
-      <div className="bundles"><SectionTitle label="Curated workspaces" title="Start with a useful set of tools." />
+      <div className="bundles"><SectionTitle label="Workspace concepts" title="Start with a useful set of tools." />
         <div className="two-panels"><article><h3>Background Actor Essentials</h3><p>Find opportunities, track bookings and checks, and follow payments from one workspace.</p></article><article><h3>Freelance Professional Essentials</h3><p>Start with clients, projects, time and invoices in a workspace designed for freelance work.</p></article></div>
       </div>
     </section></>;
@@ -181,11 +181,11 @@ function Ai() {
   const [search,setSearch] = useState("");
   const first = ["All", ...new Set(aiExamples.map(row => row[0]))];
   const found = aiExamples.filter(row => (category === "All" || row[0] === category) && row.join(" ").toLowerCase().includes(search.trim().toLowerCase()));
-  return <><Intro label="GigDock AI" title="Ask about your work. Get things done." copy="Explore example questions, financial answers and reviewed drafts from across your work." />
+  return <><Intro label="GigDock AI" title="Ask about your work. Get things done." copy="These examples illustrate how GigDock AI could answer questions and prepare changes for review." />
     <section className="shell section ai-section"><div className="filters"><div className="pills" aria-label="Filter AI examples">{first.map(a => <button type="button" key={a} aria-pressed={category===a} onClick={() => setCategory(a)}>{a}</button>)}</div>
       <label className="search"><Icon name="search" size={18} /><input type="search" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search AI examples" placeholder="Search AI examples" /></label></div>
       {found.length ? <div className="example-list">{found.map((row, i) => <details key={row[1]} open={i===0 ? true : undefined}><summary><Icon name="ai" size={17} /><span>{row[1]}</span><small>{row[0]}</small></summary><Conversation entry={row} /></details>)}</div> : <p className="empty" role="status">No matching examples. Try a different search.</p>}
-      <div className="notice"><strong>Assistant and Builder</strong><p>Assistant helps you understand and manage your work. Builder is a separate solution-creation experience.</p><a className="text-link" href="/workspace/assistant">Open Assistant <Icon name="arrow" size={13} /></a></div>
+      <div className="notice"><strong>Assistant and Builder</strong><p>The Assistant vision focuses on managing work. The separate Builder concept focuses on creating solutions.</p></div>
     </section></>;
 }
 function Creators({ technical }) {
@@ -202,12 +202,12 @@ function Creators({ technical }) {
     ["people","Share or publish","Keep solutions private, share with others, or explore future marketplace distribution."],
   ];
   return <><Intro label="Creators & Developers" title={technical ? "Build on shared GigDock capabilities." : "Build for the work you know."}
-    copy={technical ? "Use shared data and operations for an independent product experience." : "Create specialized tools for your profession and explore the opportunity to share them with other independent workers."} />
+    copy={technical ? "Explore the proposed developer platform for building independent experiences on shared data and operations." : "Explore how creators could build specialized tools and share them with other independent workers."} />
     <section className="shell section"><div className="feature-grid">{points.map(([icon,title,copy]) => <article key={title}><span className={"app-icon palette-"+icon}><Icon name={icon} /></span><h2>{title}</h2><p>{copy}</p></article>)}</div>
       {!technical && <RevenueCalculator />}
       <div className="notice"><strong>{technical ? "Design with user authorization" : "Explore the developer platform"}</strong>
-      <p>{technical ? "Customers can use compatible solutions without AI. Publishing and commercial tools are future capabilities." : "Learn how permissions, shared operations and independent experiences fit together."}</p>
-      <div className="actions">{!technical && <Primary href="#platform">Developer platform</Primary>}<Primary href="/workspace/builder" variant="quiet">Open Builder</Primary></div></div>
+      <p>{technical ? "The design supports experiences with and without AI. Publishing and commercial tools are envisioned capabilities." : "Learn how permissions, shared operations and independent experiences fit together."}</p>
+      {!technical && <div className="actions"><Primary href="#platform">Explore developer platform</Primary></div>}</div>
     </section></>;
 }
 const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -235,20 +235,25 @@ function RevenueCalculator() {
   </section>;
 }
 function Trust() {
-  return <><Intro label="Trust & Security" title="Your work. Your data. Your choice." copy="Privacy, user control and portability guide how GigDock connects your work and tools." />
+  return <><Intro label="Trust & Security" title="Your work. Your data. Your choice." copy="Privacy, user control and portability are design commitments for the proposed connected experience." />
     <section className="shell section"><div className="feature-grid">{trust.map(([icon,title,copy]) => <article key={title}><span className={"app-icon palette-"+icon}><Icon name={icon} /></span><h2>{title}</h2><p>{copy}</p></article>)}</div>
-      <p className="trust-note">These principles describe the intended platform experience. Features may vary while GigDock is in preview.</p>
     </section></>;
 }
 function Detail({ id }) {
   const item = products.find(p => p[0] === id);
-  if (!item) return <Intro label="Marketplace" title="Solution unavailable." copy="Explore the available solution listings."><Primary href="#marketplace">Marketplace</Primary></Intro>;
-  const [, name, icon, audience, copy, status] = item;
-  return <><Intro label={status ? "Marketplace concept" : audience === "Both" ? "Entertainment & freelance" : audience} title={name} copy={copy}>
+  if (!item) return <Intro label="Marketplace" title="Solution unavailable." copy="Explore the concept catalog."><Primary href="#marketplace">Browse Marketplace</Primary></Intro>;
+  const [, name, icon, , copy, status] = item;
+  const [audience, capabilities, connected] = solutionDetails[id];
+  return <><Intro label={status ? "Community concept" : "Solution concept"} title={name} copy={copy}>
     <div className="actions"><Primary href="#marketplace" variant="outline">Back to Marketplace</Primary></div></Intro>
-    <section className="shell section detail-section"><span className={"app-icon palette-"+icon}><Icon name={icon} size={30} /></span>
-      <div><h2>{status ? "Explore the concept" : "Built around your work"}</h2><p>{status ? "This illustrative listing shows a possible independent solution." : "Discover related tools or sign in to see the tools available in your Workspace."}</p>
-      {!status && <Primary href="/workspace" variant="quiet">Open Workspace</Primary>}</div></section></>;
+    <section className="shell section solution-detail">
+      <div className="detail-section"><span className={"app-icon palette-"+icon}><Icon name={icon} size={26} /></span><div><h2>Who it’s for</h2><p>{audience}.</p></div></div>
+      <div className="feature-grid solution-features">
+        <article><span className="app-icon palette-work"><Icon name="check" /></span><h2>Proposed capabilities</h2><ul>{capabilities.map(capability => <li key={capability}>{capability}</li>)}</ul></article>
+        <article><span className="app-icon palette-link"><Icon name="link" /></span><h2>What connected data makes possible</h2><p>{connected}</p></article>
+      </div>
+      <p className="trust-note">{id === "extra" ? "ExtraJobs exists as a standalone opportunity service. This page describes its proposed experience within GigDock." : "This listing describes a proposed GigDock solution. The capabilities above are part of the product vision."}</p>
+    </section></>;
 }
 function parseHash() {
   const hash = window.location.hash.slice(1);
@@ -278,7 +283,7 @@ export default function Page() {
     if (window.location.hash) content.current?.focus({ preventScroll: true });
   }, [route.view, route.id]);
   const views = { home:<Home />, marketplace:<Marketplace />, ai:<Ai />, creators:<Creators />, platform:<Creators technical />, trust:<Trust />,
-    detail:<Detail id={route.id} />, my:<Intro label="Workspace" title="Your solutions." copy="Sign in to open your tools and manage your work."><Primary href="/workspace">Open Workspace</Primary></Intro> };
+    detail:<Detail id={route.id} />, my:<Intro label="Workspace concept" title="My GigDock" copy="The proposed My GigDock workspace would bring your selected solutions together in one place."><Primary href="#marketplace">Browse solution concepts</Primary></Intro> };
   return <><a href="#main-content" className="skip" onClick={event => { event.preventDefault(); content.current?.focus(); }}>Skip to content</a><Header view={route.view} menu={menu} setMenu={setMenu} />
     <main id="main-content" tabIndex={-1} ref={content} key={route.view + (route.id ?? "")}>{views[route.view]}</main><Footer /></>;
 }
