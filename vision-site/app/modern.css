@@ -22,9 +22,9 @@ p, .muted, .demo-note { color: var(--secondary); }
 button { transition: color .18s, background-color .18s, border-color .18s, box-shadow .18s; }
 :focus-visible { outline: 3px solid #3767df; outline-offset: 3px; }
 h1, h2, h3 { font-weight: 670; }
-h1 { font-size: clamp(2.65rem, 6vw, 5.6rem); letter-spacing: -.078em; line-height: .99; }
-h2 { font-size: clamp(1.9rem, 4vw, 3.7rem); letter-spacing: -.061em; line-height: 1.04; }
-h3 { letter-spacing: -.031em; }
+h1 { font-size: clamp(2.65rem, 6vw, 5.6rem); letter-spacing: -.025em; line-height: 1.08; }
+h2 { font-size: clamp(1.9rem, 4vw, 3.7rem); letter-spacing: -.025em; line-height: 1.1; }
+h3 { letter-spacing: -.015em; }
 .blue, .eyebrow, .link { color: var(--blue); }
 .eyebrow {
   font: 650 .71rem/1.3 ui-monospace, monospace;
@@ -87,7 +87,7 @@ header { background: #fcfbf7; border-color: var(--rule); }
   gap: clamp(20px, 4vw, 60px);
   padding-block: clamp(32px, 6vw, 92px);
 }
-.review-intro h1 { text-wrap: initial; line-height: 1; margin: 12px 0 20px; }
+.review-intro h1 { text-wrap: initial; line-height: 1.08; margin: 12px 0 20px; }
 .review-intro h1 .blue { display: block; }
 .review-intro .lead { max-width: 43ch; margin-bottom: 14px; }
 .vision-network {
@@ -252,7 +252,7 @@ input[type=range] { accent-color: var(--blue); min-height: 27px; }
   .review-links button { border-radius: 0; }
   .review-home .wrap, .wrap { padding-block: 30px; }
   .review-home .review-intro { padding-block: 26px 28px; }
-  .review-intro h1 { font-size: clamp(2.35rem, 9.8vw, 3.7rem); line-height: 1.02; letter-spacing: -.072em; margin: 8px 0 13px; }
+  .review-intro h1 { font-size: clamp(2.35rem, 9.8vw, 3.7rem); line-height: 1.1; letter-spacing: -.025em; margin: 8px 0 13px; }
   .review-intro .lead { margin-bottom: 10px; }
   .notice { padding: 5px 12px !important; }
 }
