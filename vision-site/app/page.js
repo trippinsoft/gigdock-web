@@ -52,6 +52,36 @@ function ReviewNav({go,current}){const [open,setOpen]=a.useState(false);const li
 function cBrand(){return c()}
 
 function ReviewIcon({kind}){const shapes={work:"M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M10 12v2h4v-2",calendar:"M4 5h16v16H4z M7 3v4 M17 3v4 M4 10h16 M8 14h2 M14 14h2 M8 17h2",money:"M3 6h18v14H3z M3 6l13-3 2 3 M15 12h6v4h-6z",files:"M7 3h9l4 4v14H7z M16 3v5h4 M4 6v15 M10 12h7 M10 16h7",workspace:"M3 4h18v16H3z M3 9h18 M9 9v11",phone:"M7 2h10v20H7z M10 18h4",web:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3c-5 5-5 13 0 18 M12 3c5 5 5 13 0 18",ai:"M12 2l2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7z"};return s.jsx("span",{className:"review-feature-icon","aria-hidden":true,children:s.jsx("svg",{viewBox:"0 0 24 24",width:23,height:23,fill:"none",stroke:"currentColor",strokeWidth:1.65,strokeLinecap:"round",strokeLinejoin:"round",children:s.jsx("path",{d:shapes[kind]||shapes.work})})})}
+const ecosystemOptions = [
+  ["GigDock solutions", "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
+  ["Third-party solutions", "M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2 M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"],
+  ["Your own solutions", "M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16"],
+  ["GigDock AI", "M12 2l2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7z"],
+];
+
+function VisionEcosystem() {
+  return (
+    <figure className="visual gd-hero-summary vision-network" aria-label="You can interact directly with any of four options. Each connects to the same private GigDock data through authorized access.">
+      <div className="vision-network-person">You</div>
+      <ul className="vision-network-options">
+        {ecosystemOptions.map(([label, path]) => (
+          <li key={label}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={path} />
+            </svg>
+            <span>{label}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="vision-network-access">Authorized access</div>
+      <figcaption className="vision-network-data">
+        <img src="/vision-site/shield.svg" width="29" height="32" alt="" />
+        <div><strong>Your private GigDock data</strong><small>One account · Your connected work records</small></div>
+      </figcaption>
+    </figure>
+  );
+}
+
 function HomeReview({go,open}){
  const el=s.jsx, many=s.jsxs;
  const button=(label,target)=>el("button",{className:"btn",onClick:()=>go(target),children:label});
@@ -59,7 +89,7 @@ function HomeReview({go,open}){
  const section=(eyebrow,title,copy,children=[],band=false)=>el("section",{className:[band?"band":"",eyebrow==="GigDock AI"?"vision-ai-band":"",eyebrow==="Connected by design"?"vision-connected":""].join(" "),children:many("div",{className:"wrap",children:[el(o,{eyebrow,title,copy}),...children]})});
  const conversation=(question,answer,rows)=>many("div",{className:"card",children:[el("div",{className:"bubble",children:question}),el("p",{children:answer}),el("div",{className:"panel",children:rows.map(([label,value])=>many("div",{className:"row",children:[el("span",{children:label}),el("b",{children:value})]},label))})]});
  return many("div",{className:"review-home",children:[
- many("section",{className:"wrap review-intro",children:[many("div",{className:"vision-hero-copy",children:[el("div",{className:"eyebrow",children:"Built for gig workers & freelancers"}),many("h1",{children:["All the ways you work. ",el("span",{className:"blue",children:"One place to manage them."})]}),el("p",{className:"lead",children:"Choose the tools you need to manage your gigs, projects, clients, schedules and finances. Keep everything connected and let AI help you get things done."}),el("p",{className:"tag",children:"Your work. Your solutions. Your data."})]}),el("div",{className:"visual gd-hero-summary vision-network",children:el(MobileDiagram,{connected:true})})]}),
+ many("section",{className:"wrap review-intro",children:[many("div",{className:"vision-hero-copy",children:[el("div",{className:"eyebrow",children:"Built for gig workers & freelancers"}),many("h1",{children:["All the ways you work. ",el("span",{className:"blue",children:"One place to manage them."})]}),el("p",{className:"lead",children:"Choose the tools you need to manage your gigs, projects, clients, schedules and finances. Keep everything connected and let AI help you get things done."}),el("p",{className:"tag",children:"Your work. Your solutions. Your data."})]}),el(VisionEcosystem,{})]}),
  section("Simplify your work","Less time managing. More time doing what you love.","Keeping track of your work shouldn't mean juggling multiple apps, spreadsheets and scattered information.",[cards([["Work & projects","Keep track of gigs, clients and projects."],["Schedules","Know what’s coming up."],["Earnings & payments","See what you’ve earned and what you’re owed."],["Expenses & records","Keep important information together."]]),el("p",{className:"tag",style:{marginTop:18},children:"GigDock brings it all together without forcing you to use tools you don't need."}),el("div",{className:"review-step-list",children:[["Choose your solutions","Use tools that fit the way you work, not a predefined application."],["Keep your information connected","Your information stays with you as you add or change solutions."],["Make AI work for you","Ask questions and accomplish tasks using information from across your work."]].map(([title,copy],index)=>many("div",{className:"review-step",children:[el(ReviewIcon,{kind:["work","files","ai"][index]}),many("div",{children:[el("h3",{children:title}),el("p",{children:copy})]})]},title))})]),
  section("Connected by design","Different solutions. All your work, connected.","Choose solutions from different developers or create your own. Compatible solutions work with the information you authorize them to access.",[many("div",{className:"visual gd-hero-summary",style:{maxWidth:660,margin:"auto"},children:[el("div",{className:"review-feature-grid",children:[["Entertainment","Gigs & engagements"],["Freelance","Clients & projects"]].map(([title,copy])=>many("div",{className:"review-feature",children:[el(ReviewIcon,{kind:"work"}),many("div",{children:[el("h3",{children:title}),el("p",{children:copy})]})]},title))}),el("div",{className:"gd-mobile-arrow",children:"↕"}),el("div",{className:"gd-mobile-data",children:many("div",{children:[el("b",{children:"Your connected information"}),el("small",{children:"Private · Shared across authorized solutions"})]})}),el("div",{className:"gd-mobile-arrow",children:"↕"}),el("div",{className:"gd-mobile-tools",children:["Schedule","Earnings","Payments","AI"].map(title=>el("div",{className:"gd-mobile-tool",children:title},title))}),el("p",{className:"tag",style:{marginTop:16},children:"Enter information once. Use it across your solutions."}),el("p",{children:"Change the tools you use without having to start over or lose your work history."})]})],true),
  section("A simple example","Everything works together.","Imagine completing a gig or project.",[el("div",{className:"review-step-list",children:[["1","Record your work","Enter what you did and what you earned."],["2","Keep everything connected","Your earnings, schedule and outstanding payments reflect the same work."],["3","Get the complete picture","See how much you've made, what's coming up and who still owes you." ]].map(([num,title,copy])=>many("div",{className:"review-step",children:[el("span",{className:"review-step-num",children:num}),many("div",{children:[el("h3",{children:title}),el("p",{children:copy})]})]},num))}),el("p",{className:"tag",style:{marginTop:18},children:"One entry. No unnecessary duplication."})]),
