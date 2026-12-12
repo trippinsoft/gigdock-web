@@ -29,7 +29,7 @@ const paths = {
 
 const products = [
   ["extra", "ExtraJobs", "search", "Entertainment", "Find background casting opportunities and keep track of applications."],
-  ["gigs", "Gig Tracker", "work", "Both", "Manage bookings, work dates, hours, compensation and payments."],
+  ["gigs", "GigTrack", "work", "Both", "Manage bookings, work dates, hours, compensation and payments."],
   ["finance", "Financial Insights", "chart", "Both", "See what you earned and received across different kinds of work."],
   ["watchdog", "Payment Monitor", "money", "Both", "See who owes you, track partial payments and follow up on balances."],
   ["calendar", "Work Calendar", "calendar", "Both", "See bookings and work dates in one schedule."],
@@ -40,7 +40,9 @@ const products = [
   ["expenses", "Expense Tracker", "money", "Both", "Record and categorize business expenses and associate them with work."],
   ["mileage", "Mileage Tracker", "route", "Both", "Log work trips and review mileage over time."],
   ["documents", "Document Manager", "files", "Both", "Organize agreements, vouchers, pay stubs and receipts."],
-  ["pay", "Pay Checker", "check", "Entertainment", "Understand earned compensation and compare it with recorded payments."],
+  ["pay", "Pay Checker", "check", "Entertainment", "Explore specialized entertainment compensation checks for complex pay agreements."],
+  ["tax-reports", "Tax Ready / Advanced Reports", "chart", "Both", "Organize earnings, payments, expenses and mileage for tax preparation."],
+  ["estimates-agreements", "Estimates & Agreements", "files", "Freelance", "Prepare client estimates and agreements that can carry into projects and invoicing."],
   ["lens", "LensFlow", "work", "Freelance", "Illustrative independent solution for photography clients and shoots.", "Concept"],
   ["report", "Earnings by Client", "chart", "Both", "Illustrative report for comparing earnings by client or production company.", "Concept"],
   ["music", "Performance Manager", "calendar", "Entertainment", "Illustrative tool for venue bookings, performance dates and payments.", "Concept"],
@@ -113,6 +115,8 @@ function Conversation({ entry, compact = false }) {
     {entry[4] && <><p className="prompt">{entry[4]}</p><p className="answer">{entry[5]}</p></>}
   </div>;
 }
+const aiHeadline = <><span className="ai-headline-line">Need an answer? Just ask.</span>{" "}<span className="ai-headline-line">Need something done? Just say so.</span></>;
+
 const homeAiExample = [
   ...aiExamples[1],
   "I received the $900 for the website redesign. Record it.",
@@ -150,7 +154,7 @@ function Home() {
       <div className="product-grid">{["extra","gigs","time","invoice","finance","watchdog"].map(key => <Product key={key} product={products.find(item => item[0] === key)} />)}</div>
       <div className="market-action"><Primary href="#marketplace" variant="quiet">Browse Marketplace</Primary></div>
     </div></section>
-    <section className="tinted"><div className="shell section split"><div><SectionTitle label="GigDock AI" title="Ask about your work. Then act on it." copy="The examples show how AI could use your authorized records. Ask who owes you across gigs and client projects, then ask it to draft a payment entry for your review." /><Primary href="#ai">Explore AI examples</Primary></div><Conversation entry={homeAiExample} compact /></div></section>
+    <section className="tinted"><div className="shell section split"><div><SectionTitle label="GigDock AI" title={aiHeadline} copy="With gigs, client projects, schedules and payments connected in one place, AI could answer questions across your work and draft changes for your review." /><Primary href="#ai">Explore AI examples</Primary></div><Conversation entry={homeAiExample} compact /></div></section>
     <section className="shell section"><SectionTitle label="Access" title="Use GigDock wherever you work." copy="The vision includes four ways to use compatible solutions with the same authorized information." />
       <div className="access-grid">
         {accessMethods.map(([icon, title, copy]) => <article key={title}><span className={"app-icon palette-" + icon}><Icon name={icon} /></span><div><h3>{title}</h3><p>{copy}</p></div></article>)}
@@ -172,7 +176,7 @@ function Marketplace() {
         <label className="search"><Icon name="search" size={18} /><input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search solutions" aria-label="Search solutions" /></label></div>
       {found.length ? <div className="product-grid">{found.map(product => <Product key={product[0]} product={product} />)}</div> : <p className="empty" role="status">No matching solutions. Try a different search.</p>}
       <div className="bundles"><SectionTitle label="Workspace concepts" title="Start with a useful set of tools." />
-        <div className="two-panels"><article><h3>Background Actor Essentials</h3><p>Find opportunities, track bookings and checks, and follow payments from one workspace.</p></article><article><h3>Freelance Professional Essentials</h3><p>Start with clients, projects, time and invoices in a workspace designed for freelance work.</p></article></div>
+        <div className="two-panels"><article><h3>Background Actor Essentials</h3><p>The proposed workspace brings together ExtraJobs for opportunities, GigTrack for bookings, and tools for compensation and payments.</p></article><article><h3>Freelance Professional Essentials</h3><p>Start with clients, projects, time and invoices in a workspace designed for freelance work.</p></article></div>
       </div>
     </section></>;
 }
@@ -181,7 +185,7 @@ function Ai() {
   const [search,setSearch] = useState("");
   const first = ["All", ...new Set(aiExamples.map(row => row[0]))];
   const found = aiExamples.filter(row => (category === "All" || row[0] === category) && row.join(" ").toLowerCase().includes(search.trim().toLowerCase()));
-  return <><Intro label="GigDock AI" title="Ask about your work. Get things done." copy="These examples illustrate how GigDock AI could answer questions and prepare changes for review." />
+  return <><Intro label="GigDock AI" title={aiHeadline} copy="Connected work records give GigDock AI more context. These examples show how it could answer questions across gigs and client projects, then prepare changes for your review." />
     <section className="shell section ai-section"><div className="filters"><div className="pills" aria-label="Filter AI examples">{first.map(a => <button type="button" key={a} aria-pressed={category===a} onClick={() => setCategory(a)}>{a}</button>)}</div>
       <label className="search"><Icon name="search" size={18} /><input type="search" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search AI examples" placeholder="Search AI examples" /></label></div>
       {found.length ? <div className="example-list">{found.map((row, i) => <details key={row[1]} open={i===0 ? true : undefined}><summary><Icon name="ai" size={17} /><span>{row[1]}</span><small>{row[0]}</small></summary><Conversation entry={row} /></details>)}</div> : <p className="empty" role="status">No matching examples. Try a different search.</p>}
@@ -197,14 +201,14 @@ function Creators({ technical }) {
     ["files","Versioned solutions","A portable specification and submission pipeline are future capabilities."],
     ["people","Marketplace distribution","Private sharing and marketplace submission have separate lifecycles."],
   ] : [
-    ["work","Start from a real workflow","Create a tool that solves a problem you know, from tracking work to organizing client payments."],
-    ["code","Build with your own tools","Use authorized platform interfaces to develop independent websites, tools or apps."],
-    ["people","Share or publish","Keep solutions private, share with others, or explore future marketplace distribution."],
+    ["ai","Create with AI","Describe the solution you need. The proposed AI Builder would help you create and refine it without software development experience."],
+    ["files","Start with a template","Choose an existing starting point and customize it to fit how you work."],
+    ["code","Build your own application","Use your preferred development tools or connect an existing application through authorized GigDock interfaces."],
   ];
   return <><Intro label="Creators & Developers" title={technical ? "Build on shared GigDock capabilities." : "Build for the work you know."}
-    copy={technical ? "Explore the proposed developer platform for building independent experiences on shared data and operations." : "Explore how creators could build specialized tools and share them with other independent workers."} />
+    copy={technical ? "Explore the proposed developer platform for building independent experiences on shared data and operations." : "Three ways into one ecosystem. The GigDock vision welcomes anyone with an idea, including people who have never written code."} />
     <section className="shell section"><div className="feature-grid">{points.map(([icon,title,copy]) => <article key={title}><span className={"app-icon palette-"+icon}><Icon name={icon} /></span><h2>{title}</h2><p>{copy}</p></article>)}</div>
-      {!technical && <RevenueCalculator />}
+      {!technical && <><div className="notice"><strong>Choose who can use your solution</strong><p>In the proposed ecosystem, you could keep a solution private, share it with others, or offer it for free or sell it through the Marketplace.</p></div><RevenueCalculator /></>}
       <div className="notice"><strong>{technical ? "Design with user authorization" : "Explore the developer platform"}</strong>
       <p>{technical ? "The design supports experiences with and without AI. Publishing and commercial tools are envisioned capabilities." : "Learn how permissions, shared operations and independent experiences fit together."}</p>
       {!technical && <div className="actions"><Primary href="#platform">Explore developer platform</Primary></div>}</div>
@@ -212,26 +216,26 @@ function Creators({ technical }) {
 }
 const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
+const illustrativeMarketplaceCommission = 15;
+
 function RevenueCalculator() {
   const [purchases, setPurchases] = useState(200);
   const [price, setPrice] = useState(15);
-  const [fee, setFee] = useState(15);
   const gross = purchases * price;
   return <section className="revenue" aria-labelledby="revenue-title">
     <h2 id="revenue-title">Creator revenue calculator</h2>
-    <p>Explore hypothetical proceeds from a one-time marketplace purchase.</p>
+    <p>Estimate proceeds from one-time purchases with an illustrative {illustrativeMarketplaceCommission}% GigDock Marketplace commission.</p>
     <div className="revenue-grid">
       <div className="revenue-controls">
         <label><span>Purchases</span><output>{purchases}</output><input type="range" aria-label="Purchases" min="0" max="2000" step="25" value={purchases} onChange={e => setPurchases(Number(e.target.value))} /></label>
         <label><span>One-time price</span><output>{currency.format(price)}</output><input type="range" aria-label="One-time price" min="1" max="100" value={price} onChange={e => setPrice(Number(e.target.value))} /></label>
-        <label><span>Illustrative marketplace fee</span><output>{fee}%</output><input type="range" aria-label="Illustrative marketplace fee" min="0" max="30" value={fee} onChange={e => setFee(Number(e.target.value))} /></label>
       </div>
       <dl className="revenue-results" aria-live="polite">
         <div><dt>Gross sales</dt><dd>{currency.format(gross)}</dd></div>
-        <div><dt>Creator proceeds</dt><dd>{currency.format(gross * (100 - fee) / 100)}</dd></div>
+        <div><dt>Estimated creator proceeds</dt><dd>{currency.format(gross * (100 - illustrativeMarketplaceCommission) / 100)}</dd></div>
       </dl>
     </div>
-    <p className="revenue-note">Illustrative estimates exclude taxes, payment processing, refunds and other costs. Marketplace solutions may be free or offer one-time purchases.</p>
+    <p className="revenue-note">Illustrative estimates exclude taxes, payment processing, refunds and other costs. Independent applications distributed outside the Marketplace may set their own pricing models.</p>
   </section>;
 }
 function Trust() {
@@ -252,7 +256,7 @@ function Detail({ id }) {
         <article><span className="app-icon palette-work"><Icon name="check" /></span><h2>Proposed capabilities</h2><ul>{capabilities.map(capability => <li key={capability}>{capability}</li>)}</ul></article>
         <article><span className="app-icon palette-link"><Icon name="link" /></span><h2>What connected data makes possible</h2><p>{connected}</p></article>
       </div>
-      <p className="trust-note">{id === "extra" ? "ExtraJobs exists as a standalone opportunity service. This page describes its proposed experience within GigDock." : "This listing describes a proposed GigDock solution. The capabilities above are part of the product vision."}</p>
+      <p className="trust-note">{id === "extra" ? "ExtraJobs exists as a standalone opportunity service. This page describes its proposed experience within GigDock." : id === "pay" ? "Pay Checker is a future solution concept. Its release timing is undecided." : "This listing describes a proposed GigDock solution. The capabilities above are part of the product vision."}</p>
     </section></>;
 }
 function parseHash() {
