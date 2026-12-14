@@ -181,3 +181,9 @@
   .marketing-shell { width: calc(100% - 28px); }
   .window-body { grid-template-columns: 34px minmax(0,1fr); }
 }
+
+.personalization-preview { padding-right: 0; }
+.personalization-slot { color: #155cbf; font-weight: 700; padding: 10px; }
+.tools-catalog .tabs { display: none; }
+.tools-catalog .steps button.active { background: #e8f1ff; color: #155cbf; border-color: #b9d3fa; }
+.tools-catalog .input.search { border-color: #c2d1ec; border-radius: 9px; }
