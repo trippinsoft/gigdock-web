@@ -46,7 +46,7 @@ function WorkspacePreview() {
           <div className="window-widgets">
             <div className="workspace-widget next-widget">
               <div className="widget-label"><Symbol name="calendar" size={15} /> Next up</div>
-              <strong>Studio shoot</strong><span>Wed, Dec 16 · 8:00 AM</span>
+              <strong>Production crew booking</strong><span>Wed, Dec 16 · 8:00 AM</span>
             </div>
             <div className="workspace-widget money-widget">
               <div className="widget-label"><Symbol name="chart" size={15} /> Earned this month</div>
@@ -55,7 +55,7 @@ function WorkspacePreview() {
             <div className="workspace-widget project-widget">
               <div className="widget-label"><Symbol name="work" size={15} /> Recent work</div>
               <div><span>Freelance design project</span><small>In progress</small></div>
-              <div><span>Background acting day</span><small>Completed</small></div><div><span>Contract editing gig</span><small>Completed</small></div>
+              <div><span>Television production</span><small>Worked</small></div><div><span>Contract editing gig</span><small>Worked</small></div>
             </div>
           </div>
         </div>
