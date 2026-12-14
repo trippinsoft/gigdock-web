@@ -1,3 +1,4 @@
+import { useState } from "react";
 const iconPaths = {
   home: "M3 10l9-7 9 7v10H3z M9 20v-7h6v7",
   work: "M3 7h18v13H3z M8 7V4h8v3 M3 12h18",
@@ -89,6 +90,11 @@ function TextAction({ children, onClick }) {
   return <button type="button" className="marketing-action" onClick={onClick}>{children}<Symbol name="arrow" size={17} /></button>;
 }
 
+function Waitlist() {
+ const [email,setEmail]=useState(""); const [status,setStatus]=useState("");
+ async function join(e){e.preventDefault();if(status==="sending")return;setStatus("sending");try{const r=await fetch("https://thewnhnbbjendvgezmmx.supabase.co/rest/v1/gigdock_waitlist",{method:"POST",headers:{apikey:"sb_publishable_f2-uILNB2ChUHKHqYX1qCQ_qSFJhW6r","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({email:email.trim().toLowerCase()})});if(!r.ok&&r.status!==409)throw Error();setStatus("done");}catch{setStatus("error");}}
+ return <section id="early-access" className="marketing-shell marketing-section" style={{textAlign:"center",scrollMarginTop:100}}><h2>Make your work easier with GigDock.</h2><p>Be among the first to experience GigDock. Join the waitlist for early access.</p>{status==="done"?<p role="status">You're on the waitlist! We'll be in touch when early access is available.</p>:<form onSubmit={join} style={{display:"flex",gap:12,flexWrap:"wrap",justifyContent:"center",marginTop:20}}><input type="email" aria-label="Email address" placeholder="Email address" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} style={{padding:12,border:"1px solid #b9c9df",borderRadius:8,minWidth:0,width:280}}/><button className="marketing-action" style={{background:"#2563eb",color:"white",padding:"12px 20px",borderRadius:8}} disabled={status==="sending"}>{status==="sending"?"Joining…":"Join the Waitlist"}</button>{status==="error"&&<p role="alert">Unable to join right now. Please try again.</p>}</form>}</section>;
+}
 export default function WorkspaceMarketing({ go, open }) {
   return <main className="workspace-marketing">
     <section className="marketing-hero">
@@ -97,7 +103,7 @@ export default function WorkspaceMarketing({ go, open }) {
           
           <h1>The all-in-one, customizable workspace for entertainment and freelance professionals.</h1>
           <p className="marketing-lead">From finding work and managing gigs and clients to tracking earnings, creating invoices and staying organized, GigDock brings specialized tools together in one place.</p>
-          <TextAction onClick={() => go("marketplace")}>Explore tools</TextAction>
+          <div style={{display:"flex",gap:16,flexWrap:"wrap",alignItems:"center"}}><button type="button" className="marketing-action" style={{background:"#2563eb",color:"white",padding:"12px 20px",borderRadius:8}} onClick={()=>document.getElementById("early-access").scrollIntoView({behavior:"smooth"})}>Get Early Access</button><TextAction onClick={() => go("marketplace")}>Explore tools</TextAction></div>
         </div>
         <WorkspacePreview />
       </div>
@@ -143,5 +149,6 @@ export default function WorkspaceMarketing({ go, open }) {
         <TextAction onClick={() => go("trust")}>Trust & Security</TextAction>
       </div>
     </section>
+    <Waitlist />
   </main>;
 }
