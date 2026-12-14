@@ -218,3 +218,49 @@
 body:has(.tools-catalog), body:has(.tools-catalog) .tools-catalog, body:has(.tools-catalog) .tools-catalog .input, body:has(.tools-catalog) .tools-catalog .steps button:not(.active) {background:#fff;}
 body:has(.tools-catalog) :is(main,section,div,header,nav):has(> .tools-catalog) {background:#fff;}
 body:has(.tools-catalog) :is(main,section,div):has(.tools-catalog) {background-color:#fff;}
+
+.preview-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.connected-work {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  border-bottom: 1px solid var(--marketing-line);
+}
+.work-flow h3 { margin-bottom: 12px; }
+.work-flow ol, .workspace-examples ul { list-style: none; padding: 0; margin: 0; }
+.work-flow li { display: flex; gap: 12px; position: relative; }
+.work-flow li + li { margin-top: 16px; }
+.work-flow li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 36px;
+  bottom: -16px;
+  left: 17px;
+  border-left: 1px solid #bacff3;
+}
+.work-flow p { font-size: .92rem; line-height: 1.4; }
+.workspace-examples { display: grid; gap: 12px; }
+.workspace-examples section { background: white; border-radius: 12px; padding: 14px; }
+.workspace-examples h3 { color: #193761; font-size: 1.06rem; margin-bottom: 5px; }
+.workspace-examples li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #dce6f7;
+  padding: 8px 0;
+  color: #354d6d;
+  font-size: .86rem;
+}
+.workspace-examples svg { flex: none; color: #1763d7; }
+@media (min-width: 500px) {
+  .workspace-examples { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 850px) {
+  .connected-work { grid-template-columns: 1fr 1fr; gap: 5%; }
+}

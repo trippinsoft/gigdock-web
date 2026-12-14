@@ -61,19 +61,51 @@ function WorkspacePreview() {
         </div>
       </div>
     </div>
-    <figcaption></figcaption>
+    <figcaption className="preview-description">Jordan’s workspace combines a crew booking, freelance projects and $2,450 earned this month, with $800 still outstanding.</figcaption>
   </figure>;
 }
 
+const workspaceExamples = [
+  ["Entertainment", [["search", "Casting opportunities"], ["calendar", "Upcoming bookings"], ["work", "Gig compensation"], ["chart", "Outstanding payments"]]],
+  ["Freelance", [["work", "Active client projects"], ["calendar", "Upcoming deadlines"], ["clock", "Billable hours"], ["file", "Outstanding invoices"]]],
+];
+
 function PersonalizationPreview() {
-  return <figure className="personalization-preview">
-    <div className="personalization-canvas" aria-hidden="true">
-      <div className="personalization-top"><span><img src="/vision-site/shield.svg" width="17" height="19" alt="" /> My workspace</span></div>
-      <div className="personalization-widget"><span className="marketing-icon tint-blue"><Symbol name="calendar" /></span><div><strong>Work Calendar</strong><small>Upcoming bookings and deadlines</small></div></div>
-      <div className="personalization-widget"><span className="marketing-icon tint-violet"><Symbol name="chart" /></span><div><strong>Financial Insights</strong><small>Earnings across all your work</small></div></div>
-      <div className="personalization-slot"><Symbol name="add" size={17} /> Add another tool</div>
+  return <div className="workspace-examples">
+    {workspaceExamples.map(([title, items]) => (
+      <section key={title}>
+        <h3>{title}</h3>
+        <ul>{items.map(([icon, label]) => (
+          <li key={label}><Symbol name={icon} size={16} />{label}</li>
+        ))}</ul>
+      </section>
+    ))}
+  </div>;
+}
+
+const connectedSteps = [
+  ["calendar", "Book a gig", "The date appears on your work calendar."],
+  ["clock", "Log your hours", "Your earnings reflect the time you worked and your agreed rate."],
+  ["file", "Prepare an invoice", "Choose unbilled hours from the project without typing them in again."],
+  ["chart", "Record a payment", "Your outstanding balance and financial insights update together."],
+];
+
+function ConnectedWork() {
+  return <section className="marketing-shell marketing-section connected-work">
+    <div className="marketing-heading">
+      <h2>Managing your work shouldn’t be another job.</h2>
+      <p>A booking in your inbox. Hours in a spreadsheet. An invoice in another app. When a payment arrives, you’re left piecing it all together.</p>
+      <p>GigDock keeps those details together in one workspace. Choose the tools you need, and they share the same work records.</p>
     </div>
-  </figure>;
+    <div className="work-flow">
+      <h3>Record your work once.</h3>
+      <ol>{connectedSteps.map(([icon, title, copy]) => (
+        <li key={title}><span className="marketing-icon tint-blue"><Symbol name={icon} /></span>
+          <div><strong>{title}</strong><p>{copy}</p></div>
+        </li>
+      ))}</ol>
+    </div>
+  </section>;
 }
 
 function AiPreview() {
@@ -81,7 +113,9 @@ function AiPreview() {
     <div className="marketing-conversation-title"><span className="marketing-icon tint-blue"><Symbol name="ai" /></span><strong>GigDock AI</strong><small>Example</small></div>
     <blockquote>How much did I earn this month, and who still owes me?</blockquote>
     <p>You earned <strong>$2,450</strong> across your gigs and freelance projects. Two payments are still outstanding.</p>
-    <dl><div><dt>Brand design project</dt><dd>$600</dd></div><div><dt>Commercial shoot</dt><dd>$200</dd></div><div className="conversation-total"><dt>Total outstanding</dt><dd>$800</dd></div></dl>
+    <dl><div><dt>Freelance design project</dt><dd>$600</dd></div><div><dt>Television production</dt><dd>$200</dd></div><div className="conversation-total"><dt>Total outstanding</dt><dd>$800</dd></div></dl>
+    <blockquote>I received the $600 for the design project yesterday. Can you record it?</blockquote>
+    <p>I’ve prepared the payment for your review. Once you confirm, the remaining balance will be <strong>$200</strong> for the television production.</p>
     <figcaption>Example using fictional work records.</figcaption>
   </figure>;
 }
@@ -92,8 +126,10 @@ function TextAction({ children, onClick }) {
 
 function Waitlist() {
  const [email,setEmail]=useState(""); const [status,setStatus]=useState("");
- async function join(e){e.preventDefault();if(status==="sending")return;setStatus("sending");try{const r=await fetch("https://thewnhnbbjendvgezmmx.supabase.co/rest/v1/gigdock_waitlist",{method:"POST",headers:{apikey:"sb_publishable_f2-uILNB2ChUHKHqYX1qCQ_qSFJhW6r","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({email:email.trim().toLowerCase()})});if(!r.ok&&r.status!==409)throw Error();setStatus("done");}catch{setStatus("error");}}
- return <section id="early-access" className="marketing-shell marketing-section" style={{textAlign:"center",scrollMarginTop:100}}><h2>Make your work easier with GigDock.</h2><p>Be among the first to experience GigDock. Join the waitlist for early access.</p>{status==="done"?<p role="status">You're on the waitlist! We'll be in touch when early access is available.</p>:<form onSubmit={join} style={{display:"flex",gap:12,flexWrap:"wrap",justifyContent:"center",marginTop:20}}><input type="email" aria-label="Email address" placeholder="Email address" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} style={{padding:12,border:"1px solid #b9c9df",borderRadius:8,minWidth:0,width:280}}/><button className="marketing-action" style={{background:"#2563eb",color:"white",padding:"12px 20px",borderRadius:8}} disabled={status==="sending"}>{status==="sending"?"Joining…":"Join the Waitlist"}</button>{status==="error"&&<p role="alert">Unable to join right now. Please try again.</p>}</form>}</section>;
+ async function join(e){e.preventDefault();if(status==="sending")return;setStatus("sending");try{const r=await fetch("https://thewnhnbbjendvgezmmx.supabase.co/rest/v1/gigdock_waitlist",{method:"POST",headers:{apikey:"sb_publishable_f2-uILNB2ChUHKHqYX1qCQ_qSFJhW6r","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({email:email.trim().toLowerCase()})});if (!r.ok) {
+      if (r.status !== 409 || (await r.json()).code !== "23505") throw Error();
+    }setStatus("done");}catch{setStatus("error");}}
+ return <section id="early-access" className="marketing-shell marketing-section" style={{textAlign:"center",scrollMarginTop:100}}><h2>Make your work easier with GigDock.</h2><p>Join the GigDock early-access waitlist. We’ll email you when access is available.</p>{status==="done"?<p role="status">You're on the waitlist! We'll be in touch when early access is available.</p>:<form onSubmit={join} style={{display:"flex",gap:12,flexWrap:"wrap",justifyContent:"center",marginTop:20}}><input type="email" aria-label="Email address" placeholder="Email address" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} style={{padding:12,border:"1px solid #b9c9df",borderRadius:8,minWidth:0,width:280}}/><button className="marketing-action" style={{background:"#2563eb",color:"white",padding:"12px 20px",borderRadius:8}} disabled={status==="sending"}>{status==="sending"?"Joining…":"Join the Waitlist"}</button>{status==="error"&&<p role="alert">Unable to join right now. Please try again.</p>}</form>}</section>;
 }
 export default function WorkspaceMarketing({ go, open }) {
   return <main className="workspace-marketing">
@@ -108,6 +144,7 @@ export default function WorkspaceMarketing({ go, open }) {
         <WorkspacePreview />
       </div>
     </section>
+    <ConnectedWork />
     <section className="marketing-shell marketing-section" aria-labelledby="featured-heading">
       <div className="marketing-heading">
         <p className="marketing-kicker">Featured tools</p>
@@ -123,12 +160,12 @@ export default function WorkspaceMarketing({ go, open }) {
       </div>
       <TextAction onClick={() => go("marketplace")}>Explore all tools</TextAction>
     </section>
-<section className="marketing-shell marketing-section"><div className="marketing-heading" style={{textAlign:"center",margin:"0 auto 24px"}}><h2>Simplify the way you manage your work.</h2><p>Less juggling between apps, spreadsheets and services.</p></div><div style={{maxWidth:760,margin:"auto",border:"1px solid #dbe5f2",borderRadius:16,overflow:"hidden"}}>{[["Instead of...","With GigDock"],["Spreadsheets to track gigs","GigTrack","work"],["Separate scheduling apps","Work Calendar","calendar"],["Standalone invoicing software","Simple Invoicing","file"],["Separate client management tools","Client Manager","work"],["Independent time trackers","Time Tracker","clock"],["Manually calculating earnings","Financial Insights","chart"]].map(([a,b,i])=><div key={b} style={{display:"grid",gridTemplateColumns:"1fr 1fr",borderBottom:"1px solid #dbe5f2",fontSize:"clamp(13px,2vw,16px)"}}><div style={{padding:14,background:"#f8fafc",color:"#475569",display:"flex",alignItems:"center",gap:8}}>{i&&<Symbol name={i} size={16}/>}<span>{a}</span></div><div style={{padding:14,background:"#eff6ff",color:"#1d4ed8",display:"flex",alignItems:"center",gap:8}}>{i&&<Symbol name={i} size={16}/>}<strong>{b}</strong></div></div>)}</div><div style={{textAlign:"center",marginTop:24}}><strong>One workspace. Shared data. Your choice of tools.</strong><p>Choose the tools you need, keep your information connected and add more as your needs grow.</p></div></section>    <section className="marketing-personalization" aria-labelledby="personalize-heading">
+    <section className="marketing-personalization" aria-labelledby="personalize-heading">
       <div className="marketing-shell marketing-section marketing-split">
         <div className="marketing-heading">
           <p className="marketing-kicker">Make it yours</p>
           <h2 id="personalize-heading">A workspace that changes with your work.</h2>
-          <p>Personalize your workspace by adding the tools you need as your professional needs change. In the future, you'll also be able to create your own custom tools.</p>
+          <p>Mix and match tools from both examples in one account. Add new tools as your work changes. In the future, you'll also be able to create your own custom tools.</p>
         </div>
         <PersonalizationPreview />
       </div>
@@ -136,8 +173,8 @@ export default function WorkspaceMarketing({ go, open }) {
     <section className="marketing-shell marketing-section marketing-split" aria-labelledby="marketing-ai-heading">
       <div className="marketing-heading">
         <p className="marketing-kicker">GigDock AI</p>
-        <h2 id="marketing-ai-heading">Need an answer? Just ask.</h2>
-        <p>Ask questions about your gigs, earnings, payments and more in everyday language.</p>
+        <h2 id="marketing-ai-heading">Need an answer? Just ask.<br />Need something done? Just say so.</h2>
+        <p>With your gigs, projects and payments connected, GigDock AI can answer a question and help you prepare the next step for review.</p>
         <TextAction onClick={() => go("ai")}>Explore more AI examples</TextAction>
       </div>
       <AiPreview />
