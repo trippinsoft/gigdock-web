@@ -111,7 +111,7 @@ export default function WorkspaceMarketing({ go, open }) {
     <section className="marketing-shell marketing-section" aria-labelledby="featured-heading">
       <div className="marketing-heading">
         <p className="marketing-kicker">Featured tools</p>
-        <h2 id="featured-heading">Find work. Manage it. Get paid.</h2>
+        <h2 id="featured-heading">Manage your work. Get paid.</h2>
         <p>Start with the tools you need for the work you do. Explore some of the specialized tools available for your workspace.</p>
       </div>
       <div className="marketing-tool-list">
