@@ -19,7 +19,7 @@ export function Symbol({ name, size = 19 }) {
 }
 
 const featuredTools = [
-  ["extra", "ExtraJobs", "search", "Discover background casting opportunities.", "blue"],
+  ["extra", "ExtraJobs", "search", "Discover entertainment casting opportunities.", "blue"],
   ["clients", "Client Manager", "work", "Keep client details and project history organized.", "mint"],
   ["calendar", "Work Calendar", "calendar", "See upcoming bookings, work dates and commitments together.", "blue"],
   ["gigs", "GigTrack", "work", "Keep bookings, work dates, hours and compensation together.", "mint"],
