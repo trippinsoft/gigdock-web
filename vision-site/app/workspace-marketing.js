@@ -18,6 +18,8 @@ function Symbol({ name, size = 19 }) {
 }
 
 const featuredTools = [
+  ["extra", "ExtraJobs", "search", "Discover background casting opportunities.", "blue"],
+  ["clients", "Client Manager", "work", "Keep client details and project history organized.", "mint"],
   ["calendar", "Work Calendar", "calendar", "See upcoming bookings, work dates and commitments together.", "blue"],
   ["gigs", "GigTrack", "work", "Keep bookings, work dates, hours and compensation together.", "mint"],
   ["finance", "Financial Insights", "chart", "See what you earned, what came in and what’s still outstanding.", "violet"],
@@ -99,9 +101,10 @@ export default function WorkspaceMarketing({ go, open }) {
     <section className="marketing-hero">
       <div className="marketing-shell marketing-hero-grid">
         <div className="marketing-hero-copy">
-          <p className="marketing-kicker">For entertainment & freelance professionals</p>
-          <h1>All the ways you work. <span>One place to manage them.</span></h1>
-          <p className="marketing-lead">GigDock is an all-in-one, customizable workspace. Find work, manage gigs and clients, track earnings, and create invoices with tools that work together.</p>
+          
+          <h1>Your all-in-one, customizable workspace for entertainment and freelance professionals.</h1>
+          <p className="marketing-lead">From finding work and managing gigs and clients to tracking earnings, creating invoices and staying organized, GigDock brings specialized tools together in one place.</p>
+          <TextAction onClick={() => go("marketplace")}>Explore tools</TextAction>
         </div>
         <WorkspacePreview />
       </div>
@@ -110,7 +113,7 @@ export default function WorkspaceMarketing({ go, open }) {
       <div className="marketing-heading">
         <p className="marketing-kicker">Featured tools</p>
         <h2 id="featured-heading">Find work. Manage it. Get paid.</h2>
-        <p>Start with the tools you need for the work you do. Here are a few from the GigDock Marketplace.</p>
+        <p>Start with the tools you need for the work you do. Explore a few of the specialized tools envisioned for GigDock.</p>
       </div>
       <div className="marketing-tool-list">
         {featuredTools.map(([id, name, icon, description, color]) => <button type="button" className="marketing-tool" key={id} onClick={() => open(id)}>
@@ -119,14 +122,14 @@ export default function WorkspaceMarketing({ go, open }) {
           <span className="marketing-tool-arrow"><Symbol name="arrow" size={18} /></span>
         </button>)}
       </div>
-      <TextAction onClick={() => go("marketplace")}>Explore the Marketplace</TextAction>
+      <TextAction onClick={() => go("marketplace")}>Explore all tools</TextAction>
     </section>
     <section className="marketing-personalization" aria-labelledby="personalize-heading">
       <div className="marketing-shell marketing-section marketing-split">
         <div className="marketing-heading">
           <p className="marketing-kicker">Make it yours</p>
           <h2 id="personalize-heading">A workspace that changes with your work.</h2>
-          <p>Choose the tools you want in your workspace. Add another when your needs change, or create a custom tool for the way you work. Your work records stay connected as your toolkit grows.</p>
+          <p>You can personalize your workspace by adding the tools you need or even creating custom tools as your professional needs change.</p>
         </div>
         <PersonalizationPreview />
       </div>
@@ -135,7 +138,7 @@ export default function WorkspaceMarketing({ go, open }) {
       <div className="marketing-heading">
         <p className="marketing-kicker">GigDock AI</p>
         <h2 id="marketing-ai-heading">Need an answer? Just ask.</h2>
-        <p>Your gigs, projects and payments share one workspace. GigDock AI can use that connected information to answer questions about your work.</p>
+        <p>Ask questions about your gigs, earnings and payments in everyday language.</p>
         <TextAction onClick={() => go("ai")}>Explore more AI examples</TextAction>
       </div>
       <AiPreview />
