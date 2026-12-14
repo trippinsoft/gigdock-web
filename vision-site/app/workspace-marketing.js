@@ -60,7 +60,7 @@ function WorkspacePreview() {
         </div>
       </div>
     </div>
-    <figcaption>Illustrative Today workspace with upcoming work, earnings and recent projects.</figcaption>
+    <figcaption></figcaption>
   </figure>;
 }
 
@@ -81,7 +81,7 @@ function AiPreview() {
     <blockquote>How much did I earn this month, and who still owes me?</blockquote>
     <p>You earned <strong>$2,450</strong> across your gigs and freelance projects. Two payments are still outstanding.</p>
     <dl><div><dt>Brand design project</dt><dd>$600</dd></div><div><dt>Commercial shoot</dt><dd>$200</dd></div><div className="conversation-total"><dt>Total outstanding</dt><dd>$800</dd></div></dl>
-    <figcaption>Illustrative conversation using fictional work records.</figcaption>
+    <figcaption>Example using fictional work records.</figcaption>
   </figure>;
 }
 
@@ -106,7 +106,7 @@ export default function WorkspaceMarketing({ go, open }) {
       <div className="marketing-heading">
         <p className="marketing-kicker">Featured tools</p>
         <h2 id="featured-heading">Find work. Manage it. Get paid.</h2>
-        <p>Start with the tools you need for the work you do. Explore a few of the specialized tools envisioned for GigDock.</p>
+        <p>Start with the tools you need for the work you do. Explore some of the specialized tools available in your workspace.</p>
       </div>
       <div className="marketing-tool-list">
         {featuredTools.map(([id, name, icon, description, color]) => <button type="button" className="marketing-tool" key={id} onClick={() => open(id)}>
@@ -131,7 +131,7 @@ export default function WorkspaceMarketing({ go, open }) {
       <div className="marketing-heading">
         <p className="marketing-kicker">GigDock AI</p>
         <h2 id="marketing-ai-heading">Need an answer? Just ask.</h2>
-        <p>Ask questions about your gigs, earnings and payments in everyday language.</p>
+        <p>Ask questions about your gigs, earnings, payments and more in everyday language.</p>
         <TextAction onClick={() => go("ai")}>Explore more AI examples</TextAction>
       </div>
       <AiPreview />
