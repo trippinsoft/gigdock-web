@@ -19,12 +19,12 @@ export function Symbol({ name, size = 19 }) {
 }
 
 const featuredTools = [
-  ["extra", "ExtraJobs", "search", "Discover entertainment casting opportunities.", "blue"],
-  ["clients", "Client Manager", "work", "Keep client details and project history organized.", "mint"],
-  ["calendar", "Work Calendar", "calendar", "See upcoming bookings, work dates and commitments together.", "blue"],
-  ["gigs", "GigTrack", "work", "Keep bookings, work dates, hours and compensation together.", "mint"],
-  ["finance", "Financial Insights", "chart", "See what you earned, what came in and what’s still outstanding.", "violet"],
-  ["invoice", "Simple Invoicing", "file", "Prepare invoices for hours, deposits and project milestones.", "peach"],
+["gigs","GigTrack","work","Manage bookings, hours, compensation and payments.","mint","Stay on top of every gig"],
+["finance","Financial Insights","chart","Understand your earnings and outstanding payments.","violet","Know what you've earned and what you're owed"],
+["invoice","Simple Invoicing","file","Create invoices and track payments.","peach","Spend less time billing clients"],
+["calendar","Work Calendar","calendar","See bookings, deadlines and commitments together.","blue","Keep your work on schedule"],
+["clients","Client Manager","work","Organize client details and project history.","mint","Keep every client and project organized"],
+["extra","ExtraJobs","search","Discover entertainment casting opportunities.","blue","Find your next opportunity"],
 ];
 
 function WorkspacePreview() {
@@ -32,7 +32,7 @@ function WorkspacePreview() {
     <div className="workspace-window" aria-hidden="true">
       <div className="window-header">
         <span><img src="/vision-site/shield.svg" alt="" width="19" height="21" /> My GigDock</span>
-        <span className="window-avatar">J</span>
+        <span className="window-avatar" aria-label="Jordan">J</span>
       </div>
       <div className="window-body">
         <div className="window-rail">
@@ -54,8 +54,8 @@ function WorkspacePreview() {
             </div>
             <div className="workspace-widget project-widget">
               <div className="widget-label"><Symbol name="work" size={15} /> Recent work</div>
-              <div><span>Brand design project</span><small>In progress</small></div>
-              <div><span>Commercial shoot</span><small>Completed</small></div>
+              <div><span>Freelance design project</span><small>In progress</small></div>
+              <div><span>Background acting day</span><small>Completed</small></div><div><span>Contract editing gig</span><small>Completed</small></div>
             </div>
           </div>
         </div>
@@ -101,8 +101,8 @@ export default function WorkspaceMarketing({ go, open }) {
       <div className="marketing-shell marketing-hero-grid">
         <div className="marketing-hero-copy">
           
-          <h1>The all-in-one, customizable workspace for entertainment and freelance professionals.</h1>
-          <p className="marketing-lead">From finding work and managing gigs and clients to tracking earnings, creating invoices and staying organized, GigDock brings specialized tools together in one place.</p>
+          <h1>You do the work. GigDock helps you manage the rest.</h1><h2 style={{fontSize:"1.2rem",lineHeight:1.4,marginTop:16}}>The customizable workspace for entertainment and freelance professionals.</h2>
+          <p className="marketing-lead">Choose the tools you need to find work, manage gigs and clients, track earnings, create invoices and stay organized.</p>
           <div style={{display:"flex",gap:16,flexWrap:"wrap",alignItems:"center"}}><button type="button" className="marketing-action" style={{background:"#2563eb",color:"white",padding:"12px 20px",borderRadius:8}} onClick={()=>document.getElementById("early-access").scrollIntoView({behavior:"smooth"})}>Get Early Access</button><TextAction onClick={() => go("marketplace")}>Explore tools</TextAction></div>
         </div>
         <WorkspacePreview />
@@ -115,9 +115,9 @@ export default function WorkspaceMarketing({ go, open }) {
         <p>Start with the tools you need for the work you do. Explore some of the specialized tools available for your workspace.</p>
       </div>
       <div className="marketing-tool-list">
-        {featuredTools.map(([id, name, icon, description, color]) => <button type="button" className="marketing-tool" key={id} onClick={() => open(id)}>
+        {featuredTools.map(([id, name, icon, description, color, benefit]) => <button type="button" className="marketing-tool" key={id} onClick={() => open(id)}>
           <span className={"marketing-icon tint-" + color}><Symbol name={icon} /></span>
-          <span><strong>{name}</strong><small>{description}</small></span>
+          <span><strong>{benefit}</strong><small style={{fontWeight:600}}>{name}</small><small>{description}</small></span>
           <span className="marketing-tool-arrow"><Symbol name="arrow" size={18} /></span>
         </button>)}
       </div>
@@ -128,7 +128,7 @@ export default function WorkspaceMarketing({ go, open }) {
         <div className="marketing-heading">
           <p className="marketing-kicker">Make it yours</p>
           <h2 id="personalize-heading">A workspace that changes with your work.</h2>
-          <p>You can personalize your workspace by adding the tools you need or even creating custom tools as your professional needs change.</p>
+          <p>Personalize your workspace by adding the tools you need as your professional needs change. In the future, you'll also be able to create your own custom tools.</p>
         </div>
         <PersonalizationPreview />
       </div>
