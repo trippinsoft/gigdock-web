@@ -13,7 +13,7 @@ const iconPaths = {
   drag: "M9 5h.1m5.9 0h.1M9 12h.1m5.9 0h.1M9 19h.1m5.9 0h.1",
 };
 
-function Symbol({ name, size = 19 }) {
+export function Symbol({ name, size = 19 }) {
   return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={iconPaths[name]} /></svg>;
 }
 
@@ -67,18 +67,11 @@ function WorkspacePreview() {
 function PersonalizationPreview() {
   return <figure className="personalization-preview">
     <div className="personalization-canvas" aria-hidden="true">
-      <div className="personalization-top"><span><img src="/vision-site/shield.svg" width="17" height="19" alt="" /> My workspace</span><Symbol name="drag" size={17} /></div>
-      <div className="personalization-widget"><span className="marketing-icon tint-blue"><Symbol name="calendar" /></span><div><strong>Work Calendar</strong><small>Upcoming bookings and deadlines</small></div><Symbol name="drag" size={17} /></div>
-      <div className="personalization-widget"><span className="marketing-icon tint-violet"><Symbol name="chart" /></span><div><strong>Financial Insights</strong><small>Earnings across all your work</small></div><Symbol name="drag" size={17} /></div>
-      <div className="personalization-slot"><Symbol name="add" size={17} /> Space for another tool</div>
+      <div className="personalization-top"><span><img src="/vision-site/shield.svg" width="17" height="19" alt="" /> My workspace</span></div>
+      <div className="personalization-widget"><span className="marketing-icon tint-blue"><Symbol name="calendar" /></span><div><strong>Work Calendar</strong><small>Upcoming bookings and deadlines</small></div></div>
+      <div className="personalization-widget"><span className="marketing-icon tint-violet"><Symbol name="chart" /></span><div><strong>Financial Insights</strong><small>Earnings across all your work</small></div></div>
+      <div className="personalization-slot"><Symbol name="add" size={17} /> Add another tool</div>
     </div>
-    <div className="personalization-library" aria-hidden="true">
-      <strong>Your toolkit</strong>
-      <div><Symbol name="clock" size={16} /> Time Tracker <Symbol name="add" size={15} /></div>
-      <div><Symbol name="file" size={16} /> Simple Invoicing <Symbol name="add" size={15} /></div>
-      <div className="custom-tool"><Symbol name="ai" size={16} /> Your custom tool <Symbol name="add" size={15} /></div>
-    </div>
-    <figcaption>Illustrative view of choosing which tools to add to a workspace.</figcaption>
   </figure>;
 }
 
