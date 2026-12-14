@@ -207,3 +207,9 @@
 .workspace-marketing .marketing-split { gap:32px; }
 @media(max-width:849px){.workspace-marketing .marketing-hero-grid,.workspace-marketing .marketing-split{grid-template-columns:minmax(0,1fr);gap:24px;}.workspace-marketing .marketing-hero-grid{padding-block:30px;}}
 @media(max-width:559px){.workspace-marketing .marketing-shell{width:calc(100% - 32px);}.workspace-marketing .marketing-tool-list{grid-template-columns:minmax(0,1fr);}.workspace-marketing .marketing-hero h1{font-size:clamp(2rem,8vw,2.65rem);}}
+
+/* Catalog is itself the workspace root, not a descendant shell. */
+.workspace-marketing.tools-catalog.marketing-shell { width:calc(100% - 48px); max-width:1240px; margin-inline:auto; box-sizing:border-box; padding-block:28px 44px; }
+.tools-catalog .marketing-tool-list { margin-top:18px; }
+.tools-catalog .input.search { max-width:100%; box-sizing:border-box; }
+@media(max-width:559px){.workspace-marketing.tools-catalog.marketing-shell{width:calc(100% - 40px);padding-block:22px 32px;}.tools-catalog .marketing-tool-list{grid-template-columns:minmax(0,1fr);}.tools-catalog .steps{flex-wrap:wrap;}}
