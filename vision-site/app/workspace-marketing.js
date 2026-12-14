@@ -95,7 +95,7 @@ export default function WorkspaceMarketing({ go, open }) {
       <div className="marketing-shell marketing-hero-grid">
         <div className="marketing-hero-copy">
           
-          <h1>Your all-in-one, customizable workspace for entertainment and freelance professionals.</h1>
+          <h1>The all-in-one, customizable workspace for entertainment and freelance professionals.</h1>
           <p className="marketing-lead">From finding work and managing gigs and clients to tracking earnings, creating invoices and staying organized, GigDock brings specialized tools together in one place.</p>
           <TextAction onClick={() => go("marketplace")}>Explore tools</TextAction>
         </div>
