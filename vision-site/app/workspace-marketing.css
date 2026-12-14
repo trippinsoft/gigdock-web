@@ -213,3 +213,8 @@
 .tools-catalog .marketing-tool-list { margin-top:18px; }
 .tools-catalog .input.search { max-width:100%; box-sizing:border-box; }
 @media(max-width:559px){.workspace-marketing.tools-catalog.marketing-shell{width:calc(100% - 40px);padding-block:22px 32px;}.tools-catalog .marketing-tool-list{grid-template-columns:minmax(0,1fr);}.tools-catalog .steps{flex-wrap:wrap;}}
+
+/* Uniform white catalog page, including surrounding navigation and gutters. */
+body:has(.tools-catalog), body:has(.tools-catalog) .tools-catalog, body:has(.tools-catalog) .tools-catalog .input, body:has(.tools-catalog) .tools-catalog .steps button:not(.active) {background:#fff;}
+body:has(.tools-catalog) :is(main,section,div,header,nav):has(> .tools-catalog) {background:#fff;}
+body:has(.tools-catalog) :is(main,section,div):has(.tools-catalog) {background-color:#fff;}
