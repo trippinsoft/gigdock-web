@@ -264,3 +264,58 @@ body:has(.tools-catalog) :is(main,section,div):has(.tools-catalog) {background-c
 @media (min-width: 850px) {
   .connected-work { grid-template-columns: 1fr 1fr; gap: 5%; }
 }
+
+/* Static, paired workspace illustrations scale with the space beside the headline. */
+@media(min-width:850px){
+  .workspace-marketing .marketing-hero-grid {grid-template-columns: .94fr 1.06fr}
+}
+.gd-scene {container-type:inline-size;position:relative;width:100%;max-width:660px;margin:0 auto;padding-bottom:5%;isolation:isolate}
+.gd-desktop,.gd-phone {font-size:2cqw;line-height:1.35;color:#112341;letter-spacing:-.015em;text-align:left;box-shadow:0 2cqw 5cqw #16387520,0 .4cqw 1cqw #1237710e}
+.gd-desktop {width:94%;background:#f4f7fd;border:1px solid #c9d9ef;border-radius:2.7cqw;overflow:hidden;padding-bottom:2.6cqw}
+.gd-bar,.gd-brand,.gd-greeting,.gd-ask,.gd-totals,.gd-line,.gd-months {display:flex;align-items:center}
+.gd-bar,.gd-brand {font-weight:750;gap:1cqw;font-size:2.45cqw}
+.gd-scene img {width:3.1cqw}
+.gd-bar {background:white;border-bottom:1px solid #dbe4f0;padding:1.9cqw 3cqw}
+.gd-bar span {margin-left:2cqw;font-size:1.95cqw;font-weight:550;color:#52647d}
+.gd-bar span:first-of-type {margin-left:auto;background:#eaf2ff;color:#155bd5;padding:.65cqw 1.45cqw;border-radius:1cqw}
+.gd-bar b {margin-left:auto;border-radius:50%;background:#213e76;color:white;width:4.5cqw;text-align:center;line-height:4.5cqw}
+.gd-greeting {justify-content:space-between;margin:2.5cqw 3cqw;font-size:3.6cqw;letter-spacing:-.045em;font-weight:720}
+.gd-ask {border:1px solid #bfd4ff;border-radius:3cqw;padding:1cqw 1.4cqw;gap:1cqw;background:#fff;color:#1b56c8;font-size:1.95cqw;letter-spacing:0;font-weight:600}
+.gd-scene svg:not(.gd-chart) {width:2.6cqw;height:2.6cqw}
+.gd-ask svg:last-child {margin-left:auto}
+.gd-panels {display:grid;gap:1.5cqw;width:62%;margin-left:3cqw}
+.gd-panel {background:white;border:1px solid #dce4f1;border-radius:1.85cqw;padding:1.9cqw 2.4cqw;box-shadow:0 .3cqw .5cqw #23456b06}
+.gd-totals,.gd-months {justify-content:space-between;color:#536580}
+.gd-totals div+div {padding-left:4cqw;border-left:1px solid #dce4f1;margin-right:3cqw}
+.gd-totals b,.gd-owed b {display:block;font-size:4cqw;color:#1d5fe2;letter-spacing:-.045em}
+.gd-totals div+div b {color:#162747}
+.gd-chart {display:block;width:100%;margin-top:.7cqw}
+.gd-months {font-size:1.8cqw}
+.gd-panel strong {font-size:2.3cqw}
+.gd-line {margin-top:1.35cqw;gap:1cqw}
+.gd-line svg {color:#2563eb}
+.gd-line i {width:13cqw;height:1cqw;border-radius:1cqw;margin-left:auto;background:linear-gradient(to right,#3976fa var(--done),#e5edfb var(--done))}
+.gd-line:last-child i {background:linear-gradient(to right,#8363de var(--done),#efeafa var(--done))}
+.gd-line em {margin-left:auto;color:#087254;background:#e1f8ef;padding:.25cqw .8cqw;border-radius:1cqw;font:inherit;font-size:1.7cqw}
+.gd-panel:last-child svg {color:#09865e}
+.gd-phone {position:absolute;bottom:0;right:0;width:35%;background:white;border:1cqw solid #14233c;border-radius:5cqw;padding:2.2cqw;display:grid;gap:1.5cqw;color:#536580;font-size:2.05cqw;box-shadow:0 2cqw 4cqw #142e5938}
+.gd-phone:before {content:"";margin:auto;width:8cqw;height:1.4cqw;border-radius:2cqw;background:#14233c}
+.gd-brand,.gd-phone strong,.gd-phone>b {color:#112341}
+.gd-phone>b {font-size:4cqw;margin-bottom:-1.6cqw}
+.gd-event {background:#edf4ff;color:#174ca8;border-left:.6cqw solid #3175ed;padding:1.5cqw;border-radius:.7cqw;font-weight:700;font-size:2.3cqw}
+.gd-event span {display:block;font-size:2cqw;font-weight:500;margin-top:.5cqw}
+.gd-crew {background:#f3efff;color:#6543ae;border-color:#8964ef}
+.gd-owed {padding:1cqw 0;border-top:1px solid #dce4f1}
+@container(max-width:480px){
+  .gd-desktop,.gd-phone,.gd-ask,.gd-event span,.gd-bar span {font-size:2.55cqw}
+  .gd-panels {width:60%}
+  .gd-phone {width:37%;gap:1.8cqw;padding:1.9cqw}
+  .gd-event,.gd-brand,.gd-panel strong {font-size:2.8cqw}
+  .gd-months {font-size:2.35cqw}
+  .gd-panel {padding:2.5cqw 2cqw}
+  .gd-totals div+div {margin:0;padding-left:2cqw}
+  .gd-line i {width:9cqw}
+  .gd-line em,.gd-bar span:last-of-type,.gd-greeting .gd-ask {display:none}
+  .gd-line b {margin-left:auto}
+  .gd-greeting {font-size:4cqw}
+}

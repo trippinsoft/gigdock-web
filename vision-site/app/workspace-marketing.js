@@ -28,40 +28,50 @@ const featuredTools = [
 ];
 
 function WorkspacePreview() {
-  return <figure className="marketing-workspace">
-    <div className="workspace-window" aria-hidden="true">
-      <div className="window-header">
-        <span><img src="/vision-site/shield.svg" alt="" width="19" height="21" /> My GigDock</span>
-        <span className="window-avatar" aria-label="Jordan">J</span>
+  const earnings = [1300, 1950, 1620, 2080, 1850, 2450];
+  const points = earnings.map((amount, i) => [6 + i * 56, 80 - amount / 34]);
+  const line = points.map(([x,y],i) => i
+    ? `C${x-31} ${points[i-1][1]} ${x-25} ${y} ${x} ${y}`
+    : `M${x} ${y}`).join(" ");
+  const ask = <div className="gd-ask"><Symbol name="ai"/>Ask GigDock AI<Symbol name="arrow"/></div>;
+  return <figure className="gd-scene">
+    <div className="gd-desktop" aria-hidden="true">
+      <div className="gd-bar"><img src="/vision-site/shield.svg" alt=""/>My GigDock
+        <span>Today</span><span>Work</span><span>Calendar</span><span>Earnings</span><b>J</b>
       </div>
-      <div className="window-body">
-        <div className="window-rail">
-          <span className="selected"><Symbol name="home" size={15} />Today</span>
-          <span><Symbol name="work" size={15} />Work</span>
-          <span><Symbol name="calendar" size={15} />Calendar</span>
-          <span><Symbol name="chart" size={15} />Earnings</span>
+      <div className="gd-greeting">Good morning, Jordan.{ask}</div>
+      <div className="gd-panels">
+        <div className="gd-panel">
+          <div className="gd-totals"><div>Earned this month<b>$2,450</b></div><div>Outstanding<b>$800</b></div></div>
+          <svg viewBox="0 0 292 81" className="gd-chart">
+            <defs><linearGradient id="gd-fill" x2="0" y2="1"><stop stopColor="#297aff" stopOpacity=".32"/><stop offset="1" stopColor="#297aff" stopOpacity=".02"/></linearGradient></defs>
+            <path d="M0 20H292 M0 48H292 M0 76H292" stroke="#d8e1f2" strokeDasharray="3 3"/>
+            <path d={line+" V80 H6 Z"} fill="url(#gd-fill)"/>
+            <path d={line} stroke="#2563eb" strokeWidth="2.6" fill="none"/>
+            {points.map(([x,y])=><circle key={x} cx={x} cy={y} r="3.6" fill="#2563eb" stroke="white" strokeWidth="1.5"/>)}
+          </svg>
+          <div className="gd-months">{["Jul","Aug","Sep","Oct","Nov","Dec"].map(m=><span key={m}>{m}</span>)}</div>
         </div>
-        <div className="window-content">
-          <div className="window-greeting"><div><small>Monday, December 14</small><strong>Good morning, Jordan.</strong></div></div>
-          <div className="window-widgets">
-            <div className="workspace-widget next-widget">
-              <div className="widget-label"><Symbol name="calendar" size={15} /> Next up</div>
-              <strong>Production crew booking</strong><span>Wed, Dec 16 · 8:00 AM</span>
-            </div>
-            <div className="workspace-widget money-widget">
-              <div className="widget-label"><Symbol name="chart" size={15} /> Earned this month</div>
-              <strong>$2,450</strong><span>$800 outstanding</span>
-            </div>
-            <div className="workspace-widget project-widget">
-              <div className="widget-label"><Symbol name="work" size={15} /> Recent work</div>
-              <div><span>Freelance design project</span><small>In progress</small></div>
-              <div><span>Television production</span><small>Worked</small></div><div><span>Contract editing gig</span><small>Worked</small></div>
-            </div>
-          </div>
+        <div className="gd-panel"><strong>Active projects</strong>
+          <div className="gd-line"><Symbol name="work"/>Northline · Brand design<i style={{"--done":"75%"}}/></div>
+          <div className="gd-line"><Symbol name="file"/>Bluejay · Film edit<i style={{"--done":"45%"}}/></div>
+        </div>
+        <div className="gd-panel"><strong>Recent payments</strong>
+          <div className="gd-line"><Symbol name="check"/>Harbor Studios<em>Received</em><b>+$950</b></div>
+          <div className="gd-line"><Symbol name="check"/>Juniper Design<em>Received</em><b>+$700</b></div>
         </div>
       </div>
     </div>
-    <figcaption className="preview-description">Jordan’s workspace combines a crew booking, freelance projects and $2,450 earned this month, with $800 still outstanding.</figcaption>
+    <div className="gd-phone" aria-hidden="true">
+      <div className="gd-brand"><img src="/vision-site/shield.svg" alt=""/>My GigDock</div>
+      <b>Today</b>Monday, Dec 14
+      <div className="gd-event">Design review<span>10:00 AM · Northline</span></div>
+      <strong>Up next</strong>
+      <div className="gd-event gd-crew">Crew booking<span>Dec 16 · 8:00 AM</span></div>
+      <div className="gd-owed">Outstanding<b>$800</b></div>
+      {ask}
+    </div>
+    <figcaption className="preview-description">Illustrative web and mobile views of Jordan’s workspace. A design review and crew booking share one schedule. December earnings total $2,450 with $800 outstanding.</figcaption>
   </figure>;
 }
 
