@@ -164,8 +164,8 @@ export default function WorkspaceMarketing({ go, open }) {
       <div className="marketing-shell marketing-section marketing-split">
         <div className="marketing-heading">
           <p className="marketing-kicker">Make it yours</p>
-          <h2 id="personalize-heading">A workspace that changes with your work.</h2>
-          <p>Mix and match tools from both examples in one account. Add new tools as your work changes. In the future, you'll also be able to create your own custom tools.</p>
+          <h2 id="personalize-heading">Your workspace. Your way.</h2>
+          <p>Choose the tools you need, regardless of the type of work you do. Manage multiple occupations in one workspace and add or create tools as your needs change.</p>
         </div>
         <PersonalizationPreview />
       </div>
