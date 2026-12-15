@@ -206,7 +206,7 @@
 .workspace-marketing .marketing-hero-grid { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:32px; padding-block:42px; }
 .workspace-marketing .marketing-split { gap:32px; }
 @media(max-width:849px){.workspace-marketing .marketing-hero-grid,.workspace-marketing .marketing-split{grid-template-columns:minmax(0,1fr);gap:24px;}.workspace-marketing .marketing-hero-grid{padding-block:30px;}}
-@media(max-width:559px){.workspace-marketing .marketing-shell{width:calc(100% - 32px);}.workspace-marketing .marketing-tool-list{grid-template-columns:minmax(0,1fr);}.workspace-marketing .marketing-hero h1{font-size:clamp(2rem,8vw,2.65rem);}}
+@media(max-width:559px){.workspace-marketing .marketing-shell{width:calc(100% - 32px);}.workspace-marketing .marketing-tool-list{grid-template-columns:minmax(0,1fr);}.workspace-marketing .marketing-hero h1{font-size:clamp(1.85rem,9.75vw,2.65rem);}}
 
 /* Catalog is itself the workspace root, not a descendant shell. */
 .workspace-marketing.tools-catalog.marketing-shell { width:calc(100% - 48px); max-width:1240px; margin-inline:auto; box-sizing:border-box; padding-block:28px 44px; }
@@ -319,3 +319,4 @@ body:has(.tools-catalog) :is(main,section,div):has(.tools-catalog) {background-c
   .gd-line b {margin-left:auto}
   .gd-greeting {font-size:4cqw}
 }
+@media (min-width:560px) { .hero-mobile-break { display:none } }

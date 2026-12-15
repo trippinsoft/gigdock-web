@@ -147,7 +147,7 @@ export default function WorkspaceMarketing({ go, open }) {
       <div className="marketing-shell marketing-hero-grid">
         <div className="marketing-hero-copy">
           
-          <h1>You do the work. <span style={{color:"#2563eb"}}>GigDock helps you manage the rest.</span></h1><h2 style={{fontSize:"1.2rem",lineHeight:1.4,marginTop:16}}>The customizable workspace for entertainment and freelance professionals.</h2>
+          <h1>You do the work. <span style={{color:"#2563eb"}}>GigDock helps you <br className="hero-mobile-break"/>manage the rest.</span></h1><h2 style={{fontSize:"1.2rem",lineHeight:1.4,marginTop:16}}>The customizable workspace for entertainment and freelance professionals.</h2>
           <p className="marketing-lead">Choose the tools you need to find work, manage gigs and clients, track earnings, create invoices and stay organized.</p>
           <div style={{display:"flex",gap:16,flexWrap:"wrap",alignItems:"center"}}><button type="button" className="marketing-action" style={{background:"#2563eb",color:"white",padding:"12px 20px",borderRadius:8}} onClick={()=>document.getElementById("early-access").scrollIntoView({behavior:"smooth"})}>Get Early Access</button><TextAction onClick={() => go("marketplace")}>Explore tools</TextAction></div>
         </div>
