@@ -106,13 +106,13 @@ function ConnectedWork() {
       <h2>How many apps does one job take?</h2>
       <ul className="tool-comparison">
         {[
-          ["work", "violet", "Project plans", "Notion"],
-          ["clock", "peach", "Hours", "Toggl Track"],
-          ["file", "mint", "Invoices", "FreshBooks"],
-        ].map(([icon, tint, task, app]) => (
-          <li key={app}>
+          ["work", "violet", "Booking details", "your inbox"],
+          ["clock", "peach", "Hours", "a spreadsheet"],
+          ["file", "mint", "Invoices", "a separate app"],
+        ].map(([icon, tint, task, location]) => (
+          <li key={task}>
             <span className={`marketing-icon tint-${tint}`}><Symbol name={icon} /></span>
-            <span>{task} in <strong>{app}</strong></span>
+            <span>{task} in <strong>{location}</strong></span>
           </li>
         ))}
       </ul>
