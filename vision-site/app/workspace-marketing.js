@@ -116,7 +116,7 @@ function ConnectedWork() {
           </li>
         ))}
       </ul>
-      <p>Instead of copying details from one app to another, plan your gigs and projects, track time and invoice clients in one GigDock workspace.</p>
+      <p>Instead of copying details from one app to another, manage your gigs and projects, track time and invoice clients in one GigDock workspace.</p>
     </div>
     <div className="work-flow">
       <p className="marketing-kicker">With GigDock</p>
