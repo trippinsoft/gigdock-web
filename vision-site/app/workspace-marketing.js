@@ -103,11 +103,23 @@ const connectedSteps = [
 function ConnectedWork() {
   return <section className="marketing-shell marketing-section connected-work">
     <div className="marketing-heading">
-      <h2>Managing your work shouldn’t be another job.</h2>
-      <p>A booking in your inbox. Hours in a spreadsheet. An invoice in another app. When a payment arrives, you’re left piecing it all together.</p>
-      <p>GigDock keeps those details together in one workspace. Choose the tools you need, and they share the same work records.</p>
+      <h2>How many apps does one job take?</h2>
+      <ul className="tool-comparison">
+        {[
+          ["work", "violet", "Project plans", "Notion"],
+          ["clock", "peach", "Hours", "Toggl Track"],
+          ["file", "mint", "Invoices", "FreshBooks"],
+        ].map(([icon, tint, task, app]) => (
+          <li key={app}>
+            <span className={`marketing-icon tint-${tint}`}><Symbol name={icon} /></span>
+            <span>{task} in <strong>{app}</strong></span>
+          </li>
+        ))}
+      </ul>
+      <p>Instead of copying details from one app to another, plan your gigs and projects, track time and invoice clients in one GigDock workspace.</p>
     </div>
     <div className="work-flow">
+      <p className="marketing-kicker">With GigDock</p>
       <h3>Record your work once.</h3>
       <ol>{connectedSteps.map(([icon, title, copy]) => (
         <li key={title}><span className="marketing-icon tint-blue"><Symbol name={icon} /></span>
