@@ -327,3 +327,6 @@ body:has(.tools-catalog) :is(main,section,div):has(.tools-catalog) {background-c
 .connected-work .work-flow {background:#f3f7ff; border-radius:16px; padding:clamp(16px,2vw,28px)}
 .connected-work .work-flow .marketing-kicker {font-size:.76rem; margin-bottom:4px}
 .connected-work .marketing-heading h2 {text-wrap:balance}
+body:has(.white-page),
+body:has(.white-page) :is(main,section,div):has(.white-page),
+section.white-page {background:#fff;}
