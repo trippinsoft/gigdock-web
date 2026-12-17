@@ -69,3 +69,9 @@ Development SQL under authenticated role with synthetic identities, rolled back.
 ### Hosted Chromium regression on 071d594
 
 390px client creation, 120 billable minutes at $150 with GigTrack hidden, reactivation and shared gig, hourly draft, issuance and $75 partial payment left $225. At 1440px a two-line $120 draft appeared in client history. Added entertainment and legacy fixtures via development SQL. Verified both occupations in Calendar, GigTrack and Payment Monitor, including $131.25 entertainment balance. December Insights displayed rounded $571 combined, $300 design, $231 background and $40 unclassified. Workspace, Documents and Reports opened. Form login, full opportunity conversion through UI, file transfer, exports and physical devices were outside this run.
+
+### 0770bee Workspace navigation regression
+
+- Hosted development session with separate fictional account. Verified Library destinations, calendar booking, related expense URL and empty day availability action at 390 and 1440px. Confirmed desktop New gig prefilled the chosen date. All four old entry URLs reached full screens. Test account disabled.
+- Local synthetic browser at both widths passed calendar navigation and opening the upload sheet, plus standalone and report regressions.
+- Still open for this change are native calendar sync, existing-gig assignment parity, persisting availability changes and completing calendar-originated expense and document writes. A rendered action alone does not establish parity.

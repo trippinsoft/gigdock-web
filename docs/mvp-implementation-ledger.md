@@ -80,3 +80,7 @@ Expanded scripts/check-migration-readiness.sql. Development has 46 migration bod
 ### Vercel MVP preview 071d594
 
 Deployment dpl_GtJM8w8nnXM7JPWR7yAWHcTjewtU ready. Preview-only branch settings use development Supabase and disable service key, Stripe secrets and analytics. Confirmed protected share reaches GigDock login. A separate synthetic account authenticated with Supabase and supplied session cookies to Chromium. No production writes. Keep share tokens out of source. Live AI and external delivery remain gated.
+
+### Restore full tool destinations — 0770bee
+
+All 13 destinations reviewed in mvp-feature-baseline.md. Four simplified views now remain as optional shortcuts. Calendar day actions use existing upload, cost and gig editors. Preview dpl_9ZMfcS73RrBxjMku8Nd9VFDciJGh. TypeScript clean, 61 Node and 11 library tests passed. Earlier desktop test raced month navigation. Added an explicit wait and reran both widths successfully.
