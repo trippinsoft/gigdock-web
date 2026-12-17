@@ -52,7 +52,7 @@ export default function WorkProfileBanner({
 
   return (
     <div className="mb-4 rounded-2xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/60 dark:bg-blue-950/20 px-4 py-3 sm:px-5 sm:py-4">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-col items-start gap-3 sm:flex-row">
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             {heading}
@@ -61,7 +61,7 @@ export default function WorkProfileBanner({
             {sub}
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex w-full items-center justify-between gap-2 shrink-0 sm:w-auto">
           <Link
             href={href}
             className="inline-flex items-center rounded-full bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white"

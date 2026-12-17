@@ -79,3 +79,7 @@ Development SQL under authenticated role with synthetic identities, rolled back.
 ### Workspace consistency — 1f6700e
 
 TypeScript passed. Node 61 and library 11 tests passed. Synthetic Chromium at 390 and 1440 passed signup, library order and visibility, calendar to document, client selection into invoice and project, time capture, timer start and stop, description retained on manual mode switch, two-line invoice draft, report and free controls. Reviewed local screenshots. Hosted authenticated flows and physical devices remain unverified for this revision.
+
+### Work role prompt regression
+
+scripts/test-profile-roles.mjs passed with local Next and authenticated development Supabase. A fictional pilot with markets but no roles opened the Today link at 390px, saved two catalog roles and Other with detail, then reloaded. At 1440px removing Other cleared its detail, retained both roles and markets and removed the Today prompt. The initial test used a conditional attention panel as its readiness check. Replaced that check with Customize Today and reran with a fresh fixture. Both test accounts disabled. TypeScript and 61 Node tests passed. No physical device or hosted session claimed.

@@ -763,6 +763,8 @@ export async function updateWorkRoles(
       p_other_detail: otherDetail,
     });
     if (error) throw error;
+    revalidatePath("/today");
+    revalidatePath("/profile");
     return { ok: true };
   } catch (e) {
     return { ok: false, error: msg(e) };
@@ -811,6 +813,8 @@ export async function updateWorkMarkets(
       p_codes: codes,
     });
     if (error) throw error;
+    revalidatePath("/today");
+    revalidatePath("/profile");
     return { ok: true };
   } catch (e) {
     return { ok: false, error: msg(e) };

@@ -88,3 +88,7 @@ All 13 destinations reviewed in mvp-feature-baseline.md. Four simplified views n
 ### Workspace consistency — 1f6700e
 
 Reused MasterRow, MetricCard, tool icons and GigDock's visual scale across client, time, project and billing workflows. Active navigation now distinguishes Time Tracker from Invoicing. Connected client to preselected invoice and combined time capture modes. Shared field styles scoped to tool surfaces. Preview dpl URL gigdock-3934hwy2c-gig-dock.vercel.app reported READY for 1f6700e. Protected preview access remains unchanged. Automatic review blocked creating or reusing a public share link, so the hosted session was not retested.
+
+### Today to Profile work roles
+
+Restored the missing work-roles anchor with WorkRolesPicker, server catalog and signed-in profile reads, and the existing set_work_roles action. Kept Work Markets and GigFit separate. Invalidate Today and Profile after successful role or market changes. No migrations or customer edits. Development catalog contained 17 active roles.
