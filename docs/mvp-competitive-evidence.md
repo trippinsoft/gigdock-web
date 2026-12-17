@@ -5,7 +5,7 @@ Snapshot for the independent-tools development increment. US dollar amounts show
 | Official source | Offer observed | Comparison with tested or inspected GigDock workflows |
 |---|---|---|
 | [Harvest](https://www.getharvest.com/pricing) | Free one seat and two projects, Teams from $9/seat/month annual or $11 monthly | Match on manual time, invoicing and expenses. Free is a credible alternative. Desktop and native timer parity unknown. |
-| [Toggl](https://toggl.com/pricing) | Free manual and real-time tracking, Starter $9/user/month displayed with billable rates | Match for time capture. Unassigned entries can move to a rated project. Standalone rates without a project are missing. |
+| [Toggl](https://toggl.com/pricing) | Free manual and real-time tracking, Starter $9/user/month displayed with billable rates | Match for time capture. Unassigned entries can move to a rated project. Standalone capture now uses the shared hourly gig rate even without a project. |
 | [Clockify](https://clockify.me/pricing) | Standard timesheet and billing $5.49/seat/month annual | Match for billable time to draft. Approval chains and team administration outside scope. |
 | [Moxie](https://www.withmoxie.com/pricing) | Starter $10/month annual or $12 monthly, Pro $20 annual equivalent or $25 monthly | Client work, time and AI overlap. Moxie also supports expenses and mileage. GigDock has no demonstrated advantage on these alone. |
 | [Bonsai](https://www.hellobonsai.com/pricing) | Displayed Basic $9/user/month, Essentials $19 including invoices and payments | Match on time and invoice records. Proposal and contract tooling goes beyond storing accepted scope. Defer. |
@@ -21,4 +21,4 @@ A worker with payroll and invoices needs answers across both. Demonstrate the sa
 
 The important gaps for launch are existing commitments. Verify time capture on devices, invoice delivery and revocation, exports for large mixed histories, and safe AI retry. Avoid reimplementing existing timers, billing reservations, contact snapshots or payment allocations.
 
-**Decision candidate only** — A user who tracks billable hours before identifying a client cannot yet price that time independently. Toggl Starter documents billable rates. A standalone rate snapshot would be a medium change affecting assignment precedence, currencies, time edits, AI and reports. Require explicit reassignment review, preservation of billed rates and exactly one earnings projection. It risks conflicting with the existing project rate. Keep the project rate authoritative until founder approval and customer evidence. No expansion implemented.
+**Rate decision implemented in development.** A timer or manual time entry can establish the rate on a lightweight gig without a formal project or client. Repeated time uses the existing rate. Separate entry-level rate snapshots and variable-rate repricing remain out of scope. An invoice still requires a client and a positive rate.

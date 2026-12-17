@@ -61,7 +61,7 @@ export function validPlatformInput(
 export const platformOperations = {
   get_project_billing: {
     rpc: "platform_project_billing", externalRpc: "platform_solution_project_billing", scope: "billing:read",
-    description: "Read invoice balances, receipts and unbilled hours on an owned freelance project.",
+    description: "Read invoice balances, payments received and unbilled minutes on an owned project or tracked hourly gig. A missing client or pending hourly rate must be completed before hourly invoicing.",
     input: schema({ work_id: id }, ["work_id"]),
     output: { type: "object" },
   },
@@ -75,7 +75,7 @@ export const platformOperations = {
   },
   log_project_time: {
     rpc: "platform_log_project_time", externalRpc: "platform_solution_log_project_time", scope: "billing:draft",
-    description: "Log or correct billable or nonbillable project time after the user confirms. Billed time is locked.",
+    description: "Log or correct billable or nonbillable time on a work_id from list_freelance after the user confirms. Billed time is locked.",
     input: schema({ request_key: { ...requestKey, maxLength: 140 }, work_id: id, date,
       minutes: { type: "integer", minimum: 1, maximum: 1440 }, billable: { type: "boolean" },
       notes: { type: "string", maxLength: 2000 }, time_id: id }, ["request_key","work_id","date","minutes","billable"]),
@@ -83,7 +83,7 @@ export const platformOperations = {
   },
   list_freelance: {
     rpc: "platform_list_freelance", externalRpc: "platform_solution_list_freelance", scope: "billing:read",
-    description: "Read owned fixed-fee engagements, earned compensation, cash, invoice balance and project costs.",
+    description: "List owned hourly gigs, including work saved from Time Tracker, and fixed-fee engagements. Use work_id for time entries. A lightweight gig may have no client or project_id. Use get_project_billing for invoice balances.",
     input: schema({ work_id: id }, []),
     output: { type: "array", items: { type: "object" } },
   },

@@ -46,3 +46,12 @@ ID | Scenario | Expected | Evidence at intake
 | A12, A14–15 | Development Storage API tests plus actual local CSV/PDF generation and parsing, 501-document boundary | Full UI associations, signed-link expiry and all report scopes |
 | A16–18 | SQL isolation, scoped API/MCP concurrent payment and revocation, Assistant unit and SQL tests | External OAuth, new operation scopes, live Haiku |
 | A19–24 | Monetary policy SQL, Free and Pro fixture controls, competitor evidence and migration diagnostic | Commercial approval, channels, device and release gates stay open |
+
+## Time-created gigs · development evidence
+
+| Scenario | Passed | Still open |
+|---|---|---|
+| A02 / A11 | GigTrack disabled during time capture, enabled afterward, matching gig identity in GigTrack. Independent client, time and invoice workflows persisted. | Real-device sync and tool installation across devices |
+| A05 / A09 | Billable and nonbillable projection, late rate, legacy hours preserved, timer cancel, same-key concurrent capture and stop | Native editor, long-running timer recovery and preexisting special work |
+| A07 / A10 / A13 | Authenticated web $300 earned and invoiced once, $75 payment, $225 balance. SQL role and calendar checks. | Provider delivery, native and live Assistant parity |
+| A16 | Second pilot denied, development functions have restricted execution, legacy grants regression passed | Full access review and migration replay |
