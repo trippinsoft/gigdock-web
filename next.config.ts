@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
-if (process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2" &&
+if (["gigdock-v2", "mvp-13-integration"].includes(process.env.VERCEL_GIT_COMMIT_REF ?? "") &&
     (process.env.VERCEL_ENV !== "preview" ||
       process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://ztktayggiadnnbxbrigw.supabase.co")) {
-  throw new Error("Build gigdock-v2 only as a Vercel preview against development Supabase.");
+  throw new Error("Build V2 and MVP branches only as a Vercel preview against development Supabase.");
 }
 
 const nextConfig: NextConfig = {

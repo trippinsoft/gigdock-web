@@ -2,6 +2,9 @@ BEGIN;
 INSERT INTO auth.users(id,email) VALUES
  ('d72b6d84-85c0-49d9-bf62-e515b78b58b4','platform-check-a@example.invalid'),
  ('d72b6d84-85c0-49d9-bf62-e515b78b58b5','platform-check-b@example.invalid');
+-- Both synthetic users must reach the pilot so ownership checks are meaningful.
+INSERT INTO platform.pilot_accounts(user_id) VALUES
+ ('d72b6d84-85c0-49d9-bf62-e515b78b58b4'), ('d72b6d84-85c0-49d9-bf62-e515b78b58b5');
 SET LOCAL ROLE authenticated;
 DO $test$
 DECLARE

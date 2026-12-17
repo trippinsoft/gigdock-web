@@ -10,3 +10,7 @@ Authority: [master v1.0](GigDock-Master-Specification.md). [Baseline](mvp-featur
 - Baseline Node 24 strip-types test files: W 6/6, P 6/6, V 10/10. V library 5/5 via tsx, tsc no emit clean. Native initial Babel missing, temporary isolated dependencies then 179/179 including intake location. X library 3/4 after providing Next. Sitemap test expects a retired guide that now has a canonical page and registry listing. Preserve public URL pending reconciliation.
 - Development rollback SQL: commercial-work-roles, commercial-legacy-opportunities, financial-regression, financial-lifecycle, freelance-foundation, freelance-billing and assistant-reads passed. workspace and solution-grants failed pilot RLS. No external delivery or paid inference.
 - Gates still open: hidden routes and old-client runtime, Edge/cron versions, migration history repair, isolated provider and device tests, competitive evidence, subscription policy and native sequencing. Follow spec M1–M8. Prioritize verified M4 data omissions alongside M1. No native rollout, billing or live deployment authorized.
+
+### M0 follow-up (baseline 0e8b98c)
+
+A02 and A16: added both fictional users to the pilot inside the two rollback fixtures. Both reruns passed including isolation. No policy change. Next build guard now includes mvp-13-integration. Negative production URL checks and positive development preview config check run locally. Keep this branch off automatic deployments. No changes to existing pilot, native or ExtraJobs.
