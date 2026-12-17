@@ -12,6 +12,16 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
   const role = query.work_role === "unclassified" ? "" : query.work_role;
   const queryError = { error: "GigDock could not load these records." };
   const show = <T extends WorkRow>(data: T[]) => presentWorkRows(data, query);
+  if (dataset === "unassigned_time") {
+    if (gig_id || role !== undefined || query.category || query.filter) return { error: "Unassigned time has no project or work role." };
+    const {data,error} = await supabase.rpc("platform_personal_time");
+    if (error || !Array.isArray(data?.entries)) return queryError;
+    const entries: NonNullable<FreelanceEngagement["time_entries"]> = data.entries;
+    return show(entries.filter(t => (!start || t.worked_on >= start) && (!end || t.worked_on <= end)
+      && (!query.search || t.notes.toLowerCase().includes(query.search.toLowerCase())))
+      .map(t => ({date:t.worked_on, minutes:t.minutes, billable:t.billable,
+        billable_minutes:t.billable ? t.minutes : 0, notes:word(t.notes)})));
+  }
   if (dataset === "project_billing") {
     if (!gig_id) return { error: "Look up a freelance project work ID first." };
     if (start || end || query.work_role || query.exclude) return { error: "Project invoice balances are current. Use period financial reads for date filters." };
@@ -34,7 +44,7 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
     if (error || !data) return queryError;
     const work = data as FreelanceEngagement[];
     if (dataset === "project_time") {
-      const entries = (work[0]?.time_entries ?? []).filter(t => (!start || t.worked_on >= start) && (!end || t.worked_on <= end));
+      const entries = (work[0]?.time_entries ?? []).filter(t => (!start || t.worked_on >= start) && (!end || t.worked_on <= end) && (!query.search || t.notes.toLowerCase().includes(query.search.toLowerCase())));
       if (query.view === "summary" && !query.exclude) {
         const minutes = entries.reduce((sum, t) => sum + t.minutes, 0);
         const billable_minutes = entries.reduce((sum, t) => sum + (t.billable ? t.minutes : 0), 0);
@@ -43,7 +53,7 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
       const state = await supabase.rpc("platform_project_billing", { p_work_id: gig_id });
       if (state.error) return queryError;
       const status = (state.data as ProjectBilling | null)?.time_status ?? {};
-      return show(entries.map(t => ({ id: t.id, date: t.worked_on, minutes: t.minutes, billable: t.billable, billing_status: status[t.id], notes: word(t.notes) })));
+      return show(entries.map(t => ({ id: t.id, date: t.worked_on, minutes: t.minutes, billable_minutes:t.billable ? t.minutes : 0, billable: t.billable, billing_status: status[t.id], notes: word(t.notes) })));
     }
     if (start || end) return { error: "Freelance project balances are current. Use a dated earnings or payments read for period totals." };
     return show(work.filter(w => !query.search || `${w.title} ${w.client}`.toLowerCase().includes(query.search.toLowerCase()))

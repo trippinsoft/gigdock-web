@@ -1,4 +1,4 @@
-export const datasets = ["work_roles", "freelance_projects", "project_billing", "project_time", "gigs", "worked_gigs", "work_dates", "payments", "expenses", "mileage", "monthly_earnings", "earnings_summary", "company_earnings", "outstanding", "gig_financials"] as const;
+export const datasets = ["work_roles", "freelance_projects", "project_billing", "project_time", "unassigned_time", "gigs", "worked_gigs", "work_dates", "payments", "expenses", "mileage", "monthly_earnings", "earnings_summary", "company_earnings", "outstanding", "gig_financials"] as const;
 type Dataset = typeof datasets[number];
 export type WorkQuery = {
   dataset: Dataset;
@@ -18,7 +18,7 @@ export const workTool = {
   type: "function",
   function: {
     name: "read_work_data",
-    description: "Read the user's GigDock data. worked_gigs returns distinct gigs with work done in the period, their first worked date and period gross. gigs also includes booked work. payments uses receipt dates. Use summary to compute count and totals; optional exclude removes one record by chronological order first. Use records to see individual dates, amounts and titles; paginate via next_offset. earnings_summary and monthly_earnings use Insights. company_earnings uses search as a company/client name and returns authoritative totals; outstanding returns amounts due; gig_financials explains pay for a known gig ID. freelance_projects finds project work IDs and estimates. project_billing reads current invoices, overdue balances, and unbilled time for a project work ID. project_time lists logged time for a known project work ID.",
+    description: "Read the user's GigDock data. worked_gigs returns distinct gigs with work done in the period, their first worked date and period gross. gigs also includes booked work. payments uses receipt dates. Use summary to compute count and totals; optional exclude removes one record by chronological order first. Use records to see individual dates, amounts and titles; paginate via next_offset. earnings_summary and monthly_earnings use Insights. company_earnings uses search as a company/client name and returns authoritative totals; outstanding returns amounts due; gig_financials explains pay for a known gig ID. freelance_projects finds project work IDs and estimates. project_billing reads current invoices, overdue balances, and unbilled time for a project work ID. project_time lists logged time for a known project work ID. unassigned_time lists saved personal time outside projects. Query both separately for combined totals. Unassigned time does not earn compensation.",
     parameters: {
       type: "object",
       properties: {
@@ -64,7 +64,7 @@ export function parseWorkQuery(json: string): WorkQuery | null {
   }
 }
 
-export type WorkRow = { date?: string | null; title?: string; gross?: number | null; net?: number | null; amount?: number | null; miles?: number | null; hours?: number | null; outstanding?: number | null };
+export type WorkRow = { date?: string | null; title?: string; gross?: number | null; net?: number | null; amount?: number | null; miles?: number | null; hours?: number | null; minutes?: number; billable_minutes?: number; outstanding?: number | null };
 
 export function presentWorkRows<T extends WorkRow>(input: T[], query: WorkQuery) {
   let rows = input;
@@ -80,7 +80,7 @@ export function presentWorkRows<T extends WorkRow>(input: T[], query: WorkQuery)
   }
   if (query.view === "summary") {
     const totals: Record<string, number> = {};
-    for (const key of ["gross", "net", "amount", "miles", "hours", "outstanding"] as const) {
+    for (const key of ["gross", "net", "amount", "miles", "hours", "minutes", "billable_minutes", "outstanding"] as const) {
       const values = rows.flatMap(row => typeof row[key] === "number" ? [row[key]] : []);
       if (values.length) totals[key] = values.reduce((sum, value) => sum + Math.round(value * 100), 0) / 100;
     }
