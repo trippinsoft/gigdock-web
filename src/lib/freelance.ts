@@ -41,7 +41,7 @@ export type BillingInvoice = {
 
 export type ProjectBilling = {
   hourly_rate: number | null;
-  timer: { work_id: string; started_at: string } | null;
+  timer: { work_id: string | null; started_at: string } | null;
   unbilled_minutes: number;
   time_status: Record<string, "billed" | "in draft" | "unbilled" | "nonbillable">;
   invoices: BillingInvoice[];

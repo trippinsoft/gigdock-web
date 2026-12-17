@@ -1,3 +1,4 @@
+import { DirectInvoice, PersonalTime } from "./Direct";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCompanies, getWorkRolesCatalog } from "@/lib/backoffice";
@@ -15,12 +16,17 @@ export default async function FreelancePage({ searchParams }: { searchParams: Pr
     supabase.rpc("platform_list_freelance"), getCompanies(), getWorkRolesCatalog(), searchParams,
   ]);
   const focus = params.tool === "time" ? "time" : params.tool === "invoices" ? "invoices" : "";
+  const time = focus==="time" ? await supabase.rpc("platform_personal_time") : null;
   const rows = (projects.data ?? []) as FreelanceEngagement[];
   return <section className="mx-auto max-w-4xl space-y-6">
     <Link href="/workspace" className="text-sm underline">Tool Library</Link>
     <h1 className="text-3xl font-semibold">{focus==="time" ? "Time Tracker" : focus ? "Invoicing" : "Freelance Projects"}</h1>
-    {focus && <p>Choose a project or start an engagement below.</p>}
-    {params.error && <p role="alert">Could not save the engagement. Check the accepted terms and client information.</p>}
+    {focus==="time" && (time?.data && Array.isArray(time.data.entries)
+      ? <PersonalTime key={crypto.randomUUID()} data={time.data} projects={rows.map(row=>({id:row.work_id,title:row.title}))}/>
+      : <p role="alert">Time records unavailable. Reload before starting a timer.</p>)}
+    {focus==="invoices" && <DirectInvoice initial={params.client} clients={companies.filter(c=>c.kind==="gig").map(c=>({id:c.id,name:c.name}))} roles={roles}/>}
+    {focus && <h2 className="text-xl font-semibold">Linked projects</h2>}
+    {params.error && <p role="alert">Unable to save. Check dates, amounts and whether a timer is already running.</p>}
     {projects.error && <p role="alert">Could not load engagements.</p>}
     {rows.length > 0 && <ul className="divide-y divide-current/15 rounded-lg border border-current/20">
       {rows.map(row => <li key={row.work_id} className="flex flex-wrap justify-between gap-2 p-4">

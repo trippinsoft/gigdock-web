@@ -8,13 +8,15 @@ const url = "https://ztktayggiadnnbxbrigw.supabase.co";
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const client = createClient(url, key, options);
 const anon = createClient(url, key, options);
+const expected=process.env.GIGDOCK_FIXTURE_ID || "9a293851-27a3-4ada-86e2-86aba53bd7a1";
+assert.match(expected,/^[a-f0-9-]{36}$/);
 const { data, error } = await client.auth.signInWithPassword({
-  email: "platform-http-smoke@example.invalid",
+  email: process.env.GIGDOCK_FIXTURE_ID ? `independent-${expected}@example.invalid` : "platform-http-smoke@example.invalid",
   password,
 });
 assert.ifError(error);
 const user = data.user.id;
-assert.equal(user, "9a293851-27a3-4ada-86e2-86aba53bd7a1");
+assert.equal(user,expected);
 const outsider = "c421a6af-a28f-448d-b131-1732b192972c";
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aT8sAAAAASUVORK5CYII=", "base64");
 const files = [
@@ -24,7 +26,7 @@ const files = [
 
 for (const [bucket, filename, contentType, first, next] of files) {
   const storage = client.storage.from(bucket);
-  const path = `${user}/${filename}`;
+  const path = `${user}/${randomUUID()}-${filename}`;
   async function download() {
     const result = await storage.download(path, { cacheNonce: randomUUID() }, { cache: "no-store" });
     assert.ifError(result.error);

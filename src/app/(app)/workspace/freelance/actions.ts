@@ -20,8 +20,27 @@ export async function saveEngagement(form: FormData) {
   const request = read("request_key");
   if (!assistantThreadId.test(request)) redirect(failure);
   const action = read("action");
+  if (action.startsWith("personal_") && tool==="time" && !work) {
+    const saved = await supabase.rpc("platform_personal_time_action", {
+      p_key:request, p_action:action.slice(9), p_day:optional("date"), p_minutes:optional("minutes"),
+      p_billable:form.has("billable"), p_notes:read("notes"), p_entry:optional("entry"),
+      p_project:optional("project"), p_started:optional("started"),
+    });
+    if (saved.error) redirect(failure);
+    revalidatePath(base,"layout");
+    revalidatePath("/insights");
+    revalidatePath("/today");
+    redirect(base+suffix);
+  }
   const hourly = read("pricing") === "hourly";
-  const result = action === "start" && !work
+  const amounts = form.getAll("amount");
+  const result = action === "direct_invoice" && tool==="invoices" && !work
+    ? await supabase.rpc("platform_direct_invoice",{
+      p_key:request, p_date:read("date"), p_due:read("due_date"), p_issuer:read("issuer"),
+      p_client:optional("client_id"), p_name:optional("client_name"), p_email:optional("client_email"),
+      p_role:optional("role"), p_lines:form.getAll("item").map((description,i)=>({description,amount:amounts[i]})),
+    })
+    : action === "start" && !work
     ? await supabase.rpc(hourly ? "platform_start_hourly_freelance" : "platform_start_freelance", {
       p_request_key: request, p_title: read("title"), ...(hourly ? { p_hourly_rate: Number(read("fee")) } : { p_fee: Number(read("fee")) }), p_accepted_on: read("date"),
       p_scope: read("scope"), p_role: optional("role"), p_client_id: optional("client_id"),

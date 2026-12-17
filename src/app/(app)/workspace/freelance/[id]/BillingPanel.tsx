@@ -80,7 +80,7 @@ export default function BillingPanel({ billing, engagement, focus }: { focus:str
         <p>Running since <time dateTime={billing.timer.started_at}>{billing.timer.started_at.replace("T", " ").slice(0, 16)} UTC</time></p>
         <form action={saveEngagement}><Hidden focus={focus} work={id} action="timer" mode="stop" /><button className={button}>Stop and log</button></form>
         <form action={saveEngagement}><Hidden focus={focus} work={id} action="timer" mode="cancel" /><button className={button}>Discard timer</button></form>
-      </div> : billing.timer ? <Link className="underline" href={`/workspace/freelance/${billing.timer.work_id}`}>Open the project with the running timer</Link>
+      </div> : billing.timer && !billing.timer.work_id ? <Link className="underline" href="/workspace/freelance?tool=time">Open unassigned timer</Link> : billing.timer ? <Link className="underline" href={`/workspace/freelance/${billing.timer.work_id}`}>Open the project with the running timer</Link>
       : <form action={saveEngagement} className={card}>
         <Hidden focus={focus} work={id} action="timer" mode="start" />
         <label>Timer work date<input type="date" name="date" className={field} min={engagement.accepted_on} required /></label>
