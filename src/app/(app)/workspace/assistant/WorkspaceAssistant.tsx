@@ -313,7 +313,7 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
           request_key: review.key, work_id: review.gig.work_id, date: review.date, status: review.status, hours: review.hours,
         });
         setReply({ kind: "saved", text: `Updated ${review.gig.title} on ${review.date}.`,
-          href: "/workspace/work-calendar", label: "Open Work Calendar" });
+          href: "/calendar", label: "Open Work Calendar" });
       }
       setReview(undefined);
       setSaveFailed(false);

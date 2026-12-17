@@ -67,12 +67,14 @@ function todayIso() {
 
 export default function AddDocumentSheet({
   gigs,
+  initialDate,
   gigContext = null,
   onClose,
   onCreated,
 }: {
   gigs: PickerGig[];
   /** When provided (Gig Detail entry), the sheet skips the picker and pre-attaches to this gig for Pro users. */
+  initialDate?: string;
   gigContext?: { id: string; title: string } | null;
   onClose: () => void;
   onCreated?: (result: { id: string; gigId: string | null; wasProUpsellRequested: boolean }) => void;
@@ -85,7 +87,7 @@ export default function AddDocumentSheet({
   const [file, setFile] = useState<File | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [docType, setDocType] = useState<string>("other");
-  const [docDate, setDocDate] = useState<string>(todayIso());
+  const [docDate, setDocDate] = useState<string>(initialDate ?? todayIso());
   const [notes, setNotes] = useState("");
   const [gigChoice, setGigChoice] = useState<{ id: string | null; title: string } | null>(
     gigContext ? { id: gigContext.id, title: gigContext.title } : null

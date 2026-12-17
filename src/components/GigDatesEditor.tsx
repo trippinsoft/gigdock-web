@@ -78,14 +78,19 @@ const blank = (): Draft => ({
 export default function GigDatesEditor({
   gigId,
   initial,
+  suggestedDate,
   payModel,
 }: {
   gigId: string;
   initial: RawDay[];
+  suggestedDate?: string;
   payModel: PayModel;
 }) {
   const router = useRouter();
-  const [editing, setEditing] = useState<Draft | null>(null);
+  const [editing, setEditing] = useState<Draft | null>(() =>
+    !initial.length && suggestedDate && /^\d{4}-\d{2}-\d{2}$/.test(suggestedDate)
+      ? { ...blank(), date: suggestedDate } : null
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -36,7 +36,7 @@ export default function CalendarGrid({
       alert(res.ok ? "Could not create gig." : res.error);
       return;
     }
-    router.push(`/gigs/${res.data.id}/edit`);
+    router.push(`/gigs/${res.data.id}/edit?date=${selected}`);
   }
 
   const gridStart = new Date(y, m, 1 - new Date(y, m, 1).getDay());
@@ -91,6 +91,8 @@ export default function CalendarGrid({
                 <button
                   key={key}
                   type="button"
+                  data-date={key}
+                  aria-label={[key, flag, ...gigs.map(row => row.gig?.title)].filter(Boolean).join(", ")}
                   onClick={() => setSelected(key)}
                   className={`min-h-[68px] sm:min-h-[92px] text-left p-1.5 border-r border-zinc-100 dark:border-zinc-800 last:border-r-0 align-top cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/40 ${
                     inMonth ? "" : "bg-zinc-50/60 dark:bg-zinc-950/40"

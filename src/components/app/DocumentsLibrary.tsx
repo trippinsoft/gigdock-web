@@ -43,12 +43,14 @@ export default function DocumentsLibrary({
   docs,
   gigs,
   roles,
+  addDate, addGig,
   initialTypes = null,
   initialYear = null,
 }: {
   docs: Doc[];
   gigs: PickerGig[];
   roles: RoleOption[];
+  addDate?: string; addGig?: string;
   initialTypes?: DocumentTypeId[] | null;
   initialYear?: string | null;
 }) {
@@ -57,7 +59,8 @@ export default function DocumentsLibrary({
   const [typeFilter, setTypeFilter] = useState<string[] | null>(initialTypes);
   const [year, setYear] = useState<string | null>(initialYear);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(Boolean(addDate));
+  const [fromCalendar, setFromCalendar] = useState(Boolean(addDate));
 
   const yearScoped = useMemo(() => {
     return docs.filter(doc => (!year || documentYearKey(doc) === year) && matchesWorkRole(doc.gig?.primary_role_key, role));
@@ -184,7 +187,9 @@ export default function DocumentsLibrary({
       {adding && (
         <AddDocumentSheet
           gigs={gigs}
-          onClose={() => setAdding(false)}
+          initialDate={fromCalendar ? addDate : undefined}
+          gigContext={fromCalendar ? gigs.find(g => g.id === addGig) : undefined}
+          onClose={() => { setAdding(false); setFromCalendar(false); }}
         />
       )}
     </div>

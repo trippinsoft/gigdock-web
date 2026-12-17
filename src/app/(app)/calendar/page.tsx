@@ -1,3 +1,4 @@
+import ToolShortcut from "@/components/app/ToolShortcut";
 import WorkRoleOptions from "@/components/WorkRoleOptions";
 import { matchesWorkRole, selectedWorkRole } from "@/lib/work-role-filter";
 import Link from "next/link";
@@ -66,7 +67,8 @@ export default async function CalendarPage({
         <label>Work role <select name="role" defaultValue={role ?? ""} className="rounded border border-current/25 p-2"><WorkRoleOptions roles={roles} /></select></label>
         <button className="rounded border border-current/25 px-3 py-2">Apply</button>
       </form>
-      <CalendarGrid monthISO={monthISO} dates={dates.filter(date => matchesWorkRole(date.gig?.primary_role_key, role))} flags={flags} />
+      <ToolShortcut slug="work-calendar">Edit work dates in a list</ToolShortcut>
+      <CalendarGrid key={monthISO + (role ?? "")} monthISO={monthISO} dates={dates.filter(date => matchesWorkRole(date.gig?.primary_role_key, role))} flags={flags} />
 
       <p className="mt-3 text-xs text-zinc-400 dark:text-zinc-500">
         Click a day to inspect it. Status and hours save here; open the gig for full edit.

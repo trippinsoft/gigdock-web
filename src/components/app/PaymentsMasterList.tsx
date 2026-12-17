@@ -55,7 +55,7 @@ const SORTS: { key: Sort; label: string }[] = [
   { key: "recent", label: "Most recent" },
 ];
 
-export default function PaymentsMasterList({ gigs }: { gigs: GigRowData[] }) {
+export default function PaymentsMasterList({ gigs, shortcut }: { gigs: GigRowData[]; shortcut?: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const params = useSearchParams();
@@ -101,6 +101,7 @@ export default function PaymentsMasterList({ gigs }: { gigs: GigRowData[] }) {
             Received <span className="font-semibold text-zinc-900 dark:text-zinc-100">{money(receivedTotal)}</span>
           </span>
         </div>
+        {shortcut}
         <div className="flex items-center gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 mb-2.5">
           {VIEWS.map((v) => (
             <button

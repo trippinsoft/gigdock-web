@@ -1,3 +1,4 @@
+import ToolShortcut from "@/components/app/ToolShortcut";
 import { selectedWorkRole } from "@/lib/work-role-filter";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -113,6 +114,7 @@ export default async function InsightsPage({
         <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Insights</h1>
         <InsightsPeriodNav mode={mode} period={period} current={current} plan={plan} role={role} roles={roles} />
       </div>
+      <ToolShortcut slug="financial-insights">Monthly payment breakdown</ToolShortcut>
 
       {empty ? (
         <div className="rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 p-10 text-center text-sm text-zinc-500 dark:text-zinc-400">

@@ -63,7 +63,7 @@ try{
  assert.deepEqual(stored.data,{title,pay_hourly_rate:150,primary_role_key:"graphic_designer"});
  await setGigTrack(true);
  await page.waitForLoadState("networkidle");
- await visit("gig-tracker");
+ await page.goto(origin+"/gigs",{waitUntil:"networkidle"});
  await page.locator('a[href="/gigs/'+gig+'"]').filter({hasText:title}).first().click();
  await page.waitForURL("**/gigs/"+gig);
  await page.locator("h1").filter({hasText:title}).waitFor();
@@ -95,7 +95,7 @@ try{
  assert.equal(linked.received,75);
  assert.equal(linked.remaining,225);
  console.log("Invoice and client reconcile");
- await visit("payment-monitor");
+ await visit("payment-monitor?view=quick");
  const balance=page.locator("button").filter({hasText:title}).first();
  assert.match(await balance.innerText(),/225\.00/);
  console.log("Payment Monitor visible");

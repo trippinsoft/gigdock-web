@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function DocumentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ types?: string; year?: string }>;
+  searchParams: Promise<{ add?: string; gig?: string; types?: string; year?: string }>;
 }) {
   const sp = await searchParams;
   const [docs, gigs, roles] = await Promise.all([getDocuments(), getUserGigsForPicker(), getWorkRolesCatalog()]);
@@ -19,6 +19,9 @@ export default async function DocumentsPage({
   const withUrls = docs.map((d) => ({ ...d, url: urls[d.storage_path] }));
   return (
     <DocumentsLibrary
+      key={JSON.stringify([sp.add, sp.gig])}
+      addDate={sp.add && /^\d{4}-\d{2}-\d{2}$/.test(sp.add) ? sp.add : undefined}
+      addGig={sp.gig}
       docs={withUrls}
       gigs={gigs}
       roles={roles}

@@ -12,7 +12,7 @@ type Entry = {
   amount?: number; expense_date?: string; category_key?: string; merchant?: string; receipt_document_id?: string;
   miles?: number; trip_date?: string; purpose?: string; start_location?: string; end_location?: string;
 };
-type Props = { searchParams: Promise<{ month?: string; result?: string; removed?: string; role?: string; gig?: string }> };
+type Props = { searchParams: Promise<{ date?: string; month?: string; result?: string; removed?: string; role?: string; gig?: string }> };
 const field = "block w-full rounded border border-current/25 bg-transparent p-2";
 const button = "rounded border border-current/25 px-3 py-2";
 
@@ -58,7 +58,7 @@ export default async function WorkCosts({ kind, searchParams }: Props & { kind: 
       {returnState()}
       <input type="hidden" name="id" value={entry?.id ?? crypto.randomUUID()} />
       <input type="hidden" name="command" value={entry ? "edit" : "create"} />
-      <label>Date<input className={field} name="date" type="date" required defaultValue={entry?.expense_date ?? entry?.trip_date} /></label>
+      <label>Date<input className={field} name="date" type="date" required defaultValue={entry?.expense_date ?? entry?.trip_date ?? (sp.date?.slice(0, 7) === month ? sp.date : undefined)} /></label>
       <label>{expenses ? "Amount (USD)" : "Miles"}<input className={field} name="quantity" type="number" min="0.01" max="99999999.99" step="0.01" defaultValue={entry && quantity(entry)} required /></label>
       <label>{expenses ? "Category" : "Purpose"}<input className={field} name="category" pattern={expenses ? "[a-z][a-z0-9_]*" : undefined}
         title={expenses ? "Use lowercase letters, numbers and underscores, for example meals or supplies" : undefined} maxLength={120} required defaultValue={entry?.category_key ?? entry?.purpose} /></label>

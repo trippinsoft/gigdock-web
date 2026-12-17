@@ -33,7 +33,7 @@ export async function saveEngagement(form: FormData) {
     revalidatePath(base,"layout");
     revalidatePath("/insights");
     revalidatePath("/today");
-    for (const path of ["/gigs","/calendar","/workspace/clients","/workspace/payment-monitor"]) revalidatePath(path);
+    for (const path of ["/gigs","/calendar","/workspace/clients","/payments","/insights","/workspace/payment-monitor"]) revalidatePath(path);
     redirect(base+(saved.data?.work_id ? "/"+saved.data.work_id : "")+suffix);
   }
   const hourly = read("pricing") === "hourly";

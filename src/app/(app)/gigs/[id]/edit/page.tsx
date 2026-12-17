@@ -21,11 +21,13 @@ export const metadata: Metadata = {
 };
 
 export default async function EditGigPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{ date?: string }>;
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const { date } = await searchParams;
   const gig = await getGig(id);
   if (!gig) notFound();
 
@@ -90,7 +92,7 @@ export default async function EditGigPage({
         companies={companies}
         projects={projects}
         roles={roles}
-        draftDatesEditor={isDraft ? <GigDatesEditor gigId={id} initial={dates as RawDay[]} payModel={payModel} /> : undefined}
+        draftDatesEditor={isDraft ? <GigDatesEditor suggestedDate={date} gigId={id} initial={dates as RawDay[]} payModel={payModel} /> : undefined}
       />
 
       {/* Existing gigs manage dates and payments after the main editor. */}

@@ -80,6 +80,28 @@ try {
     assert.equal(prefs.size,13);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     console.log("Tool Library",width);
+    for(const [label,path] of Object.entries({"Work Calendar":"/calendar",GigTrack:"/gigs","Financial Insights":"/insights","Payment Monitor":"/payments"})){
+      const link=page.getByRole("link",{name:"Open "+label,exact:true});
+      assert.equal(await link.getAttribute("href",{timeout:5000}),path);
+    }
+    await page.getByRole("link",{name:"Open Work Calendar",exact:true}).click();
+    await page.waitForURL(base+"/calendar");
+    await page.getByLabel("Next month").click();
+    await page.waitForURL(/calendar\?month=/);
+    const nextMonthUrl=page.url();
+    await page.getByLabel("Previous month").click();
+    await page.waitForURL(url=>url.href!==nextMonthUrl);
+    await page.waitForLoadState("networkidle");
+    const day=page.locator("button[aria-label^='20']").nth(10);
+    const date=await day.getAttribute("data-date");
+    await day.click();
+    await page.getByText("Mark unavailable",{exact:true}).waitFor();
+    await page.getByText("New gig",{exact:true}).waitFor();
+    assert.equal(await page.getByRole("link",{name:"Add expense",exact:true}).getAttribute("href"),"/expenses?month="+date.slice(0,7)+"&date="+date);
+    await page.getByRole("link",{name:"Add document",exact:true}).click();
+    await page.waitForURL(base+"/documents?add="+date);
+    await page.locator("input[type=file]").first().waitFor({state:"attached"});
+    console.log("Calendar to document",width);
     const visit=async path=>{
       await page.goto(base+"/workspace/"+path,{waitUntil:"load"});
       console.log(path,width);

@@ -156,8 +156,8 @@ export default function CalendarDaySheet({
               busy={flagBusy}
             />
           )}
-          <ActionRow icon={<IconDoc />} label="Add document" hint="Soon on web" disabled />
-          <ActionRow icon={<IconReceipt />} label="Add expense" hint="Soon on web" disabled />
+          <ActionRow icon={<IconDoc />} label="Add document" href={`/documents?add=${date}${picked?.gig_id ? "&gig=" + picked.gig_id : ""}`} />
+          <ActionRow icon={<IconReceipt />} label="Add expense" href={`/expenses?month=${date.slice(0, 7)}&date=${date}${picked?.gig_id ? "&gig=" + picked.gig_id : ""}`} />
         </div>
       </div>
     </>

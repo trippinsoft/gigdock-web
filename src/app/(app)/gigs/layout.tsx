@@ -1,3 +1,4 @@
+import ToolShortcut from "@/components/app/ToolShortcut";
 import { getGigs, getCompanies } from "@/lib/backoffice";
 import MasterDetailLayout from "@/components/app/MasterDetailLayout";
 import GigMasterList from "@/components/app/GigMasterList";
@@ -15,7 +16,7 @@ export default async function GigsLayout({
   const nameById = new Map(companies.map((c) => [c.id, c.name]));
   const enriched = gigs.map((g) => ({ ...g, company_name: g.gig_company_id ? nameById.get(g.gig_company_id) ?? null : null }));
   return (
-    <MasterDetailLayout basePath="/gigs" master={<GigMasterList gigs={enriched} />}>
+    <MasterDetailLayout basePath="/gigs" master={<GigMasterList gigs={enriched} shortcut={<ToolShortcut slug="gig-tracker">Quick entry and work roles</ToolShortcut>} />}>
       {children}
     </MasterDetailLayout>
   );
