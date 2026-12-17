@@ -26,3 +26,18 @@ test("reordering or hiding does not erase widget preferences or disable other to
   assert(!restored.visible.some(w=>w.key==="widget-insight"));
   assert(restored.tools.find(t=>t.key==="time")?.enabled);
 });
+
+test("ExtraJobs uses the legacy connection only until a tool preference exists",()=>{
+  for(const connected of [false,true]){
+    assert.equal(workspaceLayout([],connected).extraJobsEnabled,connected);
+    for(const enabled of [false,true]){
+      const prefs=[{solution_key:"extrajobs",enabled,display_order:null}];
+      const layout=workspaceLayout(prefs,connected);
+      assert.equal(layout.extraJobsEnabled,enabled);
+      assert.equal(layout.visible.some(w=>w.owner==="extrajobs"),enabled);
+      const hidden=workspaceLayout([...prefs,{solution_key:"widget-opportunities",enabled:false,display_order:null}],connected);
+      assert.equal(hidden.extraJobsEnabled,enabled);
+      assert(!hidden.visible.some(w=>w.owner==="extrajobs"));
+    }
+  }
+});

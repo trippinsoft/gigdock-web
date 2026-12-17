@@ -121,7 +121,8 @@ export default function AppShell({
       {href:"/settings/alerts",label:"Opportunity Alerts",icon:iconBell()},
       {href:"/projects",label:"Projects",icon:iconBriefcase()},
     ]},
-    ...legacy.filter(g=>g.label==="Learn" || g.label==="Account"),
+    ...legacy.filter(g=>g.label==="Learn" || g.label==="Account")
+      .map(group => ({...group, items:group.items.filter(item => item.href !== "/connections")})),
   ] : legacy;
 
   async function signOut() {

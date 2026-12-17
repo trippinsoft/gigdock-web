@@ -39,6 +39,10 @@ export async function setWorkspaceSolution(form: FormData) {
     user_id: user.id, solution_key: solutionKey, enabled: enabled === "true",
   });
   if (error) throw new Error("Could not update the workspace.");
+  if (solutionKey === "extrajobs") {
+    revalidatePath("/opportunities");
+    revalidatePath("/workspace/library/extra-jobs");
+  }
   revalidatePath("/workspace");
   revalidatePath("/", "layout");
 }

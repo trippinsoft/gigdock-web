@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { permanentRedirect } from "next/navigation";
+import { getToolLayout } from "@/lib/tool-layout";
+import { permanentRedirect, redirect } from "next/navigation";
 import OpportunitiesFeed from "@/components/OpportunitiesFeed";
 import AppShell from "@/components/AppShell";
 import {
@@ -35,13 +36,9 @@ export default async function OpportunitiesPage() {
   // Public opportunity discovery now belongs to ExtraJobs. Keep the GigDock route only for signed-in users.
   if (!user) permanentRedirect("https://extrajobs.co/opportunities");
 
-  // Signed-in visitor: the ExtraJobs background connection gates the
-  // in-app feed. OFF means we do not fetch or render active
-  // opportunities — a compact rebound explains the state and links to
-  // /connections. The connection is server-authoritative (RPC), so this
-  // survives navigation and reload without any client state.
-  const [plan, extrajobs] = await Promise.all([getPlan(), hasExtraJobsBackground()]);
-  if (!extrajobs) {
+  const [plan, layout] = await Promise.all([getPlan(), getToolLayout()]);
+  if (layout && !layout.extraJobsEnabled) redirect("/workspace/library/extra-jobs");
+  if (!layout && !(await hasExtraJobsBackground())) {
     return (
       <AppShell userEmail={user.email} plan={plan} hasExtraJobs={false}>
         <div className="max-w-3xl mx-auto py-10">
@@ -78,7 +75,10 @@ export default async function OpportunitiesPage() {
   const workRolesSet = !!roleGate?.work_roles_set_at;
   const hideGigFit = workRolesSet && !isPerformer;
   return (
-    <AppShell userEmail={user.email} plan={plan} hasExtraJobs={true}>
+    <AppShell userEmail={user.email} plan={plan} hasExtraJobs
+      hasWorkspace={!!layout}
+      tools={layout?.tools.filter(t=>t.enabled).map(t=>({href:t.href,label:t.name}))}
+      hasAiPanel={!!layout && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2"}>
       <OpportunitiesFeed bareChrome initialOpps={opps} now={now} hideGigFit={hideGigFit} />
     </AppShell>
   );

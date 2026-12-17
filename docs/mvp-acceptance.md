@@ -83,3 +83,7 @@ TypeScript passed. Node 61 and library 11 tests passed. Synthetic Chromium at 39
 ### Work role prompt regression
 
 scripts/test-profile-roles.mjs passed with local Next and authenticated development Supabase. A fictional pilot with markets but no roles opened the Today link at 390px, saved two catalog roles and Other with detail, then reloaded. At 1440px removing Other cleared its detail, retained both roles and markets and removed the Today prompt. The initial test used a conditional attention panel as its readiness check. Replaced that check with Customize Today and reran with a fresh fixture. Both test accounts disabled. TypeScript and 61 Node tests passed. No physical device or hosted session claimed.
+
+### Single ExtraJobs control
+
+TypeScript and 12 library tests passed. Focused local Chromium fixture at 390 and 1440px verified activation with the legacy connection off, feed search and Saved/Applied tabs, Connections redirect, hiding and direct feed link returning to the listing. Fixed the browser stub to return a list for the opportunity refresh. No live account or delivery test in this pass.

@@ -55,6 +55,7 @@ try {
     page.setDefaultTimeout(45000);
     page.on("pageerror",e=>console.log("Page exception",page.url(),e.stack));
     await page.route("**/*",r=>r.request().url().startsWith(base+"/") ? r.continue() : r.fulfill({json:{}}));
+    await page.route("**/rest/v1/opportunities?**",r=>r.fulfill({json:[]}));
     await page.goto(base+"/signup",{waitUntil:"domcontentloaded"});
     await page.waitForLoadState("networkidle");
     const next=page.getByRole("button",{name:"Continue",exact:true});
@@ -70,6 +71,26 @@ try {
     await page.context().addCookies([{name:"sb-127-auth-token",value:"base64-"+Buffer.from(JSON.stringify(session)).toString("base64url"),url:base}]);
     await page.goto(base+"/workspace",{waitUntil:"domcontentloaded"});
     const action=name=>page.getByRole("button",{name,exact:true});
+    // The fixture's legacy connection stays off throughout this test.
+    await action("Activate ExtraJobs").click();
+    await page.getByRole("link",{name:"Open ExtraJobs",exact:true}).click();
+    await page.waitForURL(base+"/opportunities");
+    await page.waitForLoadState("networkidle");
+    await page.getByPlaceholder("Search opportunities...").first().waitFor({state:"attached"});
+    await page.getByRole("button",{name:"Saved",exact:true}).first().waitFor({state:"attached"});
+    await page.getByRole("button",{name:"Applied",exact:true}).first().waitFor({state:"attached"});
+    assert.equal(await page.locator('a[href="/connections"]').count(),0);
+    await page.goto(base+"/connections",{waitUntil:"networkidle"});
+    await page.waitForURL(base+"/workspace/library/extra-jobs");
+    await page.getByRole("link",{name:"Open ExtraJobs",exact:true}).waitFor();
+    await page.goto(base+"/workspace",{waitUntil:"networkidle"});
+    await action("Hide ExtraJobs").click();
+    await action("Activate ExtraJobs").waitFor();
+    await page.goto(base+"/opportunities",{waitUntil:"networkidle"});
+    await page.waitForURL(base+"/workspace/library/extra-jobs");
+    await action("Activate ExtraJobs").waitFor();
+    await page.goto(base+"/workspace",{waitUntil:"networkidle"});
+    console.log("ExtraJobs single activation",width);
     await action("Hide Time Tracker").click();
     await action("Activate Time Tracker").waitFor();
     await action("Activate Time Tracker").click();

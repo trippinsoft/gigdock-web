@@ -6,10 +6,9 @@ import { workspaceLayout } from "./solution-listings";
 export const getToolLayout = cache(async () => {
   const db = await createSupabaseServer();
   if ((await db.rpc("platform_can_access_workspace")).data !== true) return null;
-  const [prefs, connected] = await Promise.all([
-    db.from("platform_workspace_preferences").select("solution_key,enabled,display_order"),
-    hasExtraJobsBackground(),
-  ]);
+  const prefs = await db.from("platform_workspace_preferences").select("solution_key,enabled,display_order");
   if (prefs.error) return null;
-  return workspaceLayout(prefs.data, connected);
+  // Existing users inherit their connection until Workspace has a saved preference.
+  const selected = prefs.data.find(row => row.solution_key === "extrajobs");
+  return workspaceLayout(prefs.data, selected?.enabled ?? await hasExtraJobsBackground());
 });

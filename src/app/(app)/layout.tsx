@@ -64,12 +64,12 @@ export default async function AppLayout({
   }
 
   const supabase = await createSupabaseServer();
-  const [plan, hasExtraJobs, workspace] = await Promise.all([
+  const [plan, workspace] = await Promise.all([
     getPlan(),
-    hasExtraJobsBackground(),
     supabase.rpc("platform_can_access_workspace"),
   ]);
   const layout = workspace.data === true ? await getToolLayout() : null;
+  const hasExtraJobs = layout?.extraJobsEnabled ?? await hasExtraJobsBackground();
   return (
     <AppShell tools={layout?.tools.filter(t=>t.enabled).map(t=>({href:t.href,label:t.name}))} userEmail={user.email} plan={plan} hasExtraJobs={hasExtraJobs} hasWorkspace={workspace.data === true}
       hasAiPanel={workspace.data === true && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2"}>

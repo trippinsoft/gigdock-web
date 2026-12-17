@@ -41,5 +41,5 @@ export function workspaceLayout(prefs: Preference[], connected: boolean) {
   const tools = ordered(solutionListings);
   const active = new Set(tools.filter(t=>t.enabled).map(t=>t.key));
   const modules = ordered(widgets);
-  return {tools, modules, visible:modules.filter(w=>w.enabled && active.has(w.owner) && (connected || w.owner!=="extrajobs"))};
+  return {tools, modules, extraJobsEnabled:active.has("extrajobs"), visible:modules.filter(w=>w.enabled && active.has(w.owner))};
 }

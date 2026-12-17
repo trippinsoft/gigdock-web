@@ -48,13 +48,10 @@ export default async function TodayPage() {
   const todayStr = fmt(now);
   const tomorrowStr = fmt(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
 
-  // ExtraJobs background connection gates every opportunity surface on
-  // Today. When OFF we skip the network entirely — no opps to rank, no
-  // fit lookup, no "Opportunities for you" module.
   const layout = await getToolLayout();
   const selected = layout?.visible ?? widgets;
   const show = (key: string) => selected.some(w => w.key === "widget-"+key);
-  const extrajobs = show("opportunities") && await hasExtraJobsBackground();
+  const extrajobs = show("opportunities") && (layout?.extraJobsEnabled ?? await hasExtraJobsBackground());
   const moneyData = show("money") || show("insight");
   const dates = show("next") || show("upcoming");
 

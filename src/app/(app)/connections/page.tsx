@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { getUserConnection } from "@/lib/backoffice";
 import ExtraJobsToggle from "@/components/app/ExtraJobsToggle";
 
-// Connections — canonical place to enable/disable the ExtraJobs
+import { redirect } from "next/navigation";
+import { getToolLayout } from "@/lib/tool-layout";
+
+// Legacy accounts still use the ExtraJobs
 // background-opportunities connection. Server-rendered against
 // get_user_connection so legacy users see their true effective state.
 
@@ -14,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ConnectionsPage() {
+  if (await getToolLayout()) redirect("/workspace/library/extra-jobs");
   const read = await getUserConnection("extrajobs_background");
 
   return (

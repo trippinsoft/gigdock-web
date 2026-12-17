@@ -92,3 +92,7 @@ Reused MasterRow, MetricCard, tool icons and GigDock's visual scale across clien
 ### Today to Profile work roles
 
 Restored the missing work-roles anchor with WorkRolesPicker, server catalog and signed-in profile reads, and the existing set_work_roles action. Kept Work Markets and GigFit separate. Invalidate Today and Profile after successful role or market changes. No migrations or customer edits. Development catalog contained 17 active roles.
+
+### ExtraJobs activation
+
+The Tool Library selection now controls Workspace navigation, the feed and Today. Existing accounts inherit the old connection until a workspace preference is stored. Widget visibility remains independent. Old Connections links open the ExtraJobs listing for Workspace users. Non-workspace accounts retain Connections. No changes to saved or applied records, notification preferences, subscriptions or standalone ExtraJobs.
