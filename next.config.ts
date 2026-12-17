@@ -6,6 +6,13 @@ if (["gigdock-v2", "mvp-13-integration"].includes(process.env.VERCEL_GIT_COMMIT_
   throw new Error("Build V2 and MVP branches only as a Vercel preview against development Supabase.");
 }
 
+if (process.env.VERCEL_GIT_COMMIT_REF === "mvp-13-integration" &&
+    (!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.startsWith("sb_publishable_") ||
+      process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.STRIPE_SECRET_KEY ||
+      process.env.STRIPE_WEBHOOK_SECRET || process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY)) {
+  throw new Error("MVP preview requires a publishable key with privileged integrations disabled.");
+}
+
 const nextConfig: NextConfig = {
   async headers() {
     return [
