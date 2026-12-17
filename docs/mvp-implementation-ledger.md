@@ -14,3 +14,7 @@ Authority: [master v1.0](GigDock-Master-Specification.md). [Baseline](mvp-featur
 ### M0 follow-up (baseline 0e8b98c)
 
 A02 and A16: added both fictional users to the pilot inside the two rollback fixtures. Both reruns passed including isolation. No policy change. Next build guard now includes mvp-13-integration. Negative production URL checks and positive development preview config check run locally. Keep this branch off automatic deployments. No changes to existing pilot, native or ExtraJobs.
+
+### A12 / A14 / A15 · M4 dependency
+
+Shared authenticated cost reads use existing entitlement and RLS, deleted filters and half-open dates. Tax Ready and report rows now share expense, receipt and per-trip mileage calculations. Missing rates are explicit. Document period filtering precedes pagination with upload fallback. Signature requests batched by 100. Today only needs five payments. No migration. Synthetic tests cover rates, missing access, rounding, export input, capped responses and failures. Actual PDF/CSV files, storage and full browser parity remain open. Gross/net and signed payment semantics still need separate validation.

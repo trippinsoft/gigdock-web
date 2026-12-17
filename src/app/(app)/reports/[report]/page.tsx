@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getInsights, getDocuments, getPlan } from "@/lib/backoffice";
+import { getInsights, getDocuments, getPlan, getReportCosts } from "@/lib/backoffice";
 import {
   REPORT_META, buildReport, filterDocsByPeriod, isReportId,
   type ReportId, type BuiltReport,
@@ -71,10 +71,11 @@ export default async function ReportDetailPage({
 
   let docs: Awaited<ReturnType<typeof getDocuments>> = [];
   if (id === "documents" || id === "taxReady") {
-    docs = filterDocsByPeriod(await getDocuments(), mode, period);
+    docs = filterDocsByPeriod(await getDocuments({start,end}), mode, period);
   }
 
-  const built = buildReport(id, data, docs, Date.now());
+  const costs = id === "expenses" || id === "taxReady" ? await getReportCosts(start, end) : undefined;
+  const built = buildReport(id, data, docs, Date.now(), costs);
   const hasRows = built.rows.length > 0;
 
   const reportData: ReportData = {

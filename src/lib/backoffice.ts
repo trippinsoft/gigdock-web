@@ -1,3 +1,4 @@
+import { allRows, summarizeCosts } from "./report-costs";
 // Server-only data-access layer for the authenticated web back-office.
 //
 // Every function here runs on the server under the caller's Supabase session,
@@ -173,15 +174,17 @@ export async function getEarningsSummary(
 }
 
 /** All payments across gigs, newest first, with the gig title embedded. */
-export async function getAllPayments(): Promise<PaymentWithGig[]> {
+export async function getAllPayments(limit?: number): Promise<PaymentWithGig[]> {
   const supabase = await createSupabaseServer();
-  const { data, error } = await supabase
+  const data = await allRows((from, to) => {
+    const query = supabase
     .from("gig_payments")
     .select("*, gig:gigs(title)")
     .is("deleted_at", null)
     .order("pay_date", { ascending: false })
-    .limit(500);
-  if (error) throw error;
+    .order("id");
+    return query.range(from, to);
+  }, limit);
   return (data ?? []) as unknown as PaymentWithGig[];
 }
 
@@ -347,17 +350,24 @@ export async function getDateFlags(
 }
 
 /** All of the user's documents, newest first. */
-export async function getDocuments(): Promise<(DocumentRow & { gig: { title: string; primary_role_key?: string | null } | null })[]> {
+export async function getDocuments(period?: {start:string; end:string}): Promise<(DocumentRow & { gig: { title: string; primary_role_key?: string | null } | null })[]> {
   const supabase = await createSupabaseServer();
-  const { data, error } = await supabase
+  const data = await allRows((from, to) => {
+    const query = supabase
     .from("documents")
     .select(
       "id, user_id, gig_id, project_id, payment_id, document_type, display_name, storage_path, original_file_name, mime_type, file_size, document_date, notes, created_at, gig:gigs(title, primary_role_key)"
     )
     .is("deleted_at", null)
     .order("created_at", { ascending: false })
-    .limit(500);
-  if (error) throw error;
+    .order("id");
+    if (period) {
+      const { start, end } = period;
+      if (![start,end].every(v => /^\d{4}-\d{2}-\d{2}$/.test(v))) throw new Error("Invalid document period");
+      query.or(`and(document_date.gte.${start},document_date.lt.${end}),and(document_date.is.null,created_at.gte.${start}T00:00:00Z,created_at.lt.${end}T00:00:00Z)`);
+    }
+    return query.range(from, to);
+  });
   return (data ?? []) as unknown as (DocumentRow & { gig: { title: string; primary_role_key?: string | null } | null })[];
 }
 
@@ -368,13 +378,13 @@ export async function getSignedDocUrls(
 ): Promise<Record<string, string>> {
   if (paths.length === 0) return {};
   const supabase = await createSupabaseServer();
-  const { data, error } = await supabase.storage
-    .from("documents")
-    .createSignedUrls(paths, 60 * 10); // 10 minutes
-  if (error) throw error;
   const out: Record<string, string> = {};
-  for (const item of data ?? []) {
-    if (item.signedUrl && item.path) out[item.path] = item.signedUrl;
+  for (let i = 0; i < paths.length; i += 100) {
+    const { data, error } = await supabase.storage.from("documents").createSignedUrls(paths.slice(i,i+100), 600);
+    if (error) throw error;
+    for (const item of data ?? []) {
+      if (item.signedUrl && item.path) out[item.path] = item.signedUrl;
+    }
   }
   return out;
 }
@@ -748,3 +758,19 @@ export const getPlan = cache(async (): Promise<"free" | "pro"> => {
     return "free";
   }
 });
+
+export async function getReportCosts(start: string, end: string) {
+  const db = await createSupabaseServer();
+  const {data: allowed, error} = await db.rpc("can_use_expenses_mileage");
+  if (error) throw error;
+  if (allowed !== true) return null;
+  const [expenses,trips,rates] = await Promise.all([
+    allRows((a,b) => db.from("work_expenses").select("amount,expense_date,category_key,merchant,receipt_document_id")
+      .is("deleted_at",null).gte("expense_date",start).lt("expense_date",end).order("id").range(a,b)),
+    allRows((a,b) => db.from("work_mileage").select("trip_date,miles,purpose")
+      .is("deleted_at",null).gte("trip_date",start).lt("trip_date",end).order("id").range(a,b)),
+    allRows((a,b) => db.from("business_mileage_rates").select("effective_from,effective_to,rate_per_mile")
+      .lt("effective_from",end).gt("effective_to",start).order("effective_from").range(a,b)),
+  ]);
+  return summarizeCosts(expenses,trips,rates);
+}

@@ -61,7 +61,7 @@ export default async function TodayPage() {
     getNeedsAttention(),
     getGigs({ sort: "recent" }),
     getCompanies(),
-    getAllPayments(),
+    getAllPayments(5),
     extrajobs ? getRecentOpportunities(30) : Promise.resolve([] as Awaited<ReturnType<typeof getRecentOpportunities>>),
     getDisplayName(),
     getDefaultPerformerProfile(),

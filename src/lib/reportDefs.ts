@@ -1,3 +1,4 @@
+import type { ReportCosts } from "./report-costs";
 // Report catalog + buildReport — the web port of the mobile reportDefinitions.js
 // and ReportDetailScreen.buildReport(). Pure/server-safe: maps an
 // InsightsOverview (+ documents for the documents/taxReady reports) into summary
@@ -142,7 +143,8 @@ export function buildReport(
   id: ReportId,
   data: InsightsOverview | null,
   docs: DocWithGig[],
-  _now: number = Date.now()
+  _now: number = Date.now(),
+  costs?: ReportCosts | null
 ): BuiltReport {
   const grossEarned = data?.gross_earned ?? 0;
   const outstanding = data?.outstanding ?? 0;
@@ -238,12 +240,14 @@ export function buildReport(
     case "expenses":
       return {
         summary: [
-          { label: "Expenses", value: "No data recorded" },
-          { label: "Mileage", value: "No data recorded" },
+          { label: "Expenses", value: costs?.expenses ?? (costs === null ? "Unavailable" : "No data recorded") },
+          { label: "Mileage", value: costs ? costs.miles+" mi" : "Unavailable" },
+          { label: "Potential mileage deduction", value: costs?.potential ?? "Unavailable" },
         ],
-        columns: ["Record", "Status"],
-        rows: [],
-        emptyText: "No expenses or mileage recorded yet",
+        columns: ["Date", "Record", "Details", "Expense", "Miles", "Potential deduction", "Receipt"],
+        rows: costs?.rows ?? [],
+        emptyText: costs ? "No expenses or mileage recorded in this period" : "Expense and mileage records are unavailable for this account.",
+        note: "A potential mileage deduction is separate from actual expenses.",
       };
 
     case "taxReady": {
@@ -264,8 +268,8 @@ export function buildReport(
           ["Work summary", `${data?.gigs_worked || 0} gigs`, `${data?.days_worked || 0} work days · ${money(grossEarned)} gross`],
           ["Payment summary", `${paymentCount} payments`, `${money(received)} received · ${money(outstanding)} outstanding`],
           ["Net completeness", netStatus, `Net recorded for ${netComplete} of ${paymentCount} applicable payments`],
-          ["Expenses", "No data", "No expenses recorded yet"],
-          ["Mileage", "No data", "No mileage recorded"],
+          ...(costs?.checklist.map(c => [c.label, c.count ? "Recorded" : "No data", c.desc])
+            ?? ["Expenses","Mileage"].map(label => [label,"Unavailable","Records unavailable for this account"])),
           ["Tax documents", taxDocs.length ? `${taxDocs.length} recorded` : "No data", taxDetails],
         ],
         emptyText: "No records found for this period",

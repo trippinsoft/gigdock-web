@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getInsights, getDocuments, getPlan } from "@/lib/backoffice";
+import { getInsights, getDocuments, getPlan, getReportCosts } from "@/lib/backoffice";
 import { money } from "@/lib/format";
 import { ProBadge } from "@/components/app/pro";
 import { paymentNetStats } from "@/lib/reportDefs";
@@ -149,11 +149,12 @@ function Card({ title, subtitle, children }: { title: string; subtitle?: string;
 function TaxReadyExperience({
   year,
   data,
-  allDocs,
+  allDocs, costs,
 }: {
   year: number;
   data: InsightsOverview | null;
   allDocs: Doc[];
+  costs: Awaited<ReturnType<typeof getReportCosts>>;
 }) {
   const { paymentCount, netComplete, missingNet, recordedNet } = paymentNetStats(data);
   const gigsWorked = data?.gigs_worked ?? 0;
@@ -231,8 +232,9 @@ function TaxReadyExperience({
           desc={missingNet > 0 ? `Net amounts missing from ${missingNet} applicable ${missingNet === 1 ? "payment" : "payments"}` : `${paymentCount} payments recorded`}
           action={missingNet > 0 ? { label: "Review Payments", href: "/payments", event: "tax_ready_item_reviewed", props: { item: "payments" } } : undefined}
         />
-        <ChecklistRow label="Expenses" status="No Data" desc="No expenses recorded yet" />
-        <ChecklistRow label="Mileage" status="No Data" desc="No mileage recorded" />
+        {costs ? costs.checklist.map(c => (
+          <ChecklistRow key={c.label} label={c.label} status={c.count ? "Recorded" : "No Data"} desc={c.desc} />
+        )) : <p>Expense and mileage records are unavailable for this account.</p>}
         <ChecklistRow
           label="Tax Documents"
           status={taxCount ? "Recorded" : "No Data"}
@@ -276,12 +278,12 @@ export default async function TaxReadyPage({ searchParams }: { searchParams: Pro
   const [plan, data, allDocs] = await Promise.all([
     getPlan(),
     getInsights(start, end, "year"),
-    getDocuments(),
+    getDocuments({start,end}),
   ]);
 
   const taxDocs = taxDocumentsForYear(allDocs, year);
   if (plan !== "pro") {
     return <LockedSplash year={year} gross={data?.gross_earned} taxDocs={taxDocs} />;
   }
-  return <TaxReadyExperience year={year} data={data} allDocs={allDocs} />;
+  return <TaxReadyExperience year={year} data={data} allDocs={allDocs} costs={await getReportCosts(start,end)} />;
 }
