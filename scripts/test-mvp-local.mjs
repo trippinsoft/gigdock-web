@@ -8,16 +8,24 @@ const user = {id:"11111111-1111-4111-8111-111111111111",email:"mvp@example.inval
 const client="22222222-2222-4222-8222-222222222222";
 const work="33333333-3333-4333-8333-333333333333";
 const company={id:client,name:"Example studio",kind:"gig",email:"test@example.invalid"};
+const personal={entries:[],timer:null};
+let submitted, lastRole;
+let pro=true;
 const prefs = new Map();
 const db = createServer(async (req,res)=>{
   const path = req.url.split("?")[0].split("/").pop();
   let body="";
   for await(const data of req) body+=data;
   const fixture = {
+    platform_personal_time:personal,platform_direct_invoice:{work_id:work},platform_personal_time_action:{entry:"fixture"},
     companies:Number(new URL(req.url,base).searchParams.get("offset")) ? [] : [company],
     platform_client_history:{...company,contacts:[],work:[{id:work,title:"Example engagement",freelance:true,earned:200,received:75,remaining:125,date:"2026-12-01"}]},
     platform_list_freelance:[{work_id:work,title:"Example engagement",client:company.name,accepted_on:"2026-12-01",completed_on:null,scope:"Design",fixed_fee:null,time_entries:[{id:"entry",billable:true,minutes:120,worked_on:"2026-12-01"}],expenses:0,gross_earned:200,total_paid:75,earned_outstanding:125,estimated_profit:200,invoice:null}],
     platform_project_billing:{client_id:client,billing_details:company,client_projects:[],timer:null,hourly_rate:100,unbilled_minutes:0,time_status:{entry:"billed"},expenses:[],receipts:[],contacts:[],invoices:[],has_legacy_invoice:false},
+    has_active_entitlement:pro,load_insights_overview:{payments:[
+      {title:"Design",pay_date:"2026-01-05",gross:200,net:null},
+      {title:"Refund",pay_date:"2026-01-06",gross:-25,net:null}
+    ]},
     user, platform_can_access_workspace:true,
     work_roles_catalog:[{role_key:"background_actor",label:"Background Actor"},{role_key:"graphic_designer",label:"Graphic designer"}],
     markets:[{code:"GA",name:"Georgia"}],
@@ -26,6 +34,15 @@ const db = createServer(async (req,res)=>{
   };
   if(path==="platform_workspace_preferences" && req.method==="POST"){
     for(const row of [JSON.parse(body)].flat()) prefs.set(row.solution_key,{...prefs.get(row.solution_key),...row});
+  }
+  if(path==="load_insights_overview") lastRole=JSON.parse(body).p_primary_role_key;
+  if(path==="platform_direct_invoice") submitted=JSON.parse(body);
+  if(path==="platform_personal_time_action"){
+    const a=JSON.parse(body);
+    console.log("Time action",a.p_action);
+    if(a.p_action==="start") personal.timer={started_at:new Date().toISOString(),work_id:null};
+    if(a.p_action==="stop") personal.timer=null;
+    if(a.p_action==="save") personal.entries=[{id:work,worked_on:a.p_day,minutes:Number(a.p_minutes),notes:a.p_notes,billable:a.p_billable}];
   }
   res.setHeader("Content-Type","application/json");
   res.end(JSON.stringify(fixture[path]??[]));
@@ -36,6 +53,7 @@ try {
   for(const width of [390,1440]){
     const page=await browser.newPage({viewport:{width,height:900}});
     page.setDefaultTimeout(45000);
+    page.on("pageerror",e=>console.log("Page exception",page.url(),e.stack));
     await page.route("**/*",r=>r.request().url().startsWith(base+"/") ? r.continue() : r.fulfill({json:{}}));
     await page.goto(base+"/signup",{waitUntil:"domcontentloaded"});
     await page.waitForLoadState("networkidle");
@@ -63,8 +81,8 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     console.log("Tool Library",width);
     const visit=async path=>{
-      await page.goto(base+"/workspace/"+path,{waitUntil:"domcontentloaded"});
-      console.log(path,width,(await page.locator("body").innerText()).slice(-280));
+      await page.goto(base+"/workspace/"+path,{waitUntil:"load"});
+      console.log(path,width);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     };
     await visit("clients?client="+client);
@@ -79,6 +97,46 @@ try {
     await visit("freelance/"+work+"?tool=invoices");
     assert.equal(await page.getByText("Project invoices",{exact:true}).count(),1);
     assert.equal(await action("Start timer").count(),0);
+    await visit("freelance?tool=time");
+    await page.waitForFunction(()=>document.querySelector("form:has(button[name=action]) input[name=request_key]")?.value?.length===36);
+    await action("Start timer").click();
+    await page.locator('form:has(input[name=started]) input[name=request_key]:not([value=""])').waitFor({state:"attached"});
+    await action("Stop and log").click();
+    await action("Start timer").waitFor();
+    await page.locator('form:has(input[name=minutes]) input[name=request_key]:not([value=""])').first().waitFor({state:"attached"});
+    await page.getByLabel("Minutes",{exact:true}).first().fill("42");
+    await action("Log time").click();
+    await page.getByText(/42 min · Nonbillable/).waitFor();
+    await visit("freelance?tool=invoices");
+    await page.locator('form:has(button[value="direct_invoice"]) input[name=request_key]:not([value=""])').waitFor({state:"attached"});
+    const draft=page.locator("form").filter({has:action("Create draft")});
+    await draft.getByLabel("From",{exact:true}).fill("Taylor");
+    await draft.getByLabel("Customer name").fill("Studio");
+    await draft.getByLabel("Due date").fill("2030-12-01");
+    await action("Add line item").click();
+    for(let i=0;i<2;i++){
+      await draft.getByLabel("Item "+(i+1)).fill(["Design","Review"][i]);
+      await draft.locator('[name="amount"]').nth(i).fill(["180","20"][i]);
+    }
+    await action("Create draft").click();
+    await page.waitForURL("**/"+work+"?tool=invoices");
+    assert.deepEqual(submitted.p_lines,[{description:"Design",amount:"180"},{description:"Review",amount:"20"}]);
+    assert.equal(submitted.p_name,"Studio");
+    console.log("Standalone submissions",width);
+    const report=base+"/reports/payments?mode=year&p=2026&role=graphic_designer";
+    await page.goto(report,{waitUntil:"networkidle"});
+    assert.equal(lastRole,"graphic_designer");
+    const csv=page.waitForEvent("download");
+    await action("Export CSV").click();
+    const download=await csv;
+    const contents=await (await import("node:fs/promises")).readFile(await download.path(),"utf8");
+    for(const token of ["Graphic designer","$175.00","Refund","Not recorded"]) assert(contents.includes(token),token);
+    pro=false;
+    await page.goto(report,{waitUntil:"networkidle"});
+    assert.equal(await action("Export CSV").count(),0);
+    assert.equal(await action("Export PDF").count(),0);
+    pro=true;
+    console.log("Report export and free controls",width);
     await page.close();
   }
 } finally {await browser.close();db.close();}

@@ -96,7 +96,7 @@ function fail(msg: string): never {
   assert.equal(r.summary[0].label, "Gross paid");
   assert.equal(r.summary[2].value, "5 missing");
   assert.equal(r.summary[0].value, money(2013));
-  assert.equal(r.summary[1].value, money(900.76));
+  assert.equal(r.summary[1].value, money(900.76)+" (partial)");
   assert.deepEqual(r.columns, ["Date", "Gig", "Gross paid", "Recorded net"]);
   const notRecorded = r.rows.filter((row) => row[3] === "Not recorded");
   assert.equal(notRecorded.length, 5);
@@ -125,7 +125,7 @@ function fail(msg: string): never {
   assert.equal(r.summary[0].label, "Payments received");
   assert.equal(r.summary[0].value, money(2013));
   assert.equal(r.summary[1].value, "8");
-  assert.equal(r.summary[2].value, money(900.76));
+  assert.equal(r.summary[2].value, money(900.76)+" (partial)");
   assert.deepEqual(r.columns, ["Gig", "Date", "Gross", "Net"]);
   assert.equal(r.rows.length, 8, "Payments lists payment transactions only");
   assert.equal(r.rows.filter((row) => row[3] === "Not recorded").length, 5);
@@ -154,7 +154,7 @@ function fail(msg: string): never {
   const gn = buildReport("grossNet", mismatched, []);
   const pay = buildReport("payments", mismatched, []);
   assert.equal(gn.summary[0].value, money(2013));
-  assert.equal(gn.summary[1].value, money(900.76));
+  assert.equal(gn.summary[1].value, money(900.76)+" (partial)");
   assert.equal(gn.summary[2].value, "5 missing");
   assert.equal(pay.summary[0].value, gn.summary[0].value, "Gross paid equals Payments received");
   assert.equal(pay.summary[2].value, gn.summary[1].value, "Recorded net is the same payment-row sum");

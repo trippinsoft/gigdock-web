@@ -1,7 +1,9 @@
+import WorkRoleOptions from "@/components/WorkRoleOptions";
+import { selectedWorkRole, matchesWorkRole } from "@/lib/work-role-filter";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getInsights, getDocuments, getPlan, getReportCosts } from "@/lib/backoffice";
+import { getInsights, getDocuments, getPlan, getReportCosts, getWorkRolesCatalog } from "@/lib/backoffice";
 import {
   REPORT_META, buildReport, filterDocsByPeriod, isReportId,
   type ReportId, type BuiltReport,
@@ -50,7 +52,7 @@ export default async function ReportDetailPage({
   searchParams,
 }: {
   params: Promise<{ report: string }>;
-  searchParams: Promise<{ mode?: string; p?: string }>;
+  searchParams: Promise<{ mode?: string; p?: string; role?: string }>;
 }) {
   const { report } = await params;
   if (!isReportId(report)) notFound();
@@ -67,20 +69,24 @@ export default async function ReportDetailPage({
   const period = isPro && valid ? sp.p! : current;
 
   const { start, end, bucket, label } = bounds(mode, period);
-  const data = await getInsights(start, end, bucket);
+  const roles = isPro ? await getWorkRolesCatalog() : [];
+  const role = isPro ? selectedWorkRole(sp.role,roles) : undefined;
+  if (isPro && sp.role && !role) notFound();
+  const scope = role==="unclassified" ? "Unclassified" : roles.find(r=>r.role_key===role)?.label;
+  const data = await getInsights(start, end, bucket, role);
 
   let docs: Awaited<ReturnType<typeof getDocuments>> = [];
   if (id === "documents" || id === "taxReady") {
-    docs = filterDocsByPeriod(await getDocuments({start,end}), mode, period);
+    docs = filterDocsByPeriod((await getDocuments({start,end})).filter(d=>matchesWorkRole(d.gig?.primary_role_key,role)), mode, period);
   }
 
-  const costs = id === "expenses" || id === "taxReady" ? await getReportCosts(start, end) : undefined;
+  const costs = id === "expenses" || id === "taxReady" ? await getReportCosts(start, end, role) : undefined;
   const built = buildReport(id, data, docs, Date.now(), costs);
   const hasRows = built.rows.length > 0;
 
   const reportData: ReportData = {
     title: meta.title,
-    periodLabel: label,
+    periodLabel: scope ? label+' · '+scope : label,
     summary: built.summary,
     tables: [{ columns: built.columns, rows: built.rows }],
     note: built.note,
@@ -107,10 +113,16 @@ export default async function ReportDetailPage({
         </Link>
         <div className="mt-2 flex items-center justify-between gap-3 flex-wrap">
           <h1 className="flex items-center gap-2 text-2xl font-bold text-zinc-900 dark:text-zinc-100">{meta.title} <ProBadge /></h1>
-          {isPro ? <PeriodNav id={id} mode={mode} period={period} current={current} /> : <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{label}</span>}
+          {isPro ? <PeriodNav id={id} mode={mode} period={period} current={current} role={role} /> : <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{label}</span>}
         </div>
       </div>
 
+      {isPro && <form className="mb-4 flex flex-wrap items-center gap-3">
+        <input type="hidden" name="mode" value={mode}/><input type="hidden" name="p" value={period}/>
+        <select aria-label="Work role" className="rounded border bg-transparent p-2" name="role" defaultValue={role??""}><WorkRoleOptions roles={roles}/></select>
+        <button className="underline">Apply filter</button>
+        {role && <p className="text-sm">Only linked records are included. Choose All work roles for unlinked documents and costs.</p>}
+      </form>}
       {/* Summary cards */}
       <SummaryCards summary={built.summary} />
 
@@ -135,10 +147,10 @@ export default async function ReportDetailPage({
 }
 
 /* ── period nav (Pro) ─────────────────────────────────────────────────────── */
-function PeriodNav({ id, mode, period, current }: { id: ReportId; mode: Mode; period: string; current: string }) {
+function PeriodNav({ id, mode, period, current, role }: { role?: string; id: ReportId; mode: Mode; period: string; current: string }) {
   const older = mode === "year" ? String(Number(period) - 1) : shiftMonth(period, -1);
   const newer = mode === "year" ? String(Number(period) + 1) : shiftMonth(period, 1);
-  const href = (m: Mode, p: string) => `/reports/${id}?mode=${m}&p=${p}`;
+  const href = (m: Mode, p: string) => `/reports/${id}?mode=${m}&p=${p}${role?"&role="+encodeURIComponent(role):""}`;
   const atNewest = period >= current;
   const tab = (active: boolean) => `px-2.5 py-1 text-xs font-medium rounded-md ${active ? "bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm" : "text-zinc-500 dark:text-zinc-400"}`;
   const monthP = mode === "month" ? period : `${period.slice(0, 4)}-01`;

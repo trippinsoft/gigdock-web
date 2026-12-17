@@ -103,14 +103,14 @@ function dateText(v: string | null | undefined): string {
 /** Product rule: we never estimate missing net. `0` and `null` both mean
  * "not recorded" — a real take-home of $0 is not something GigDock infers. */
 export function isNetRecorded(net: number | null | undefined): boolean {
-  return net != null && Number(net) > 0;
+  return net != null && Number.isFinite(Number(net)) && Number(net) !== 0;
 }
 
 export type PeriodPayment = NonNullable<InsightsOverview["payments"]>[number];
 
-/** Payments in the selected period with gross > 0 (same filter as the RPC). */
+/** Payments in the selected period with nonzero signed gross (same filter as the RPC). */
 export function periodPayments(data: InsightsOverview | null): PeriodPayment[] {
-  return (data?.payments ?? []).filter((p) => (p.gross ?? 0) > 0);
+  return (data?.payments ?? []).filter((p) => Number(p.gross ?? 0) !== 0);
 }
 
 /** Completeness for the same unit the Gross & Net / Payments tables show:
@@ -156,7 +156,7 @@ export function buildReport(
       return {
         summary: [
           { label: "Gross earned", value: money(grossEarned) },
-          { label: "Recorded net", value: money(recordedNet) },
+          { label: "Recorded net", value: netComplete ? money(recordedNet)+(missingNet ? " (partial)" : "") : "Not recorded" },
           { label: "Work days", value: num(data?.days_worked) },
           { label: "Gigs worked", value: num(data?.gigs_worked) },
         ],
@@ -175,7 +175,7 @@ export function buildReport(
         summary: [
           { label: "Payments received", value: money(received) },
           { label: "Payments", value: num(paymentCount) },
-          { label: "Recorded net", value: money(recordedNet) },
+          { label: "Recorded net", value: netComplete ? money(recordedNet)+(missingNet ? " (partial)" : "") : "Not recorded" },
         ],
         columns: ["Gig", "Date", "Gross", "Net"],
         rows: [...payments]
@@ -190,7 +190,7 @@ export function buildReport(
       return {
         summary: [
           { label: "Gross paid", value: money(received) },
-          { label: "Recorded net", value: money(recordedNet) },
+          { label: "Recorded net", value: netComplete ? money(recordedNet)+(missingNet ? " (partial)" : "") : "Not recorded" },
           { label: "Net completeness", value: missingNet ? `${missingNet} missing` : "Complete" },
         ],
         columns: ["Date", "Gig", "Gross paid", "Recorded net"],
@@ -233,7 +233,7 @@ export function buildReport(
       return {
         summary: [{ label: "Documents stored", value: num(docs.length) }],
         columns: ["Document", "Type", "Date", "Connected gig"],
-        rows: docs.map((d) => [d.display_name, documentTypeLabel(d.document_type), dateText(d.document_date), d.gig?.title || "Personal"]),
+        rows: docs.map((d) => [d.display_name, documentTypeLabel(d.document_type), dateText(d.document_date || d.created_at), d.gig?.title || "Personal"]),
         emptyText: "No records found for this period",
       };
 
@@ -259,7 +259,7 @@ export function buildReport(
       return {
         summary: [
           { label: "Gross earnings", value: money(grossEarned) },
-          { label: "Recorded net", value: money(recordedNet) },
+          { label: "Recorded net", value: netComplete ? money(recordedNet)+(missingNet ? " (partial)" : "") : "Not recorded" },
           { label: "Gigs", value: num(data?.gigs_worked) },
           { label: "Work days", value: num(data?.days_worked) },
         ],

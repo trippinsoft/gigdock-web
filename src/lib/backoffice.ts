@@ -759,16 +759,32 @@ export const getPlan = cache(async (): Promise<"free" | "pro"> => {
   }
 });
 
-export async function getReportCosts(start: string, end: string) {
+export async function getReportCosts(start: string, end: string, role?: string) {
   const db = await createSupabaseServer();
   const {data: allowed, error} = await db.rpc("can_use_expenses_mileage");
   if (error) throw error;
   if (allowed !== true) return null;
   const [expenses,trips,rates] = await Promise.all([
-    allRows((a,b) => db.from("work_expenses").select("amount,expense_date,category_key,merchant,receipt_document_id")
-      .is("deleted_at",null).gte("expense_date",start).lt("expense_date",end).order("id").range(a,b)),
-    allRows((a,b) => db.from("work_mileage").select("trip_date,miles,purpose")
-      .is("deleted_at",null).gte("trip_date",start).lt("trip_date",end).order("id").range(a,b)),
+    allRows((a,b) => {
+      const query = (role
+        ? db.from("work_expenses").select("amount,expense_date,category_key,merchant,receipt_document_id,gig:gigs!inner(primary_role_key)")
+        : db.from("work_expenses").select("amount,expense_date,category_key,merchant,receipt_document_id"))
+        .is("deleted_at",null).gte("expense_date",start).lt("expense_date",end).order("id");
+      if (role) query.is("gig.deleted_at",null);
+      if (role==="unclassified") query.is("gig.primary_role_key",null);
+      else if (role) query.eq("gig.primary_role_key",role);
+      return query.range(a,b);
+    }),
+    allRows((a,b) => {
+      const query = (role
+        ? db.from("work_mileage").select("trip_date,miles,purpose,gig:gigs!inner(primary_role_key)")
+        : db.from("work_mileage").select("trip_date,miles,purpose"))
+        .is("deleted_at",null).gte("trip_date",start).lt("trip_date",end).order("id");
+      if (role) query.is("gig.deleted_at",null);
+      if (role==="unclassified") query.is("gig.primary_role_key",null);
+      else if (role) query.eq("gig.primary_role_key",role);
+      return query.range(a,b);
+    }),
     allRows((a,b) => db.from("business_mileage_rates").select("effective_from,effective_to,rate_per_mile")
       .lt("effective_from",end).gt("effective_to",start).order("effective_from").range(a,b)),
   ]);
