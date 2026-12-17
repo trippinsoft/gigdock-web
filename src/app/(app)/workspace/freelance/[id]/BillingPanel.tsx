@@ -1,3 +1,4 @@
+import { getCompanies } from "@/lib/backoffice";
 import Link from "next/link";
 import type { FreelanceEngagement, ProjectBilling, BillingInvoice } from "@/lib/freelance";
 import { money } from "@/lib/format";
@@ -68,12 +69,29 @@ function InvoiceCard({ value, billing, id, focus }: { focus:string; value: Billi
   </article>;
 }
 
-export default function BillingPanel({ billing, engagement, focus }: { focus:string; billing: ProjectBilling; engagement: FreelanceEngagement }) {
+export default async function BillingPanel({ billing, engagement, focus }: { focus:string; billing: ProjectBilling; engagement: FreelanceEngagement }) {
   const id = engagement.work_id;
   const hourly = billing.hourly_rate !== null;
   const time = (engagement.time_entries ?? []).filter(t => billing.time_status[t.id] === "unbilled");
   const detail = billing.billing_details;
+  const missing = !billing.client_id || billing.hourly_rate===0;
+  const clients = !billing.client_id ? (await getCompanies()).filter(c=>c.kind==="gig") : [];
   return <>
+    {missing && <form action={saveEngagement} className={card}>
+      <Hidden focus={focus} work={id} action="terms"/>
+      <h2 className="font-semibold">Complete billing details</h2>
+      {billing.hourly_rate===0 && <>
+        <label>Hourly rate (USD)<input name="rate" type="number" className={field} min="0.01" max="1000000" step="0.01" required/></label>
+        <p>This rate applies to all billable time on this gig, including previous entries.</p>
+      </>}
+      {!billing.client_id && <>
+        <label>Existing client<select name="client" className={field}><option value="">Choose a client</option>
+          {clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+        </select></label>
+        <label>Or add a new client<input className={field} maxLength={200} name="client_name"/></label>
+      </>}
+      <button className={button}>Confirm billing details</button>
+    </form>}
     {focus!=="invoices" && <section className="space-y-3">
       <h2 className="text-xl font-semibold">Project timer</h2>
       {billing.timer?.work_id === id ? <div className="flex flex-wrap items-center gap-3">
@@ -93,7 +111,7 @@ export default function BillingPanel({ billing, engagement, focus }: { focus:str
     <section className="space-y-3">
       <h2 id="invoices" className="scroll-mt-20 text-xl font-semibold">Project invoices</h2>
       {hourly && <p>{(billing.unbilled_minutes / 60).toFixed(2)} unbilled hours · {money(billing.hourly_rate)} per hour</p>}
-      {billing.has_legacy_invoice ? <p className="text-sm">This project uses its existing final invoice below.</p> :
+      {missing ? <p>Set a client and rate before drafting an invoice.</p> : billing.has_legacy_invoice ? <p className="text-sm">This project uses its existing final invoice below.</p> :
         <form action={saveEngagement} className={card}>
           <Hidden focus={focus} work={id} action="billing" mode="draft" />
           <h3 className="font-semibold">Draft a project invoice</h3>
@@ -125,7 +143,7 @@ export default function BillingPanel({ billing, engagement, focus }: { focus:str
     </section>
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">Client billing and contacts</h2>
-      <ClientForms focus={focus} work={id} clientId={billing.client_id} detail={detail} contacts={billing.contacts} action={saveEngagement} />
+      {detail && billing.client_id && <ClientForms focus={focus} work={id} clientId={billing.client_id} detail={detail} contacts={billing.contacts} action={saveEngagement} />}
       <h3 className="font-semibold">Client projects</h3>
       <ul>{billing.client_projects.map(project => <li key={project.id}><Link className="underline" href={`/workspace/freelance/${project.id}`}>{project.title}</Link></li>)}</ul>
     </section>
@@ -134,7 +152,7 @@ export default function BillingPanel({ billing, engagement, focus }: { focus:str
 }
 
 export function ClientForms({detail,contacts,clientId,action,work="",focus=""}: {
-  detail: ProjectBilling["billing_details"]; contacts:ProjectBilling["contacts"]; clientId:string;
+  detail: NonNullable<ProjectBilling["billing_details"]>; contacts:ProjectBilling["contacts"]; clientId:string;
   action:(form:FormData)=>Promise<void>; work?:string; focus?:string;
 }) {
   return <div className="space-y-3">

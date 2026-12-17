@@ -56,7 +56,7 @@ export default async function EngagementPage({ params, searchParams }: {
     <Link href={back} className="text-sm underline">All projects</Link>
     <header>
       <h1 className="text-3xl font-semibold">{engagement.title}</h1>
-      <p className="mt-1">{engagement.client} · {engagement.completed_on ? `Completed ${engagement.completed_on}` : `Accepted ${engagement.accepted_on}`}</p>
+      <p className="mt-1">{engagement.client} · {engagement.completed_on ? `Completed ${engagement.completed_on}` : `Started ${engagement.accepted_on}`}</p>
       {!focus && <p className="mt-2 whitespace-pre-wrap">{engagement.scope}</p>}
       <nav aria-label="Project views" className="mt-4 flex flex-wrap gap-2">
         {tabs.map(([key,label])=><Link key={key} href={base+"/"+id+(key?"?tool="+key:"")}
@@ -82,6 +82,7 @@ export default async function EngagementPage({ params, searchParams }: {
     </nav>
     </>}
     {focus!=="invoices" && <section className="space-y-3">
+      <Link href={`/gigs/${id}`} className="underline">View gig</Link>
       <h2 id="time" className="scroll-mt-20 text-xl font-semibold">Time</h2>
       <p>{(timeTotal / 60).toFixed(2)} hours logged · {(billable / 60).toFixed(2)} billable</p>
       {!!timeTotal && !!engagement.completed_on && <p>Gross earned per logged hour {money(engagement.gross_earned * 60 / timeTotal)}</p>}

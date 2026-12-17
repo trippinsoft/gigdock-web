@@ -15,7 +15,7 @@ export type FreelanceInvoice = {
 
 export type FreelanceEngagement = {
   work_id: string;
-  project_id: string;
+  project_id: string | null;
   title: string;
   client: string;
   fixed_fee: number | null;
@@ -49,7 +49,7 @@ export type ProjectBilling = {
   receipts: { id: string; date: string; gross: number; available: number }[];
   expenses: { id: string; label: string; amount: number; date: string }[];
   contacts: { id: string; name: string; email: string | null; notes: string | null }[];
-  client_id: string;
+  client_id: string | null;
   client_projects: { id: string; title: string }[];
-  billing_details: { name: string; email: string | null; address: string | null; notes: string | null };
+  billing_details: null | { name: string; email: string | null; address: string | null; notes: string | null };
 };

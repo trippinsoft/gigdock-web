@@ -17,7 +17,7 @@ const db = createServer(async (req,res)=>{
   let body="";
   for await(const data of req) body+=data;
   const fixture = {
-    platform_personal_time:personal,platform_direct_invoice:{work_id:work},platform_personal_time_action:{entry:"fixture"},
+    platform_personal_time:personal,platform_direct_invoice:{work_id:work},platform_capture_time:{entry:"fixture"},
     companies:Number(new URL(req.url,base).searchParams.get("offset")) ? [] : [company],
     platform_client_history:{...company,contacts:[],work:[{id:work,title:"Example engagement",freelance:true,earned:200,received:75,remaining:125,date:"2026-12-01"}]},
     platform_list_freelance:[{work_id:work,title:"Example engagement",client:company.name,accepted_on:"2026-12-01",completed_on:null,scope:"Design",fixed_fee:null,time_entries:[{id:"entry",billable:true,minutes:120,worked_on:"2026-12-01"}],expenses:0,gross_earned:200,total_paid:75,earned_outstanding:125,estimated_profit:200,invoice:null}],
@@ -37,12 +37,12 @@ const db = createServer(async (req,res)=>{
   }
   if(path==="load_insights_overview") lastRole=JSON.parse(body).p_primary_role_key;
   if(path==="platform_direct_invoice") submitted=JSON.parse(body);
-  if(path==="platform_personal_time_action"){
+  if(path==="platform_capture_time"){
     const a=JSON.parse(body);
     console.log("Time action",a.p_action);
     if(a.p_action==="start") personal.timer={started_at:new Date().toISOString(),work_id:null};
-    if(a.p_action==="stop") personal.timer=null;
-    if(a.p_action==="save") personal.entries=[{id:work,worked_on:a.p_day,minutes:Number(a.p_minutes),notes:a.p_notes,billable:a.p_billable}];
+    if(a.p_action==="stop") {personal.timer=null;fixture.platform_capture_time.work_id=work;}
+    if(a.p_action==="save") fixture.platform_capture_time.work_id=work;
   }
   res.setHeader("Content-Type","application/json");
   res.end(JSON.stringify(fixture[path]??[]));
@@ -102,11 +102,12 @@ try {
     await action("Start timer").click();
     await page.locator('form:has(input[name=started]) input[name=request_key]:not([value=""])').waitFor({state:"attached"});
     await action("Stop and log").click();
-    await action("Start timer").waitFor();
+    await page.waitForURL("**/"+work+"?tool=time");
+    await visit("freelance?tool=time");
     await page.locator('form:has(input[name=minutes]) input[name=request_key]:not([value=""])').first().waitFor({state:"attached"});
     await page.getByLabel("Minutes",{exact:true}).first().fill("42");
     await action("Log time").click();
-    await page.getByText(/42 min · Nonbillable/).waitFor();
+    await page.waitForURL("**/"+work+"?tool=time");
     await visit("freelance?tool=invoices");
     await page.locator('form:has(button[value="direct_invoice"]) input[name=request_key]:not([value=""])').waitFor({state:"attached"});
     const draft=page.locator("form").filter({has:action("Create draft")});

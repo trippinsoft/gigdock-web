@@ -21,20 +21,27 @@ export async function saveEngagement(form: FormData) {
   if (!assistantThreadId.test(request)) redirect(failure);
   const action = read("action");
   if (action.startsWith("personal_") && tool==="time" && !work) {
-    const saved = await supabase.rpc("platform_personal_time_action", {
+    const editing = action==="personal_save" && !!read("entry");
+    const saved = await supabase.rpc(editing ? "platform_personal_time_action" : "platform_capture_time", {
       p_key:request, p_action:action.slice(9), p_day:optional("date"), p_minutes:optional("minutes"),
       p_billable:form.has("billable"), p_notes:read("notes"), p_entry:optional("entry"),
-      p_project:optional("project"), p_started:optional("started"),
+      p_started:optional("started"),
+      ...(!editing ? {p_work:optional("target"),p_project:optional("linked_project"),
+        p_client:optional("client"),p_rate:optional("rate"),p_role:optional("role")} : {}),
     });
     if (saved.error) redirect(failure);
     revalidatePath(base,"layout");
     revalidatePath("/insights");
     revalidatePath("/today");
-    redirect(base+suffix);
+    for (const path of ["/gigs","/calendar","/workspace/clients","/workspace/payment-monitor"]) revalidatePath(path);
+    redirect(base+(saved.data?.work_id ? "/"+saved.data.work_id : "")+suffix);
   }
   const hourly = read("pricing") === "hourly";
   const amounts = form.getAll("amount");
-  const result = action === "direct_invoice" && tool==="invoices" && !work
+  const result = action==="terms" && work
+    ? await supabase.rpc("platform_complete_time_terms",{p_key:request,p_work:work,
+      p_rate:optional("rate"),p_client:optional("client"),p_name:optional("client_name")})
+    : action === "direct_invoice" && tool==="invoices" && !work
     ? await supabase.rpc("platform_direct_invoice",{
       p_key:request, p_date:read("date"), p_due:read("due_date"), p_issuer:read("issuer"),
       p_client:optional("client_id"), p_name:optional("client_name"), p_email:optional("client_email"),

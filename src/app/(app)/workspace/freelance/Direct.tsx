@@ -22,11 +22,46 @@ function DateInput(){
  useEffect(()=>setDay(localDay()),[]);
  return <label>Date<input type="date" className={field} name="date" required value={day} onChange={e=>setDay(e.target.value)}/></label>;
 }
-export function PersonalTime({data,projects}:{data:Time;projects:{id:string;title:string}[]}){
+type Options = {
+ choices: {id:string;title:string}[];
+ clients: {id:string;name:string}[];
+ projects: {id:string;title:string}[];
+ roles: {role_key:string;label:string}[];
+};
+function Destination({choices,clients,projects,roles}:Options){
+ const [work,setWork]=useState("");
+ return <>
+  <label>Save to<select name="target" className={field} value={work} onChange={e=>setWork(e.target.value)}>
+   <option value="">New gig</option>
+   {choices.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}
+  </select></label>
+  {!work ? <>
+   <label>Hourly rate (USD, optional)<input className={field} name="rate" type="number" min="0.01" max="1000000" step="0.01" placeholder="Set later"/></label>
+   <details>
+    <summary className="cursor-pointer font-medium">Client, project and work role</summary>
+    <div className="mt-2 grid gap-2">
+     <label>Client<select name="client" className={field}><option value="">No client yet</option>
+      {clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+     </select></label>
+     <label>Project<select name="linked_project" className={field}><option value="">No project</option>
+      {projects.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}
+     </select></label>
+     <label>Work role<select name="role" className={field}><option value="">Unclassified</option>
+      {roles.map(r=><option key={r.role_key} value={r.role_key}>{r.label}</option>)}
+     </select></label>
+    </div>
+   </details>
+  </> : <p className="text-sm">Uses the existing work record and its compensation terms.</p>}
+ </>;
+}
+
+export function PersonalTime({data,...options}:Options & {data:Time}){
  const timer=data.timer;
  function form(row?:Entry,start=false){
   return <form className={card} action={saveEngagement}>
    <Fields tool="time"/>
+   <h2 className="text-xl font-semibold">{row?"Edit time":start?"Timer":"Manual entry"}</h2>
+   {!row&&<Destination {...options}/>}
    {row?<><input type="hidden" name="entry" value={row.id}/><label>Date<input className={field} type="date" name="date" defaultValue={row.worked_on} required/></label></>:<DateInput/>}
    {!start&&<label>Minutes<input className={field} name="minutes" type="number" min="1" max="1440" required defaultValue={row?.minutes}/></label>}
    <label>Description<input className={field} name="notes" maxLength={2000} defaultValue={row?.notes}/></label>
@@ -35,7 +70,8 @@ export function PersonalTime({data,projects}:{data:Time;projects:{id:string;titl
   </form>;
  }
  return <section className="space-y-4">
-  <div className="grid gap-4 sm:grid-cols-2">
+  <p>Saving time creates a gig from your description unless you choose existing work. Only billable hours count toward hourly earnings. Leave the rate blank to set it later.</p>
+  <div className="grid items-start gap-4 sm:grid-cols-2">
    {!timer?form(undefined,true):timer.work_id?<Link className="underline" href={"/workspace/freelance/"+timer.work_id+"?tool=time"}>Open running project timer</Link>:
    <form action={saveEngagement} className={card}>
     <Fields tool="time"/><input type="hidden" name="started" value={timer.started_at}/>
@@ -46,18 +82,18 @@ export function PersonalTime({data,projects}:{data:Time;projects:{id:string;titl
    </form>}
    {form()}
   </div>
+  {!!data.entries.length && <>
   <h2 className="text-xl font-semibold">Unassigned time · {data.entries.reduce((n,t)=>n+t.minutes,0)} minutes</h2>
-  <p>Billable time starts contributing to hourly earnings when you assign it to an hourly project.</p>
+  <p>Assign a saved entry to a new gig or existing work. Save any corrections first.</p>
   {data.entries.map(t=><details className="border-b py-2" key={t.id}>
    <summary className="cursor-pointer break-words">{t.worked_on} · {t.minutes} min · {t.billable?"Billable":"Nonbillable"} · {t.notes}</summary>
    {form(t)}
-   {!!projects.length&&<form action={saveEngagement} className={card}><Fields tool="time"/>
+   <form action={saveEngagement} className={card}><Fields tool="time"/>
     <input type="hidden" name="entry" value={t.id}/>
-    <label>Assign saved entry to<select name="project" className={field} required defaultValue=""><option disabled value="">Choose a project</option>
-    {projects.map(p=><option value={p.id} key={p.id}>{p.title}</option>)}</select></label>
-    <button className={button} name="action" value="personal_assign">Confirm assignment</button>
-   </form>}
-  </details>)}
+    <Destination {...options}/>
+    <button className={button} name="action" value="personal_attach">Confirm assignment</button>
+   </form>
+  </details>)}</>}
  </section>;
 }
 export function DirectInvoice({clients,roles,initial}:{clients:{id:string;name:string}[];roles:{role_key:string;label:string}[];initial?:string}){
