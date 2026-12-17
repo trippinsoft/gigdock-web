@@ -35,3 +35,14 @@ ID | Scenario | Expected | Evidence at intake
 - A08–A11. freelance-foundation, freelance-billing and client-directory pass after the directory migration. The client can exist without an engagement. Time and invoices still use an engagement. Verify full workflows with real sessions and returning customers.
 - A12/A14/A15. Cost and scoped retrieval unit tests replace the placeholder baseline. Actual storage objects and file comparisons remain open.
 - A16. solution-grants passed with pilot fixtures. client-directory checks isolation between two authorized users. Storage and invoice-link tests remain separate gates.
+
+## Independent workflow increment · see ledger for commands and limits
+
+| Scenarios | New evidence | Remaining acceptance |
+|---|---|---|
+| A01–04 | Development legacy SQL and 390/1440 local onboarding passed | Returning customers, native and synced devices, alerts |
+| A05–08, A13 | Commercial roles, financial regression and freelance SQL passed, including December work paid in January | Reconcile all visible totals across clients and exports |
+| A09–11 | Real authenticated API timer, concurrent save and draft retries, Chromium client, time, direct invoice and history persisted | Assignment under concurrency, full invoice lifecycle in browser, real device |
+| A12, A14–15 | Development Storage API tests plus actual local CSV/PDF generation and parsing, 501-document boundary | Full UI associations, signed-link expiry and all report scopes |
+| A16–18 | SQL isolation, scoped API/MCP concurrent payment and revocation, Assistant unit and SQL tests | External OAuth, new operation scopes, live Haiku |
+| A19–24 | Monetary policy SQL, Free and Pro fixture controls, competitor evidence and migration diagnostic | Commercial approval, channels, device and release gates stay open |
