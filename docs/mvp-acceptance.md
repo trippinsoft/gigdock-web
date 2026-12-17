@@ -55,3 +55,13 @@ ID | Scenario | Expected | Evidence at intake
 | A05 / A09 | Billable and nonbillable projection, late rate, legacy hours preserved, timer cancel, same-key concurrent capture and stop | Native editor, long-running timer recovery and preexisting special work |
 | A07 / A10 / A13 | Authenticated web $300 earned and invoiced once, $75 payment, $225 balance. SQL role and calendar checks. | Provider delivery, native and live Assistant parity |
 | A16 | Second pilot denied, development functions have restricted execution, legacy grants regression passed | Full access review and migration replay |
+
+### Combined customer journeys
+
+Development SQL under authenticated role with synthetic identities, rolled back. Run sql/tests/platform-customer-journeys.sql against the isolated development branch. All three passed.
+
+| Journey | Verified | Still requires |
+|---|---|---|
+| Entertainment | Discover, save, apply, convert to booked gig twice without duplication, mark worked, guarantee and overtime plus $25 bump, voucher metadata, $100 payment and $131.25 remaining | Device workflow, actual voucher file and notifications together |
+| Freelance | Client, two hours at $150, 30 nonbillable minutes, automatic GigTrack record, $25 expense, $275 estimated profit, invoice, retried partial payment and settlement | Complete signed-in UI journey and provider delivery |
+| Combined | Three calendar records, two occupations plus $40 unclassified, December earned $571.25, December payments $175, January payments $225, $171.25 still due. Second user cannot see gigs or voucher | Cross-device parity and live Assistant |
