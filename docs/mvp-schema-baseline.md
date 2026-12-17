@@ -1,0 +1,182 @@
+# Read-only metadata comparison
+
+Snapshot at M0. Names and ordered column lists only. No function-body, policy or runtime equivalence implied. Never replay these lists.
+
+## dev migration history by version
+
+1. platform_baseline_tables
+2. platform_baseline_views_functions
+3. platform_baseline_constraints_indexes
+4. platform_baseline_policies_triggers
+5. platform_baseline_access_storage
+6. platform_baseline_reference_catalogs
+7. platform_owned_relationships_and_storage_guard
+8. platform_restrict_privileged_function_execution
+9. platform_oauth_atomic_token_rotation
+10. platform_payment_idempotency
+11. platform_pin_remaining_function_search_paths
+12. platform_public_access
+13. platform_work_operations
+14. platform_submission_guards
+15. platform_completed_paid_dates
+16. platform_solution_grants
+17. platform_solution_scope_discovery
+18. platform_asset_replacement
+19. platform_scoped_work_writes
+20. platform_workspace_preferences
+21. platform_preserve_archived_work
+22. platform_work_activation
+23. platform_editor_operations
+24. platform_restore_financial_history
+25. platform_period_insights
+26. platform_opportunity_publication
+27. platform_pilot_access
+28. platform_reference_operations
+29. platform_hosted_solutions
+30. platform_assistant_reads
+31. platform_assistant_pilot_budget
+32. platform_ai_conversations
+33. platform_assistant_gig_drafts
+34. platform_commercial_work_roles
+35. platform_freelance_foundation
+36. platform_freelance_same_day_completion
+37. platform_freelance_billing
+38. platform_freelance_stripe_test
+39. platform_freelance_hourly_corrections
+40. platform_monetization
+41. platform_ai_failed_usage
+42. platform_builder_included_allowance
+
+Edge deployments: update-profile-pic, process-opportunity-alerts, recover-links, process-opportunity-alert-emails, backfill-role-keys, dedup-adjudicate, mcp, calendar-feed, ingest-rss, auto-activate, revenuecat-webhook, delete-account, smooth-endpoint
+
+RPC names unique to this environment: platform_ai_usage_report, platform_assistant_append_gig_draft, platform_assistant_append_invoice, platform_assistant_append_project_time, platform_assistant_append_turn, platform_assistant_confirm_gig, platform_assistant_confirm_invoice, platform_assistant_confirm_project_time, platform_assistant_read, platform_assistant_thread, platform_assistant_threads, platform_begin_ai_usage, platform_client_billing_invoice, platform_create_hosted_solution, platform_draft_project_invoice, platform_edit_payment, platform_finish_ai_usage, platform_freelance_action, platform_freelance_timer, platform_get_period_financials, platform_get_shared_solution, platform_hosted_collections, platform_install_hosted_solution, platform_list_freelance, platform_list_hosted_solutions, platform_list_outstanding_work, platform_list_payments, platform_list_work_dates, platform_log_project_time, platform_manage_billing, platform_project_billing, platform_remove_hosted_installation, platform_reserve_assistant_pilot_call, platform_save_client_billing, platform_set_hosted_share, platform_share_billing_invoice, platform_solution_create_hosted_solution, platform_solution_draft_project_invoice, platform_solution_edit_payment, platform_solution_list_freelance, platform_solution_list_outstanding_work, platform_solution_list_payments, platform_solution_list_work_dates, platform_solution_log_project_time, platform_solution_period_financials, platform_solution_project_billing, platform_solution_start_hourly_freelance, platform_start_freelance, platform_start_hourly_freelance, platform_test_prepare_checkout, platform_test_reconcile_checkout, platform_test_store_checkout
+
+## prod migration history by version
+
+1. create_applied_opportunities
+2. align_load_needs_attention_with_load_filtered_gigs
+3. fix_load_filtered_gigs_phantom_earnings
+4. extend_documents_for_management
+5. add_opportunity_to_my_gigs_flow
+6. use_whole_gig_financials_in_date_range_cards
+7. separate_day_rate_and_earn_only_worked_dates
+8. require_worked_dates_for_all_gig_earnings
+9. soft_delete_gig_optional_keep_personal_documents
+10. fix_draft_gig_cleanup_with_dates
+11. allow_titled_unfinished_gig_cleanup
+12. clear_temporary_title_before_draft_delete
+13. delete_any_uncreated_gig_draft
+14. add_onboarding_region_requests
+15. snapshot_opportunity_image_on_gigs
+16. include_gig_image_in_calendar_range
+17. add_insights_overview
+18. tighten_insights_net_completeness
+19. scope_insights_net_to_payment_period
+20. exclude_deleted_payments_from_gig_earnings_summary
+21. exclude_deleted_payments_from_paid_aggregates
+22. expand_insights_gigs_payments_projects
+23. flexible_date_linked_bumps_core
+24. include_earned_bumps_in_reporting
+25. secure_bump_recompute_search_path
+26. include_bumps_in_filtered_and_work_summaries
+27. add_gig_date_base_pay_treatment
+28. apply_base_pay_treatment_to_date_earnings
+29. align_filtered_gigs_with_needs_attention
+30. create_opportunity_alerts_foundation
+31. queue_new_opportunity_alert_matches
+32. schedule_opportunity_alert_delivery
+33. align_advanced_alert_matching_with_mobile_filters
+34. extend_document_types_for_tax_ready
+35. roles_on_opportunities
+36. opportunity_roles_trigger
+37. fix_parse_listed_roles
+38. tighten_listed_role_parser
+39. mcp_tokens_and_tools
+40. mcp_oauth
+41. mcp_fix_gen_random_bytes_search_path
+42. mcp_authoritative_financials
+43. mcp_authoritative_gig_helpers
+44. mcp_rewrite_list_and_earnings
+45. mcp_get_gig_financials
+46. mcp_get_earnings_by_company
+47. mcp_answer_first_helpers
+48. mcp_answer_first_earnings_and_gig
+49. mcp_answer_first_by_company
+50. mcp_bump_only_day_vocab
+51. mcp_bump_only_financial_tools
+52. insights_honor_bump_only
+53. mcp_outstanding_window
+54. mcp_app_alignment
+55. alignment_floor_overpaid
+56. fix_earnings_alias
+57. fix_outstanding_alias
+58. insights_net_from_period_payments
+59. insights_capped_cohort_paid
+60. require_pro_for_all_opportunity_alerts
+61. entitlements_subscription_management_fields
+62. update_customer_facing_additional_pay_terminology
+63. secure_opportunity_alert_cron_auth
+64. unify_opportunity_notification_modes
+65. retain_opportunity_location_evidence
+66. work_roles_phase_1
+67. work_roles_catalog_mapping
+68. opportunity_role_families
+69. opportunity_role_families_guard_performer_work_type
+70. opportunity_role_families_guard_portrayal
+71. work_markets_universal
+72. onboarding_drafts
+73. gigfit_core_universal
+74. gigfit_and_markets_sync_v2
+75. signup_complete_hardening_v3
+76. account_connections_extrajobs_background
+77. expenses_mileage_v1
+78. allow_archived_gig_record_edits
+79. harden_expenses_mileage_access
+80. extrajobs_alerts_entitlement
+81. extrajobs_stripe_customers
+82. role_aware_gigfit
+83. role_aware_opportunity_alert_filters
+84. fix_role_aware_gigfit_result
+85. add_extrajobs_email_alert_delivery
+86. default_email_alerts_for_direct_extrajobs_subscribers
+87. schedule_extrajobs_email_alert_processor
+88. add_shared_push_alert_preference
+89. shared_market_reads
+90. revenuecat_minimal_subscription_sync
+91. secure_private_gig_views_and_privileged_grants
+92. unique_stripe_subscription_reference_and_connection_backfill
+93. restrict_sensitive_legacy_rpc_access
+94. platform_controlled_release
+95. gigdock_early_access_waitlist
+
+Edge deployments: mcp, calendar-feed, process-opportunity-alert-emails, auto-activate, ingest-rss, smooth-endpoint, delete-account, recover-links, revenuecat-webhook, backfill-role-keys, dedup-adjudicate, process-opportunity-alerts, update-profile-pic
+
+RPC names unique to this environment: none
+
+## Different relation columns or presence
+
+Relation | Development present | Production present
+---|---|---
+ai_allowances|yes|no
+ai_conversation_turns|yes|no
+ai_conversations|yes|no
+ai_credit_grants|yes|no
+ai_usage|yes|no
+assistant_gig_drafts|yes|no
+assistant_invoice_drafts|yes|no
+assistant_pilot_budget|yes|no
+assistant_project_time_drafts|yes|no
+billing_allocations|yes|no
+billing_invoices|yes|no
+billing_lines|yes|no
+billing_test_checkouts|yes|no
+billing_test_stripe_events|yes|no
+commercial_fee_policy|yes|no
+freelance_client_contacts|yes|no
+freelance_engagements|yes|no
+freelance_invoices|yes|no
+freelance_time|yes|no
+freelance_timers|yes|no
+hosted_installations|yes|no
+hosted_solutions|yes|no
+gigdock_waitlist|no|yes

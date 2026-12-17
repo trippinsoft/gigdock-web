@@ -1,0 +1,30 @@
+# Acceptance register
+
+Partial evidence only. All scenarios remain open until end-to-end verification. Fixture names refer to sql/tests/platform-*.sql.
+
+ID | Scenario | Expected | Evidence at intake
+---|---|---|---
+| A01 | Existing native/web account after migration | all gigs, payments, docs, roles, saved/applied and entitlements preserved | legacy fixture only |
+| A02 | Activate/remove/reorder tools/widgets on two devices | synced preferences; no records deleted; hidden tools not queried unnecessarily | workspace failed pilot setup |
+| A03 | New multi-occupation user, no entertainment role | no forced GigFit/market questions; appropriate tool choices | onboarding unit only |
+| A04 | Existing ExtraJobs discovery, alert and application | behavior preserved; active/lapsed access correct; GigDock records reachable | commercial-legacy-opportunities |
+| A05 | Guarantee/hourly/flat/day-rate gigs, multiple dates, bumps | canonical totals equal existing expected results | commercial-work-roles |
+| A06 | Tentative/booked/worked/paid, archived work | no unworked earnings; history preserved; calendar and gig views agree | financial-lifecycle |
+| A07 | $800 earned, $500 received, $300 owed across work types | invoice and payment monitor reconcile without double count | financial-regression, exact mix pending |
+| A08 | December deposit, January fixed completion, refund | cash/earnings recognized in correct periods; balance reopens | freelance-foundation |
+| A09 | Hourly timer/manual, billable/nonbillable, move entry | correct time and accrual; no duplicate; billed entries protected | freelance-billing |
+| A10 | Two invoices, partial receipt, allocation, credit, void draft | accurate balances, no duplicate cash, reservations released correctly | freelance-billing |
+| A11 | Standalone invoice/client/time tools | no requirement to activate other tools; shared records reusable | standalone pending |
+| A12 | Expense + receipt + mileage with historical/missing rate | actual costs and potential deduction separate; report and tax data correct | placeholders confirmed |
+| A13 | Combined/role/unclassified and archived data | consistent totals across tools, reports and AI | commercial-work-roles |
+| A14 | Document year with more than retrieval page limit | complete scoped results, signed access, private storage and deletion behavior | 500 cap confirmed |
+| A15 | PDF/CSV exports | same data/scope/totals as displayed, valid files and complete records | file checks pending |
+| A16 | Cross-user record IDs, storage, grants, invoice token | unauthorized reads/writes denied; revoked access denied immediately | solution-grants failed pilot setup |
+| A17 | AI thread resume and multi-turn confirmed write | private context, one write on retry, stale revision rejected | unit only |
+| A18 | MCP OAuth/scopes, location and financial queries | canonical data, scope enforcement, legacy compatibility, revocation | assistant-reads, MCP pending |
+| A19 | Free/Pro/trial/expiry/cancellation/downgrade | consistent server enforcement; no data loss; correct paid-through access | native units |
+| A20 | Alerts-to-Pro upgrade and channel billing | no double charge; correct entitlement; sandbox only | sandbox pending |
+| A21 | AI allowance, credit and failure handling | correct usage ledger, no double debit, no charge for failed customer action | ai-usage unit |
+| A22 | Native device, email/push, invoice link and calendar feed | real isolated delivery verified, ownership/revocation correct | delivery blocked |
+| A23 | Migration rehearsal and rollback | recoverable deployment, preserved data and compatible old clients | rehearsal pending |
+| A24 | Accessibility/responsive/performance/analytics | usable core flows, no excessive hidden requests, accurate event attribution | device and analytics pending |
