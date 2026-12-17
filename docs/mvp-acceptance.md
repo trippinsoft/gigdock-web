@@ -28,3 +28,10 @@ ID | Scenario | Expected | Evidence at intake
 | A22 | Native device, email/push, invoice link and calendar feed | real isolated delivery verified, ownership/revocation correct | delivery blocked |
 | A23 | Migration rehearsal and rollback | recoverable deployment, preserved data and compatible old clients | rehearsal pending |
 | A24 | Accessibility/responsive/performance/analytics | usable core flows, no excessive hidden requests, accurate event attribution | device and analytics pending |
+
+## Development retests
+
+- A02/A03. Workspace and mvp-preferences pass after adding pilot fixtures and applying the preference migration. mvp-signup passes with draft validation. Verify account confirmation, nonpilot transition and simultaneous device changes separately.
+- A08–A11. freelance-foundation, freelance-billing and client-directory pass after the directory migration. The client can exist without an engagement. Time and invoices still use an engagement. Verify full workflows with real sessions and returning customers.
+- A12/A14/A15. Cost and scoped retrieval unit tests replace the placeholder baseline. Actual storage objects and file comparisons remain open.
+- A16. solution-grants passed with pilot fixtures. client-directory checks isolation between two authorized users. Storage and invoice-link tests remain separate gates.

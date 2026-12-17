@@ -14,7 +14,7 @@ const card = "grid gap-3 rounded-xl border border-current/20 p-5";
 
 export default async function EngagementPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; tool?: string }>;
 }) {
   const { id } = await params;
   if (!assistantThreadId.test(id)) notFound();
@@ -28,10 +28,15 @@ export default async function EngagementPage({ params, searchParams }: {
   const engagement = (result.data as FreelanceEngagement[] | null)?.[0];
   if (!engagement) notFound();
   const { invoice, time_entries: times } = engagement;
-  const { error } = await searchParams;
+  const { error, tool } = await searchParams;
+  const focus = tool === "time" || tool === "invoices" ? tool : "";
+  const base = "/workspace/freelance";
+  const back = focus ? base+"?tool="+focus : base;
+  const tabs = [["","Project"],["time","Time Tracker"],["invoices","Invoicing"]];
   const timeTotal = (times ?? []).reduce((sum, time) => sum + time.minutes, 0);
   const billable = (times ?? []).reduce((sum, time) => sum + (time.billable ? time.minutes : 0), 0);
   const hidden = (action: string) => <>
+    <input type="hidden" name="tool" value={focus} />
     <input type="hidden" name="work_id" value={id} />
     <input type="hidden" name="action" value={action} />
     <input type="hidden" name="request_key" value={crypto.randomUUID()} />
@@ -48,13 +53,19 @@ export default async function EngagementPage({ params, searchParams }: {
     </form>
   );
   return <section className="mx-auto max-w-4xl space-y-6">
-    <Link href="/workspace/freelance" className="text-sm underline">Freelance Projects</Link>
+    <Link href={back} className="text-sm underline">All projects</Link>
     <header>
       <h1 className="text-3xl font-semibold">{engagement.title}</h1>
       <p className="mt-1">{engagement.client} · {engagement.completed_on ? `Completed ${engagement.completed_on}` : `Accepted ${engagement.accepted_on}`}</p>
-      <p className="mt-2 whitespace-pre-wrap">{engagement.scope}</p>
+      {!focus && <p className="mt-2 whitespace-pre-wrap">{engagement.scope}</p>}
+      <nav aria-label="Project views" className="mt-4 flex flex-wrap gap-2">
+        {tabs.map(([key,label])=><Link key={key} href={base+"/"+id+(key?"?tool="+key:"")}
+          aria-current={focus===key ? "page" : undefined}
+          className="rounded-lg border border-current/20 px-3 py-2 text-sm aria-current:bg-blue-700 aria-current:text-white">{label}</Link>)}
+      </nav>
     </header>
     {error && <p role="alert">Could not save the change. Review the dates, amounts, and current engagement status.</p>}
+    {!focus && <>
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {[
         [billing?.hourly_rate != null ? "Hourly rate" : "Agreed fee", billing?.hourly_rate ?? engagement.fixed_fee], ["Gross earned", engagement.gross_earned],
@@ -69,20 +80,23 @@ export default async function EngagementPage({ params, searchParams }: {
       <Link href={`/expenses?gig=${id}`}>Project expenses</Link>
       <Link href="/insights">Period financial insights</Link>
     </nav>
-    <section className="space-y-3">
+    </>}
+    {focus!=="invoices" && <section className="space-y-3">
       <h2 id="time" className="scroll-mt-20 text-xl font-semibold">Time</h2>
       <p>{(timeTotal / 60).toFixed(2)} hours logged · {(billable / 60).toFixed(2)} billable</p>
       {!!timeTotal && !!engagement.completed_on && <p>Gross earned per logged hour {money(engagement.gross_earned * 60 / timeTotal)}</p>}
-      {timeForm()}
-      {times?.map(time => <details key={time.id}>
-        <summary className="cursor-pointer">{time.worked_on} · {time.minutes} minutes · {time.billable ? "Billable" : "Nonbillable"}{time.notes && ` · ${time.notes}`}</summary>
+      {billing && billing.hourly_rate !== null && <p>{billing.unbilled_minutes} unbilled minutes at {money(billing.hourly_rate)}/hr</p>}
+      {billing && timeForm()}
+      {billing && times?.map(time => <details key={time.id}>
+        <summary className="cursor-pointer">{time.worked_on} · {time.minutes} minutes · {time.billable ? "Billable" : "Nonbillable"}{time.billable && billing.time_status[time.id] && " · "+billing.time_status[time.id]}{time.notes && ` · ${time.notes}`}</summary>
         {billing?.time_status[time.id] === "billed" || billing?.time_status[time.id] === "in draft"
           ? <p className="text-sm">{billing.time_status[time.id]}</p> : timeForm(time)}
       </details>)}
-    </section>
+    </section>}
     {!billing && <div id="invoices" role="alert">Billing details unavailable. Reload before making changes.</div>}
-    {billing && <BillingPanel engagement={engagement} billing={billing} />}
-    {engagement.expenses !== null && <form action={saveWorkCost.bind(null, "expenses")} className={card}>
+    {billing && <BillingPanel focus={focus} engagement={engagement} billing={billing} />}
+    {focus!=="time" && <>
+    {!focus && engagement.expenses !== null && <form action={saveWorkCost.bind(null, "expenses")} className={card}>
       <h2 className="text-xl font-semibold">Record project expense</h2>
       <input type="hidden" name="command" value="create" />
       <input type="hidden" name="id" value={crypto.randomUUID()} />
@@ -133,5 +147,6 @@ export default async function EngagementPage({ params, searchParams }: {
         <button className={button}>Confirm issuance</button>
       </form>}
     </section>}
+    </>}
   </section>;
 }

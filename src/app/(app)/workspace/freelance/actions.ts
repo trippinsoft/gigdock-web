@@ -14,9 +14,11 @@ export async function saveEngagement(form: FormData) {
   const optional = (name: string) => read(name) || null;
   const work = read("work_id");
   if (work && !assistantThreadId.test(work)) redirect(base + "?error=1");
-  const href = work ? base + "/" + work : base;
+  const tool = read("tool");
+  const suffix = tool === "time" || tool === "invoices" ? "?tool="+tool : "";
+  const failure = (work ? base + "/" + work : base) + (suffix ? suffix+"&error=1" : "?error=1");
   const request = read("request_key");
-  if (!assistantThreadId.test(request)) redirect(href + "?error=1");
+  if (!assistantThreadId.test(request)) redirect(failure);
   const action = read("action");
   const hourly = read("pricing") === "hourly";
   const result = action === "start" && !work
@@ -55,11 +57,13 @@ export async function saveEngagement(form: FormData) {
       p_notes: optional("notes"), p_issuer: optional("issuer"), p_time_id: optional("time_id"),
     })
     : null;
-  if (!result || result.error) redirect(href + "?error=1");
+  if (!result || result.error) redirect(failure);
   revalidatePath(base);
   revalidatePath("/insights");
   revalidatePath("/gigs");
-  redirect(base + "/" + (work || result.data.work_id));
+  revalidatePath("/workspace/clients");
+  revalidatePath("/today");
+  redirect(base + "/" + (work || result.data.work_id) + suffix);
 }
 
 export async function shareProjectInvoice(work: string, invoice: string, token: string | null) {

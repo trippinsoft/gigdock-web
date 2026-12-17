@@ -8,8 +8,9 @@ const field = "block w-full rounded border border-current/25 bg-transparent px-3
 const button = "justify-self-start rounded-md border border-current/25 px-3 py-2 text-sm font-medium";
 const card = "grid gap-3 rounded-xl border border-current/20 p-4";
 
-function Hidden({ work, action, mode, invoice }: { work: string; action: string; mode?: string; invoice?: string }) {
+function Hidden({ focus, work, action, mode, invoice }: { focus?: string; work: string; action: string; mode?: string; invoice?: string }) {
   return <>
+    <input type="hidden" name="tool" value={focus ?? ""} />
     <input type="hidden" name="work_id" value={work} />
     <input type="hidden" name="request_key" value={crypto.randomUUID()} />
     <input type="hidden" name="action" value={action} />
@@ -18,7 +19,7 @@ function Hidden({ work, action, mode, invoice }: { work: string; action: string;
   </>;
 }
 
-function InvoiceCard({ value, billing, id }: { value: BillingInvoice; billing: ProjectBilling; id: string }) {
+function InvoiceCard({ value, billing, id, focus }: { focus:string; value: BillingInvoice; billing: ProjectBilling; id: string }) {
   return <article className={card}>
     <header>
       <h3 className="font-semibold">{value.number} · {value.kind}</h3>
@@ -30,34 +31,34 @@ function InvoiceCard({ value, billing, id }: { value: BillingInvoice; billing: P
       <span>{line.description}{line.minutes === null ? "" : ` · ${line.minutes} min at ${money(line.hourly_rate)}/hr`}</span>
       <span>{money(line.amount)}</span></li>)}</ul>
     {value.status === "draft" ? <div className="flex flex-wrap gap-2">
-      <form action={saveEngagement}><Hidden work={id} action="billing" mode="issue" invoice={value.id} /><button className={button}>Confirm issuance</button></form>
-      <form action={saveEngagement}><Hidden work={id} action="billing" mode="void_draft" invoice={value.id} /><button className={button}>Void draft and release items</button></form>
+      <form action={saveEngagement}><Hidden focus={focus} work={id} action="billing" mode="issue" invoice={value.id} /><button className={button}>Confirm issuance</button></form>
+      <form action={saveEngagement}><Hidden focus={focus} work={id} action="billing" mode="void_draft" invoice={value.id} /><button className={button}>Void draft and release items</button></form>
     </div> : value.status !== "void" && <>
       <BillingShare workId={id} invoiceId={value.id} />
-      <details><summary className="cursor-pointer font-medium">Apply an existing receipt</summary>
+      <details><summary className="cursor-pointer font-medium">Apply a payment already received</summary>
         <form action={saveEngagement} className={card}>
-          <Hidden work={id} action="billing" mode="allocate" invoice={value.id} />
-          <label>Recorded receipt<select name="payment_id" className={field} required defaultValue="">
-            <option value="" disabled>Choose a receipt</option>
+          <Hidden focus={focus} work={id} action="billing" mode="allocate" invoice={value.id} />
+          <label>Recorded payment<select name="payment_id" className={field} required defaultValue="">
+            <option value="" disabled>Choose a payment</option>
             {billing.receipts.filter(item => item.available !== 0).map(item =>
               <option key={item.id} value={item.id}>{item.date} · {money(item.available)} available</option>)}
           </select></label>
           <label>Amount to apply (USD)<input name="amount" type="number" step="0.01" className={field} required /></label>
-          <button className={button}>Apply receipt</button>
+          <button className={button}>Apply payment</button>
         </form>
       </details>
       <details><summary className="cursor-pointer font-medium">Record a payment or refund</summary>
         <form action={saveEngagement} className={card}>
-          <Hidden work={id} action="billing" mode="receipt" invoice={value.id} />
-          <label>Receipt date<input name="date" type="date" className={field} required /></label>
+          <Hidden focus={focus} work={id} action="billing" mode="receipt" invoice={value.id} />
+          <label>Payment date<input name="date" type="date" className={field} required /></label>
           <label>Amount (USD, negative for a refund)<input name="amount" type="number" step="0.01" className={field} required /></label>
           <label>Notes<input name="description" maxLength={2000} className={field} /></label>
-          <button className={button}>Confirm receipt</button>
+          <button className={button}>Confirm payment or refund</button>
         </form>
       </details>
       <details><summary className="cursor-pointer font-medium">Add a credit adjustment</summary>
         <form action={saveEngagement} className={card}>
-          <Hidden work={id} action="billing" mode="credit" invoice={value.id} />
+          <Hidden focus={focus} work={id} action="billing" mode="credit" invoice={value.id} />
           <label>Credit amount (USD)<input name="amount" type="number" min="0.01" step="0.01" className={field} required /></label>
           <label>Reason<input name="description" className={field} maxLength={2000} required /></label>
           <button className={button}>Confirm credit</button>
@@ -67,33 +68,34 @@ function InvoiceCard({ value, billing, id }: { value: BillingInvoice; billing: P
   </article>;
 }
 
-export default function BillingPanel({ billing, engagement }: { billing: ProjectBilling; engagement: FreelanceEngagement }) {
+export default function BillingPanel({ billing, engagement, focus }: { focus:string; billing: ProjectBilling; engagement: FreelanceEngagement }) {
   const id = engagement.work_id;
   const hourly = billing.hourly_rate !== null;
   const time = (engagement.time_entries ?? []).filter(t => billing.time_status[t.id] === "unbilled");
   const detail = billing.billing_details;
   return <>
-    <section className="space-y-3">
+    {focus!=="invoices" && <section className="space-y-3">
       <h2 className="text-xl font-semibold">Project timer</h2>
       {billing.timer?.work_id === id ? <div className="flex flex-wrap items-center gap-3">
         <p>Running since <time dateTime={billing.timer.started_at}>{billing.timer.started_at.replace("T", " ").slice(0, 16)} UTC</time></p>
-        <form action={saveEngagement}><Hidden work={id} action="timer" mode="stop" /><button className={button}>Stop and log</button></form>
-        <form action={saveEngagement}><Hidden work={id} action="timer" mode="cancel" /><button className={button}>Discard timer</button></form>
+        <form action={saveEngagement}><Hidden focus={focus} work={id} action="timer" mode="stop" /><button className={button}>Stop and log</button></form>
+        <form action={saveEngagement}><Hidden focus={focus} work={id} action="timer" mode="cancel" /><button className={button}>Discard timer</button></form>
       </div> : billing.timer ? <Link className="underline" href={`/workspace/freelance/${billing.timer.work_id}`}>Open the project with the running timer</Link>
       : <form action={saveEngagement} className={card}>
-        <Hidden work={id} action="timer" mode="start" />
+        <Hidden focus={focus} work={id} action="timer" mode="start" />
         <label>Timer work date<input type="date" name="date" className={field} min={engagement.accepted_on} required /></label>
         <label><input type="checkbox" name="billable" defaultChecked /> Billable</label>
         <label>Timer notes<input name="notes" className={field} maxLength={2000} /></label>
         <button className={button}>Start timer</button>
       </form>}
-    </section>
+    </section>}
+    {focus!=="time" && <>
     <section className="space-y-3">
       <h2 id="invoices" className="scroll-mt-20 text-xl font-semibold">Project invoices</h2>
       {hourly && <p>{(billing.unbilled_minutes / 60).toFixed(2)} unbilled hours · {money(billing.hourly_rate)} per hour</p>}
       {billing.has_legacy_invoice ? <p className="text-sm">This project uses its existing final invoice below.</p> :
         <form action={saveEngagement} className={card}>
-          <Hidden work={id} action="billing" mode="draft" />
+          <Hidden focus={focus} work={id} action="billing" mode="draft" />
           <h3 className="font-semibold">Draft a project invoice</h3>
           {hourly ? <>
             <input type="hidden" name="kind" value="hourly" />
@@ -119,14 +121,27 @@ export default function BillingPanel({ billing, engagement }: { billing: Project
           </div>
           <button className={button} disabled={hourly && !time.length}>Create invoice draft</button>
         </form>}
-      {billing.invoices.map(value => <InvoiceCard key={value.id} value={value} billing={billing} id={id} />)}
+      {billing.invoices.map(value => <InvoiceCard focus={focus} key={value.id} value={value} billing={billing} id={id} />)}
     </section>
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">Client billing and contacts</h2>
+      <ClientForms focus={focus} work={id} clientId={billing.client_id} detail={detail} contacts={billing.contacts} action={saveEngagement} />
+      <h3 className="font-semibold">Client projects</h3>
+      <ul>{billing.client_projects.map(project => <li key={project.id}><Link className="underline" href={`/workspace/freelance/${project.id}`}>{project.title}</Link></li>)}</ul>
+    </section>
+    </>}
+  </>;
+}
+
+export function ClientForms({detail,contacts,clientId,action,work="",focus=""}: {
+  detail: ProjectBilling["billing_details"]; contacts:ProjectBilling["contacts"]; clientId:string;
+  action:(form:FormData)=>Promise<void>; work?:string; focus?:string;
+}) {
+  return <div className="space-y-3">
       <details><summary className="cursor-pointer font-medium">Edit client billing information</summary>
-        <form action={saveEngagement} className={card}>
-          <Hidden work={id} action="client" />
-          <input type="hidden" name="client_id" value={billing.client_id} />
+        <form action={action} className={card}>
+          <Hidden focus={focus} work={work} action="client" />
+          <input type="hidden" name="client_id" value={clientId} />
           <label>Client name<input name="name" className={field} defaultValue={detail.name} required maxLength={200} /></label>
           <label>Billing email<input name="email" type="email" className={field} defaultValue={detail.email ?? ""} /></label>
           <label>Billing address<input name="address" className={field} defaultValue={detail.address ?? ""} maxLength={250} /></label>
@@ -134,11 +149,11 @@ export default function BillingPanel({ billing, engagement }: { billing: Project
           <button className={button}>Save billing information</button>
         </form>
       </details>
-      {[null, ...billing.contacts].map(contact => <details key={contact?.id ?? "new"}>
+      {[null, ...contacts].map(contact => <details key={contact?.id ?? "new"}>
         <summary className="cursor-pointer font-medium">{contact ? contact.name : "Add a contact"}</summary>
-        <form action={saveEngagement} className={card}>
-          <Hidden work={id} action="client" />
-          <input type="hidden" name="client_id" value={billing.client_id} />
+        <form action={action} className={card}>
+          <Hidden focus={focus} work={work} action="client" />
+          <input type="hidden" name="client_id" value={clientId} />
           {contact && <input type="hidden" name="contact_id" value={contact.id} />}
           <label>Contact name<input name="name" className={field} defaultValue={contact?.name} required maxLength={200} /></label>
           <label>Contact email<input name="email" type="email" className={field} defaultValue={contact?.email ?? ""} /></label>
@@ -146,8 +161,5 @@ export default function BillingPanel({ billing, engagement }: { billing: Project
           <button className={button}>Save contact</button>
         </form>
       </details>)}
-      <h3 className="font-semibold">Client projects</h3>
-      <ul>{billing.client_projects.map(project => <li key={project.id}><Link className="underline" href={`/workspace/freelance/${project.id}`}>{project.title}</Link></li>)}</ul>
-    </section>
-  </>;
+  </div>;
 }
