@@ -52,11 +52,11 @@ export default async function WorkspacePage() {
     (grant) => !grant.revoked_at && new Date(grant.expires_at).getTime() > Date.now(),
   );
   return (
-    <main className="mx-auto max-w-4xl px-5 py-8 md:py-12">
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Tool Library</h1>
+    <section className="gd-tool max-w-6xl">
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">Tool Library</h1>
       {process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2" && <WorkspaceAskAi />}
       <Link href="/workspace/assistant" className="mb-6 inline-block rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white">Open GigDock Assistant</Link>
-      <Link href="/workspace/freelance" className="mb-6 ml-3 inline-block rounded-md border border-current/25 px-4 py-2 text-sm font-medium">Freelance Projects</Link>
+      <Link href="/workspace/freelance" className="mb-6 ml-2 inline-block rounded-lg border border-zinc-200 bg-white dark:bg-zinc-900 dark:border-zinc-700 px-4 py-2 text-sm font-medium">Freelance Projects</Link>
       <Link href="/workspace/ai-usage" className="mb-6 ml-3 inline-block text-sm underline">AI usage</Link>
       <p className="mb-5 text-sm">Choose what appears in your navigation. Hiding a tool keeps your records and plan unchanged.</p>
       <h2 id="solution-library" className="mb-3 text-xl font-semibold">Tools</h2>
@@ -65,8 +65,8 @@ export default async function WorkspacePage() {
           <li key={listing.key} className="rounded-xl border border-current/20 p-5">
             <SolutionListingHeader listing={listing} />
             <p className="mt-2 text-sm opacity-75">{listing.description}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
-              {listing.enabled && <Link href={listing.href} className="font-medium underline" aria-label={`Open ${listing.name}`}>Open</Link>}
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+              {listing.enabled && <Link href={listing.href} className="rounded-lg bg-blue-700" aria-label={`Open ${listing.name}`}>Open</Link>}
               <Link className="underline" href={`/workspace/library/${listing.slug}`} aria-label={`About ${listing.name}`}>About</Link>
               <Controls item={listing} index={index} count={layout.tools.length}/>
             </div>
@@ -124,6 +124,6 @@ export default async function WorkspacePage() {
           </ul>
         </section>
       )}
-    </main>
+    </section>
   );
 }

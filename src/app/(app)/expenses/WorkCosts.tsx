@@ -81,7 +81,7 @@ export default async function WorkCosts({ kind, searchParams }: Props & { kind: 
     </form>;
   }
   const failed = entries.error || gigs.error || receipts.error;
-  return <section className="mx-auto max-w-4xl space-y-5">
+  return <section className="gd-tool max-w-5xl space-y-5">
     <h1 className="text-2xl font-semibold">{title}</h1>
     {sp.result === "error" && <p role="alert">Could not save. Check the fields and make sure the selected receipt matches the gig.</p>}
     {sp.result === "saved" && <p role="status">Saved.</p>}

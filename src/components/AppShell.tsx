@@ -7,7 +7,9 @@ import AskAiPanel from "./AskAiPanel";
 // to nested client components and shows the account control.
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { icons } from "@/app/(app)/workspace/SolutionListing";
+import { solutionListings } from "@/lib/solution-listings";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { createSupabaseBrowser } from "@/lib/supabase-browser";
 import { ProProvider, ProBadge } from "@/components/app/pro";
@@ -101,6 +103,7 @@ export default function AppShell({
   hasAiPanel?: boolean;
 }) {
   const pathname = usePathname();
+  const query = useSearchParams();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const supabase = createSupabaseBrowser();
@@ -110,7 +113,10 @@ export default function AppShell({
       {href:"/today",label:"Today",icon:iconHome()},
       {href:"/workspace",label:"Tool Library",icon:iconBriefcase()},
     ]},
-    {label:"Tools",items:tools.map(tool=>({...tool,icon:legacy.flatMap(g=>g.items).find(i=>i.href===tool.href)?.icon ?? iconBriefcase()}))},
+    {label:"Tools",items:tools.map(tool => {
+      const listing = solutionListings.find(item => item.href === tool.href);
+      return {...tool, icon: listing ? svg(<path d={icons[listing.icon]} />) : iconBriefcase()};
+    })},
     {label:"Shortcuts",items:[
       {href:"/settings/alerts",label:"Opportunity Alerts",icon:iconBell()},
       {href:"/projects",label:"Projects",icon:iconBriefcase()},
@@ -133,6 +139,10 @@ export default function AppShell({
     // remains under /settings. Don't highlight Settings at the same time.
     if (item.href === "/workspace") return pathname === "/workspace" || pathname.startsWith("/workspace/library/");
     if (item.href === "/settings" && pathname.startsWith("/settings/alerts")) return false;
+    if (item.href.startsWith("/workspace/freelance?tool=")) {
+      return (pathname === "/workspace/freelance" || pathname.startsWith("/workspace/freelance/"))
+        && item.href === "/workspace/freelance?tool=" + query.get("tool");
+    }
     const bases = [item.match ?? item.href].flat();
     return bases.some((base) => pathname === base || pathname.startsWith(base + "/"));
   };
@@ -173,7 +183,7 @@ export default function AppShell({
       );
     }
     return (
-      <Link key={item.href} href={item.href} onClick={onNavigate} className={className}>
+      <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} onClick={onNavigate} className={className}>
         {inner}
       </Link>
     );

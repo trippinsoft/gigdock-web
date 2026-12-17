@@ -1,5 +1,6 @@
 import { DirectInvoice, PersonalTime } from "./Direct";
-import Link from "next/link";
+import MasterRow from "@/components/app/MasterRow";
+
 import { notFound } from "next/navigation";
 import { getCompanies, getProjects, getWorkRolesCatalog } from "@/lib/backoffice";
 import { money } from "@/lib/format";
@@ -21,9 +22,12 @@ export default async function FreelancePage({ searchParams }: { searchParams: Pr
   ]) : [null,null,[]];
   const choices = (eligible?.data??[]) as {id:string;title:string;date:string;rate:number}[];
   const rows = (projects.data ?? []) as FreelanceEngagement[];
-  return <section className="mx-auto max-w-4xl space-y-6">
-    <Link href="/workspace" className="text-sm underline">Tool Library</Link>
-    <h1 className="text-3xl font-semibold">{focus==="time" ? "Time Tracker" : focus ? "Invoicing" : "Freelance Projects"}</h1>
+  return <section className="gd-tool max-w-5xl space-y-6">
+
+    <header className="flex flex-wrap items-center justify-between gap-2">
+      <h1 className="text-2xl font-bold">{focus==="time" ? "Time Tracker" : focus ? "Invoicing" : "Freelance Projects"}</h1>
+      {focus && rows.length>0 && <a href="#projects" className="underline">{focus==="invoices"?"Bill existing work":"View projects"} ↓</a>}
+    </header>
     {focus==="time" && (!projects.error && !eligible?.error && time?.data && Array.isArray(time.data.entries)
       ? <PersonalTime key={crypto.randomUUID()} data={time.data} projects={links}
         choices={[...rows.map(row=>({id:row.work_id,title:row.title+" · "+row.client+" · "+row.accepted_on})),
@@ -31,17 +35,19 @@ export default async function FreelancePage({ searchParams }: { searchParams: Pr
         clients={companies.filter(c=>c.kind==="gig").map(c=>({id:c.id,name:c.name}))} roles={roles}/>
       : <p role="alert">Time records unavailable. Reload before starting a timer.</p>)}
     {focus==="invoices" && <DirectInvoice initial={params.client} clients={companies.filter(c=>c.kind==="gig").map(c=>({id:c.id,name:c.name}))} roles={roles}/>}
-    {focus && <h2 className="text-xl font-semibold">Gigs and projects</h2>}
     {params.error && <p role="alert">Unable to save. Check dates, amounts and whether a timer is already running.</p>}
     {projects.error && <p role="alert">Could not load engagements.</p>}
-    {rows.length > 0 && <ul className="divide-y divide-current/15 rounded-lg border border-current/20">
-      {rows.map(row => <li key={row.work_id} className="flex flex-wrap justify-between gap-2 p-4">
-        <Link href={`/workspace/freelance/${row.work_id}${focus ? "?tool="+focus : ""}`} className="font-medium underline">{row.title}</Link>
-        <span>{row.client} · {row.fixed_fee === null ? "Hourly" : money(row.fixed_fee)}</span>
-      </li>)}
-    </ul>}
+    {rows.length > 0 && <section id="projects" className="scroll-mt-20">
+      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">Gigs and projects</h2>
+      <ul className="grid gap-2 sm:grid-cols-2">{rows.map(row => <li key={row.work_id}>
+        <MasterRow href={`/workspace/freelance/${row.work_id}${focus ? "?tool="+focus : ""}`}
+          title={row.title} subtitle={row.client} value={row.fixed_fee===null?"Hourly":money(row.fixed_fee)} />
+      </li>)}</ul>
+    </section>}
+    <details open={!focus} className="group">
+      <summary className="cursor-pointer font-semibold text-blue-600">Start an engagement</summary>
     <form id="new" action={saveEngagement} className="grid gap-4 rounded-xl border border-current/20 p-5 sm:grid-cols-2">
-      <h2 className="text-xl font-semibold sm:col-span-2">Start an engagement</h2>
+
       <input type="hidden" name="action" value="start" />
       <input type="hidden" name="tool" value={focus} />
       <input type="hidden" name="request_key" value={crypto.randomUUID()} />
@@ -59,6 +65,6 @@ export default async function FreelancePage({ searchParams }: { searchParams: Pr
       </select></label>
       <label className="sm:col-span-2">Accepted scope<textarea name="scope" className={field} maxLength={4000} required /></label>
       <button className="justify-self-start rounded-md bg-blue-700 px-4 py-2 text-white">Create engagement</button>
-    </form>
+    </form></details>
   </section>;
 }

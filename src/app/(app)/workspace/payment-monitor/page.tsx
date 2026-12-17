@@ -13,9 +13,9 @@ export default async function PaymentMonitorPage({ searchParams }: { searchParam
   const target = solutionListings.find(item => item.slug === "payment-monitor");
   if (target && (await searchParams).view !== "quick") redirect(target.href);
   return (
-    <main className="mx-auto max-w-5xl px-5 py-8">
+    <main className="gd-tool max-w-5xl">
       <Link href="/workspace" className="text-sm underline">Tool Library</Link>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Payment Monitor</h1>
+      <h1 className="mt-4 text-2xl font-bold tracking-tight">Payment Monitor</h1>
       <div className="flex gap-4 underline"><Link href="/workspace/pay-checker">Pay Checker</Link><Link href="/payments">All payment views</Link></div>
       <PaymentMonitor roles={await getWorkRolesCatalog()} />
     </main>

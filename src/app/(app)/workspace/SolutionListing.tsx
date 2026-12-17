@@ -1,6 +1,6 @@
 import type { SolutionListing } from "@/lib/solution-listings";
 
-const icons: Record<SolutionListing["icon"], string> = {
+export const icons: Record<SolutionListing["icon"], string> = {
   clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2",
   file: "M5 3h10l4 4v14H5z M8 12h8 M8 16h8",
   people: "M9 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M2 21v-2a7 5 0 0 1 14 0v2 M17 5a3 3 0 0 1 0 6 M18 14q4 1 4 6",

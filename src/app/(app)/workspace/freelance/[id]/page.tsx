@@ -2,7 +2,8 @@ import { saveWorkCost } from "@/app/(app)/expenses/actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { assistantThreadId } from "@/lib/assistant-thread";
-import { money } from "@/lib/format";
+import { MetricCard } from "@/components/app/ui";
+import { money, shortDate } from "@/lib/format";
 import { createSupabaseServer } from "@/lib/supabase-server";
 import type { FreelanceEngagement, ProjectBilling } from "@/lib/freelance";
 import { saveEngagement } from "../actions";
@@ -42,7 +43,7 @@ export default async function EngagementPage({ params, searchParams }: {
     <input type="hidden" name="request_key" value={crypto.randomUUID()} />
   </>;
   const timeForm = (entry?: NonNullable<FreelanceEngagement["time_entries"]>[number]) => (
-    <form action={saveEngagement} className={card}>
+    <form action={saveEngagement} className={card+" sm:grid-cols-2"}>
       {hidden("log_time")}
       {entry && <input type="hidden" name="time_id" value={entry.id} />}
       <label>Work date<input type="date" name="date" className={field} min={engagement.accepted_on} defaultValue={entry?.worked_on} required /></label>
@@ -52,11 +53,11 @@ export default async function EngagementPage({ params, searchParams }: {
       <button className={button}>{entry ? "Save time entry" : "Log time"}</button>
     </form>
   );
-  return <section className="mx-auto max-w-4xl space-y-6">
-    <Link href={back} className="text-sm underline">All projects</Link>
+  return <section className="gd-tool max-w-5xl space-y-6">
+    <Link href={back} className="text-sm underline">← {focus==="time"?"Time Tracker":focus==="invoices"?"Invoicing":"All projects"}</Link>
     <header>
-      <h1 className="text-3xl font-semibold">{engagement.title}</h1>
-      <p className="mt-1">{engagement.client} · {engagement.completed_on ? `Completed ${engagement.completed_on}` : `Started ${engagement.accepted_on}`}</p>
+      <h1 className="text-2xl font-bold">{engagement.title}</h1>
+      <p className="mt-1">{engagement.client} · {engagement.completed_on ? `Completed ${shortDate(engagement.completed_on)}` : `Started ${shortDate(engagement.accepted_on)}`}</p>
       {!focus && <p className="mt-2 whitespace-pre-wrap">{engagement.scope}</p>}
       <nav aria-label="Project views" className="mt-4 flex flex-wrap gap-2">
         {tabs.map(([key,label])=><Link key={key} href={base+"/"+id+(key?"?tool="+key:"")}
@@ -82,14 +83,17 @@ export default async function EngagementPage({ params, searchParams }: {
     </nav>
     </>}
     {focus!=="invoices" && <section className="space-y-3">
-      <Link href={`/gigs/${id}`} className="underline">View gig</Link>
-      <h2 id="time" className="scroll-mt-20 text-xl font-semibold">Time</h2>
-      <p>{(timeTotal / 60).toFixed(2)} hours logged · {(billable / 60).toFixed(2)} billable</p>
+      <div className="flex items-center justify-between"><h2 id="time" className="scroll-mt-20">Time</h2>
+        <Link href={`/gigs/${id}`} className="underline">View gig</Link></div>
+      <div className="grid grid-cols-2 gap-3">
+        <MetricCard label="Hours logged" value={(timeTotal/60).toFixed(2)} />
+        <MetricCard label="Billable hours" value={(billable/60).toFixed(2)} tone="blue" />
+      </div>
       {!!timeTotal && !!engagement.completed_on && <p>Gross earned per logged hour {money(engagement.gross_earned * 60 / timeTotal)}</p>}
       {billing && billing.hourly_rate !== null && <p>{billing.unbilled_minutes} unbilled minutes at {money(billing.hourly_rate)}/hr</p>}
       {billing && timeForm()}
       {billing && times?.map(time => <details key={time.id}>
-        <summary className="cursor-pointer">{time.worked_on} · {time.minutes} minutes · {time.billable ? "Billable" : "Nonbillable"}{time.billable && billing.time_status[time.id] && " · "+billing.time_status[time.id]}{time.notes && ` · ${time.notes}`}</summary>
+        <summary className="cursor-pointer">{shortDate(time.worked_on)} · {time.minutes} minutes · {time.billable ? "Billable" : "Nonbillable"}{time.billable && billing.time_status[time.id] && " · "+billing.time_status[time.id]}{time.notes && ` · ${time.notes}`}</summary>
         {billing?.time_status[time.id] === "billed" || billing?.time_status[time.id] === "in draft"
           ? <p className="text-sm">{billing.time_status[time.id]}</p> : timeForm(time)}
       </details>)}

@@ -22,9 +22,9 @@ export default async function ReferenceSolutionPage({ params, searchParams }: { 
   const target = solutionListings.find(item => item.slug === solution);
   if (target && (await searchParams).view !== "quick") redirect(target.href);
   return (
-    <main className="mx-auto max-w-5xl px-5 py-8">
+    <main className="gd-tool max-w-5xl">
       <Link href="/workspace" className="text-sm underline">Tool Library</Link>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">{names[kind]}</h1>
+      <h1 className="mt-4 text-2xl font-bold tracking-tight">{names[kind]}</h1>
       {kind === "work-calendar" && <Link href="/calendar" className="underline">Full calendar</Link>}
       {kind === "financial-insights" && <Link href="/insights" className="underline">Detailed insights and trends</Link>}
       <ReferenceSolution kind={kind} roles={await getWorkRolesCatalog()} />

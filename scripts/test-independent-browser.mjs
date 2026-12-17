@@ -44,6 +44,7 @@ try{
  await page.getByText("No linked work yet.").waitFor();
  console.log("Independent client saved");
  await visit("freelance?tool=time");
+ await action("Manual entry").click();
  const manual=page.locator("form").filter({has:action("Log time")});
  await manual.locator("[name=minutes]").fill("120");
  await manual.locator("[name=notes]").fill(title);

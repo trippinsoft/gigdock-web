@@ -42,3 +42,35 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/* Shared workspace surfaces use the same palette and scale as Today and My Gigs. */
+.gd-tool {
+  @apply text-sm text-zinc-800 dark:text-zinc-200;
+  color-scheme: light dark;
+
+  & :is(h1,h2,h3) { @apply text-zinc-900 dark:text-zinc-100 tracking-tight; }
+  & h2 { @apply text-base font-semibold; }
+  & h2.uppercase { @apply text-xs tracking-wide text-zinc-500 dark:text-zinc-400; }
+  & p:not([role]) { @apply text-sm leading-relaxed text-zinc-500 dark:text-zinc-400; }
+  & [role="alert"] { @apply rounded-lg bg-red-50 p-3 text-red-700 dark:bg-red-950 dark:text-red-200; }
+  & :is(form,article,li,details,div,section,fieldset)[class*="border-current/20"] {
+    @apply min-w-0 rounded-2xl border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900;
+  }
+  & form.grid { @apply items-end gap-x-5 gap-y-4; }
+  & label { @apply min-w-0 text-sm font-medium text-zinc-700 dark:text-zinc-300; }
+  & :is(input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="file"]),textarea,select) {
+    @apply block w-full min-w-0 max-w-full min-h-10 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-base font-normal text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100;
+  }
+  & label > :is(input:not([type=checkbox],[type=radio]),select,textarea) { @apply mt-1.5; }
+  & label:has(>input[type=checkbox]) { @apply flex min-h-10 items-center gap-2; }
+  & input[type=checkbox] { @apply size-4 accent-blue-600; }
+  & :is(button,a).bg-blue-700 { @apply min-h-10 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50; }
+  & button.border { @apply rounded-lg border-zinc-200 font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800; }
+  & :is(a,button,nav).underline { @apply font-medium text-blue-600 no-underline dark:text-blue-400; }
+  & :is(a,button).underline:hover { @apply underline; }
+  & summary { @apply cursor-pointer py-1 text-sm font-medium text-blue-600 dark:text-blue-400; }
+  & details[open] > summary { @apply mb-2; }
+  & nav[aria-label="Project views"] { @apply gap-1 border-b border-zinc-200 dark:border-zinc-800; }
+  & nav[aria-label="Project views"] a { @apply rounded-none border-0 border-b-2 border-transparent bg-transparent font-medium text-zinc-500; }
+  & nav[aria-label="Project views"] a[aria-current] { @apply border-blue-600 text-blue-600 dark:text-blue-400; }
+}

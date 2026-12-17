@@ -109,6 +109,9 @@ try {
     };
     await visit("clients?client="+client);
     assert.match(await page.locator("body").innerText(),/\$125(?:\.00)? outstanding/);
+    await page.getByRole("link",{name:"New invoice",exact:true}).click();
+    await page.waitForURL("**/freelance?tool=invoices&client="+client);
+    assert.equal(await page.getByLabel(/^Bill to/).inputValue(),client);
     await visit("freelance?client="+client);
     assert.equal(await page.locator('select[name="client_id"]').inputValue(),client);
     await visit("freelance/"+work+"?tool=time");
@@ -126,6 +129,9 @@ try {
     await action("Stop and log").click();
     await page.waitForURL("**/"+work+"?tool=time");
     await visit("freelance?tool=time");
+    await page.getByLabel("Description",{exact:true}).first().fill("Design review");
+    await action("Manual entry").click();
+    assert.equal(await page.getByLabel("Description",{exact:true}).first().inputValue(),"Design review");
     await page.locator('form:has(input[name=minutes]) input[name=request_key]:not([value=""])').first().waitFor({state:"attached"});
     await page.getByLabel("Minutes",{exact:true}).first().fill("42");
     await action("Log time").click();
