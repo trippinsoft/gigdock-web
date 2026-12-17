@@ -11,8 +11,9 @@ export default async function PaymentMonitorPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-8">
-      <Link href="/workspace" className="text-sm underline">Workspace</Link>
+      <Link href="/workspace" className="text-sm underline">Tool Library</Link>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Payment Monitor</h1>
+      <div className="flex gap-4 underline"><Link href="/workspace/pay-checker">Pay Checker</Link><Link href="/payments">Payment history</Link></div>
       <PaymentMonitor roles={await getWorkRolesCatalog()} />
     </main>
   );

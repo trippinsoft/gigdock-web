@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import {
   getSessionUser,
-  getMarketsCatalog,
+  getMarketsCatalog, getWorkRolesCatalog,
 } from "@/lib/backoffice";
 import { safeNext } from "@/lib/workRolesLaunch";
 import OnboardingWizard from "@/components/signup/OnboardingWizard";
@@ -75,10 +75,11 @@ export default async function SignupPage({
     );
   }
 
-  const markets = await getMarketsCatalog();
+  const [markets, roles] = await Promise.all([getMarketsCatalog(), getWorkRolesCatalog()]);
 
   return (
     <OnboardingWizard
+      roles={roles}
       markets={markets}
       nextPath={nextPath}
       intent={intent}

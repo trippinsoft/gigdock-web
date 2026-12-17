@@ -1,11 +1,11 @@
-import { solutionListings } from "@/lib/solution-listings";
+import { getToolLayout } from "@/lib/tool-layout";
 import SolutionListingHeader from "./SolutionListing";
 import { WorkspaceAskAi } from "@/components/AskAiPanel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase-server";
-import { revokeSolution, setWorkspaceSolution } from "./actions";
-import HostedSolutions from "./HostedSolutions";
+import { revokeSolution, setWorkspaceSolution, moveItem } from "./actions";
+
 import GrantForm from "./GrantForm";
 
 type SolutionGrant = {
@@ -22,51 +22,68 @@ const activityLabel: Record<string, string> = {
   create_work: "Created work", set_work_date: "Saved a work date", record_payment: "Recorded a payment", update_payment: "Edited a payment",
 };
 
+function Controls({item, index, count}: {item:{key:string;name:string;enabled:boolean};index:number;count:number}) {
+  return <div className="flex items-center gap-2 text-sm">
+    <form action={setWorkspaceSolution}>
+      <input type="hidden" name="solution_key" value={item.key} />
+      <input type="hidden" name="enabled" value={String(!item.enabled)} />
+      <button className="rounded-lg border px-3 py-2" aria-label={(item.enabled ? "Hide " : "Activate ")+item.name}>{item.enabled ? "Hide" : "Activate"}</button>
+    </form>
+    <form action={moveItem}>
+      <input type="hidden" name="key" value={item.key}/>
+      {[-1,1].map(step=><button key={step} name="move" value={step} disabled={index+step<0 || index+step>=count}
+        aria-label={`Move ${item.name} ${step<0?"up":"down"}`} className="p-3 disabled:opacity-25">{step<0?"↑":"↓"}</button>)}
+    </form>
+  </div>;
+}
+
 export default async function WorkspacePage() {
   const supabase = await createSupabaseServer();
   const { data: access } = await supabase.rpc("platform_can_access_workspace");
   if (access !== true) notFound();
-  const [grantResult, preferenceResult, activityResult] = await Promise.all([
+  const [grantResult, layout, activityResult] = await Promise.all([
     supabase.rpc("platform_list_solution_grants"),
-    supabase.from("platform_workspace_preferences").select("solution_key,enabled"),
+    getToolLayout(),
     supabase.rpc("platform_list_solution_activity"),
   ]);
-  const disabled = new Set((preferenceResult.data ?? []).filter((row) => !row.enabled).map((row) => row.solution_key));
+  if (!layout) return <p role="alert">Tool settings are unavailable. Please try again later.</p>;
   const activity = (activityResult.data ?? []) as Activity[];
   const grants = ((grantResult.data ?? []) as SolutionGrant[]).filter(
     (grant) => !grant.revoked_at && new Date(grant.expires_at).getTime() > Date.now(),
   );
   return (
     <main className="mx-auto max-w-4xl px-5 py-8 md:py-12">
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Workspace</h1>
+      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Tool Library</h1>
       {process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2" && <WorkspaceAskAi />}
       <Link href="/workspace/assistant" className="mb-6 inline-block rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white">Open GigDock Assistant</Link>
-      <Link href="/workspace/builder" className="mb-6 ml-3 inline-block rounded-md border border-current/25 px-4 py-2 text-sm font-medium">Create a solution</Link>
       <Link href="/workspace/freelance" className="mb-6 ml-3 inline-block rounded-md border border-current/25 px-4 py-2 text-sm font-medium">Freelance Projects</Link>
       <Link href="/workspace/ai-usage" className="mb-6 ml-3 inline-block text-sm underline">AI usage</Link>
-      <h2 id="solution-library" className="mb-3 text-xl font-semibold">Solution Library</h2>
+      <p className="mb-5 text-sm">Choose what appears in your navigation. Hiding a tool keeps your records and plan unchanged.</p>
+      <h2 id="solution-library" className="mb-3 text-xl font-semibold">Tools</h2>
       <ul className="grid gap-4 sm:grid-cols-2">
-        {solutionListings.map(listing => (
+        {layout.tools.map((listing,index) => (
           <li key={listing.key} className="rounded-xl border border-current/20 p-5">
             <SolutionListingHeader listing={listing} />
             <p className="mt-2 text-sm opacity-75">{listing.description}</p>
-            <div className="mt-4 flex items-center gap-4 text-sm">
-              {!disabled.has(listing.key) && <Link href={listing.href} className="font-medium underline" aria-label={`Open ${listing.name}`}>Open</Link>}
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+              {listing.enabled && <Link href={listing.href} className="font-medium underline" aria-label={`Open ${listing.name}`}>Open</Link>}
               <Link className="underline" href={`/workspace/library/${listing.slug}`} aria-label={`About ${listing.name}`}>About</Link>
-              {!preferenceResult.error && (
-                <form action={setWorkspaceSolution}>
-                  <input type="hidden" name="solution_key" value={listing.key} />
-                  <input type="hidden" name="enabled" value={String(disabled.has(listing.key))} />
-                  <button className="rounded-md border border-current/30 px-3 py-1.5" aria-label={`${disabled.has(listing.key) ? "Activate" : "Hide"} ${listing.name}`}>
-                    {disabled.has(listing.key) ? "Activate" : "Hide"}
-                  </button>
-                </form>
-              )}
+              <Controls item={listing} index={index} count={layout.tools.length}/>
             </div>
           </li>
         ))}
       </ul>
-      <HostedSolutions />
+      <h2 id="widgets" className="mt-8 text-xl font-semibold">Today widgets</h2>
+      <p className="mt-1 text-sm">Hiding a tool also hides its widgets. Your records and widget settings stay saved.</p>
+      <ul className="mt-3 divide-y divide-current/15">
+        {layout.modules.map((widget,index) => {
+          const owner = layout.tools.find(t=>t.key===widget.owner)!;
+          return <li key={widget.key} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <span>{widget.name}<small className="block opacity-70">{owner.name}{!owner.enabled && " · Tool hidden"}</small></span>
+            <Controls item={widget} index={index} count={layout.modules.length}/>
+          </li>;
+        })}
+      </ul>
       <section className="mt-10">
         <h2 className="text-xl font-semibold">External solution access</h2>
         {grantResult.error ? <p className="mt-3 text-sm">Solution access is unavailable.</p> : (

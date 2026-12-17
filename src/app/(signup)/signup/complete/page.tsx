@@ -1,3 +1,4 @@
+import { solutionListings } from "@/lib/solution-listings";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import {
@@ -69,6 +70,7 @@ async function clearPending(): Promise<void> {
 }
 
 type DraftPayload = {
+  tools?: unknown;
   work_roles?: unknown;
   work_roles_other?: unknown;
   work_markets?: unknown;
@@ -77,6 +79,7 @@ type DraftPayload = {
 };
 
 function extractDraft(payload: unknown): {
+  tools?: string[];
   roleKeys: string[];
   roleOther: string | null;
   marketCodes: string[];
@@ -91,7 +94,7 @@ function extractDraft(payload: unknown): {
   const markets = Array.isArray(p.work_markets)
     ? (p.work_markets as unknown[]).filter((v): v is string => typeof v === "string")
     : [];
-  if (roles.length === 0 || markets.length === 0) return null;
+  if (roles.length === 0) return null;
   const roleOther =
     typeof p.work_roles_other === "string" ? p.work_roles_other : null;
 
@@ -128,7 +131,10 @@ function extractDraft(payload: unknown): {
     }
   }
 
-  return { roleKeys: roles, roleOther, marketCodes: markets, performer, connections };
+  const tools = Array.isArray(p.tools) && p.tools.every(k=>solutionListings.some(t=>t.key===k))
+    ? p.tools as string[] : undefined;
+  if (!markets.length && (!tools || performer || connections.extrajobs_background !== false)) return null;
+  return { tools, roleKeys: roles, roleOther, marketCodes: markets, performer, connections };
 }
 
 export default async function CompleteSignupPage({
@@ -218,6 +224,14 @@ export default async function CompleteSignupPage({
     return <CompleteRecoveryPanel reason="persist_failed" nextPath={nextPath} />;
   }
 
+  if (draft.tools && (await supabase.rpc("platform_can_access_workspace")).data === true) {
+    // Retrying the claim must never replace customized preferences.
+    const {error} = await supabase.from("platform_workspace_preferences").upsert(
+      solutionListings.map(t=>({user_id:user!.id, solution_key:t.key, enabled:draft.tools!.includes(t.key)})),
+      {ignoreDuplicates:true, onConflict:"user_id,solution_key"}
+    );
+    if (error) return <CompleteRecoveryPanel reason="persist_failed" nextPath={nextPath} />;
+  }
   await clearPending();
   redirect(nextPath);
 }

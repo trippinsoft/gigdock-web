@@ -2,25 +2,9 @@
 
 // Unified pre-account onboarding wizard.
 //
-// Performer / mixed user (any performer role selected):
-//   Step 1  Work Roles      (universal, required — ≥1)
-//   Step 2  Where            (universal work markets, required — ≥1)
-//   Step 3  GigFit Profile   (existing performer fields, all optional)
-//   Step 4  Opportunities Preview (powered by gigfit_preview)
-//   Step 5  Create Account   (email + password → create draft → signUp)
-//     → land at intent-based nextPath (default /opportunities)
-//
-// Crew-only user (no performer role):
-//   Step 1  Work Roles
-//   Step 2  Where
-//   Step 3  Create Account
-//     → land at /today (unless the user had an explicit
-//       /opportunities/<id>?do=save|applied return path)
-//
-// GigDock provides gig-management value to crew workers without an
-// opportunity marketplace. Crew onboarding therefore skips the GigFit
-// Details step and the Opportunities Preview.
-//
+// Choose occupations and tools first. Only ExtraJobs needs markets and GigFit.
+import { solutionListings } from "@/lib/solution-listings";
+
 // Wizard state lives entirely on the client. A server-side draft is
 // created only when the user submits the final Create Account step; the
 // signup passes ONLY the opaque draft_id in Supabase auth user_metadata.
@@ -38,7 +22,7 @@ import { ETHNICITY_OPTIONS } from "@/lib/gigfit";
 import { trackOnboarding } from "@/lib/onboardingEvents";
 
 type Intent = "save" | "applied" | "gigfit" | "manage" | "default";
-type Step = "where" | "gigfit_details" | "account";
+type Step = "roles" | "tools" | "where" | "gigfit_details" | "account";
 
 const COPY: Record<Intent, { heading: string; sub: string; cta: string }> = {
   save: {
@@ -80,42 +64,26 @@ const UNIONS = [
 ];
 
 export interface OnboardingWizardProps {
+  roles: { role_key:string; label:string }[];
   markets: { code: string; name: string }[];
   nextPath: string;
   intent: Intent;
 }
 
 export default function OnboardingWizard({
-  markets,
+  markets, roles,
   nextPath,
   intent,
 }: OnboardingWizardProps) {
   const supabase = useMemo(() => createSupabaseBrowser(), []);
 
   // Step state.
-  const [step, setStep] = useState<Step>("where");
-
-  // Compatibility data for the existing onboarding draft contract.
-  // Legacy draft RPC still requires a role key. Background acting is the current launch audience;
-  // this is a compatibility value, not a user-selected occupational profile.
-  const selectedRoles = useMemo(() => new Set(["background_actor"]), []);
-  const roleOther = "";
-
-  // Optional inline ExtraJobs background-opportunities selection. Visible
-  // ONLY when the Background Actor role is chosen on the roles step:
-  //  - Defaults to ON the first time Background Actor is selected in
-  //    this wizard session (mirrors the mobile app; the user is
-  //    explicitly saying they do background work).
-  //  - If Background Actor is deselected, the pending selection is
-  //    cleared so a later re-select falls back to the ON default.
-  //  - Non-Background users never see the toggle and are never
-  //    auto-enabled for ExtraJobs, per contract.
-  // The selection is carried into create_onboarding_draft as
-  // `connections.extrajobs_background`; /signup/complete persists it via
-  // set_user_connection() after the account is created. State is not
-  // authoritative here — Supabase is — but this is the pre-account
-  // draft, before an auth.uid() exists.
-  const extrajobsBackground = true;
+  const [step, setStep] = useState<Step>("roles");
+  const [selectedRoles, setRoles] = useState(new Set<string>());
+  const [roleOther, setRoleOther] = useState("");
+  const [tools, setTools] = useState<string[] | null>(null);
+  const selectedTools = tools ?? [];
+  const extrajobsBackground = selectedTools.includes("extrajobs");
 
   // Step 1: Work Markets.
   const [selectedMarkets, setSelectedMarkets] = useState<Set<string>>(() => new Set());
@@ -169,12 +137,26 @@ export default function OnboardingWizard({
     setHeightInches(f * 12 + i);
   }
 
-  const totalSteps = 3;
-  const stepNumber: Record<Step, number> = { where: 1, gigfit_details: 2, account: 3 };
+  const totalSteps = extrajobsBackground ? 5 : 3;
+  const stepNumber: Record<Step, number> = { roles:1, tools:2, where:3, gigfit_details:4, account:totalSteps };
   const stepIndex = stepNumber[step];
 
   function advance() {
     setError(null);
+    if (step === "roles") {
+      if (!roleKeys.length) return setError("Choose at least one type of work.");
+      const background = selectedRoles.has("background_actor");
+      const recommended = ["calendar","payments","insights","documents","expenses"];
+      if (background || ["save","applied","gigfit"].includes(intent)) recommended.push("extrajobs","gigs");
+      if (!background || roleKeys.length > 1) recommended.push("time","clients","invoices");
+      setTools(previous => previous ?? recommended);
+      setStep("tools");
+      return;
+    }
+    if (step === "tools") {
+      setStep(extrajobsBackground ? "where" : "account");
+      return;
+    }
     if (step === "where") {
       if (selectedMarkets.size === 0) {
         setError("Choose at least one market to continue.");
@@ -196,7 +178,9 @@ export default function OnboardingWizard({
   function back() {
     setError(null);
     if (step === "gigfit_details") setStep("where");
-    else if (step === "account") setStep("gigfit_details");
+    else if (step === "account") setStep(extrajobsBackground ? "gigfit_details" : "tools");
+    else if (step === "where") setStep("tools");
+    else if (step === "tools") setStep("roles");
   }
 
   async function submitAccount(e: React.FormEvent) {
@@ -227,13 +211,6 @@ export default function OnboardingWizard({
         }
       : null;
 
-    // Persist the ExtraJobs background-opportunities selection ONLY
-    // when Background Actor is selected. Non-Background users are never
-    // auto-enabled; leaving `connections` off the draft means
-    // /signup/complete → persistOnboardingDraft skips set_user_connection
-    // and the user's server-side state (a fresh row with the catalog
-    // default) is left untouched. This preserves the contract that we
-    // never write on a user's behalf without an explicit choice.
     const connectionsPayload = { extrajobs_background: extrajobsBackground === true };
 
     const { data: draftIdData, error: draftErr } = await supabase.rpc(
@@ -242,7 +219,8 @@ export default function OnboardingWizard({
         p_data: {
           work_roles: roleKeys,
           work_roles_other: selectedRoles.has("other") ? roleOther.trim().slice(0, 60) : null,
-          work_markets: marketCodes,
+          work_markets: extrajobsBackground ? marketCodes : [],
+          tools: selectedTools,
           performer: performerPayload,
           ...(connectionsPayload ? { connections: connectionsPayload } : {}),
         },
@@ -340,6 +318,25 @@ export default function OnboardingWizard({
         </div>
       </div>
 
+      {(step === "roles" || step === "tools") && <section className="space-y-4">
+        <h1 className="text-2xl font-bold">{step==="roles" ? "What kind of work do you do?" : "Choose your tools"}</h1>
+        <p>{step==="roles" ? "Select all that apply. You can change these later." : "We’ve suggested a starting set. ExtraJobs includes setup for background opportunities."}</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {step==="roles" ? roles.map(r=><label key={r.role_key} className="flex items-center gap-2 rounded-lg border p-3">
+            <input type="checkbox" checked={selectedRoles.has(r.role_key)} onChange={e=>{
+              const next = new Set(selectedRoles);
+              if(e.target.checked) next.add(r.role_key); else next.delete(r.role_key);
+              setRoles(next);
+            }}/>{r.label}
+          </label>) : solutionListings.map(t=><label key={t.key} className="flex items-center gap-2 rounded-lg border p-3">
+            <input type="checkbox" checked={selectedTools.includes(t.key)} onChange={e=>setTools(e.target.checked ? [...selectedTools,t.key] : selectedTools.filter(k=>k!==t.key))}/>{t.name}
+          </label>)}
+        </div>
+        {step==="roles" && selectedRoles.has("other") && <label>Other work <input maxLength={60} className="rounded border p-2" value={roleOther} onChange={e=>setRoleOther(e.target.value)}/></label>}
+        {error && <p role="alert">{error}</p>}
+        <div className="flex gap-4">{step==="tools" && <button onClick={back}>Back</button>}
+          <button onClick={advance} className="rounded-lg bg-blue-700 px-5 py-3 text-white">Continue</button></div>
+      </section>}
       {step === "where" && (
         <StepWhere
           markets={markets}
@@ -392,6 +389,8 @@ export default function OnboardingWizard({
 
 function stepLabel(step: Step): string {
   switch (step) {
+    case "roles": return "Occupations";
+    case "tools": return "Tools";
     case "where":          return "Where";
     case "gigfit_details": return "GigFit Profile";
     case "account":        return "Create Account";

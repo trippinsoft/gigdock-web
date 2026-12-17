@@ -70,7 +70,7 @@ export default async function EngagementPage({ params, searchParams }: {
       <Link href="/insights">Period financial insights</Link>
     </nav>
     <section className="space-y-3">
-      <h2 className="text-xl font-semibold">Time</h2>
+      <h2 id="time" className="scroll-mt-20 text-xl font-semibold">Time</h2>
       <p>{(timeTotal / 60).toFixed(2)} hours logged · {(billable / 60).toFixed(2)} billable</p>
       {!!timeTotal && !!engagement.completed_on && <p>Gross earned per logged hour {money(engagement.gross_earned * 60 / timeTotal)}</p>}
       {timeForm()}
@@ -80,6 +80,7 @@ export default async function EngagementPage({ params, searchParams }: {
           ? <p className="text-sm">{billing.time_status[time.id]}</p> : timeForm(time)}
       </details>)}
     </section>
+    {!billing && <div id="invoices" role="alert">Billing details unavailable. Reload before making changes.</div>}
     {billing && <BillingPanel engagement={engagement} billing={billing} />}
     {engagement.expenses !== null && <form action={saveWorkCost.bind(null, "expenses")} className={card}>
       <h2 className="text-xl font-semibold">Record project expense</h2>

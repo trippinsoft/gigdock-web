@@ -89,7 +89,7 @@ export default function BillingPanel({ billing, engagement }: { billing: Project
       </form>}
     </section>
     <section className="space-y-3">
-      <h2 className="text-xl font-semibold">Project invoices</h2>
+      <h2 id="invoices" className="scroll-mt-20 text-xl font-semibold">Project invoices</h2>
       {hourly && <p>{(billing.unbilled_minutes / 60).toFixed(2)} unbilled hours · {money(billing.hourly_rate)} per hour</p>}
       {billing.has_legacy_invoice ? <p className="text-sm">This project uses its existing final invoice below.</p> :
         <form action={saveEngagement} className={card}>

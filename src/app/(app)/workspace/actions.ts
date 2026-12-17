@@ -1,5 +1,7 @@
 "use server";
 
+import { getToolLayout } from "@/lib/tool-layout";
+import { solutionListings, widgets, payChecker } from "@/lib/solution-listings";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServer } from "@/lib/supabase-server";
 
@@ -27,6 +29,7 @@ export async function revokeSolution(form: FormData) {
 
 export async function setWorkspaceSolution(form: FormData) {
   const solutionKey = form.get("solution_key");
+  if (![...solutionListings, ...widgets, payChecker].some(item=>item.key===solutionKey)) return;
   const enabled = form.get("enabled");
   if (typeof solutionKey !== "string" || (enabled !== "true" && enabled !== "false")) return;
   const supabase = await createSupabaseServer();
@@ -37,5 +40,26 @@ export async function setWorkspaceSolution(form: FormData) {
   });
   if (error) throw new Error("Could not update the workspace.");
   revalidatePath("/workspace");
-  revalidatePath("/workspace/library/[slug]", "page");
+  revalidatePath("/", "layout");
+}
+
+export async function moveItem(form: FormData) {
+  const key = form.get("key");
+  const delta = Number(form.get("move"));
+  if (typeof key !== "string" || ![1,-1].includes(delta)) return;
+  const layout = await getToolLayout();
+  if (!layout) throw new Error("Could not load current settings.");
+  const items = key.startsWith("widget-") ? [...layout.modules] : [...layout.tools];
+  const i = items.findIndex(item=>item.key === key);
+  if (i < 0 || !items[i+delta]) return;
+  const db = await createSupabaseServer();
+  const {data:{user}} = await db.auth.getUser();
+  if (!user) return;
+  const rows = items.map(({key,enabled})=>({solution_key:key,enabled,user_id:user.id}));
+  rows.splice(i+delta,0,...rows.splice(i,1));
+  const {error} = await db.from("platform_workspace_preferences").upsert(
+    rows.map((row,display_order)=>({...row,display_order}))
+  );
+  if (error) throw new Error("Could not update order.");
+  revalidatePath("/", "layout");
 }

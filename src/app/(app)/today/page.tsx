@@ -1,3 +1,5 @@
+import { getToolLayout } from "@/lib/tool-layout";
+import { widgets } from "@/lib/solution-listings";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -49,24 +51,29 @@ export default async function TodayPage() {
   // ExtraJobs background connection gates every opportunity surface on
   // Today. When OFF we skip the network entirely — no opps to rank, no
   // fit lookup, no "Opportunities for you" module.
-  const extrajobs = await hasExtraJobsBackground();
+  const layout = await getToolLayout();
+  const selected = layout?.visible ?? widgets;
+  const show = (key: string) => selected.some(w => w.key === "widget-"+key);
+  const extrajobs = show("opportunities") && await hasExtraJobsBackground();
+  const moneyData = show("money") || show("insight");
+  const dates = show("next") || show("upcoming");
 
   const [earnedM, earnedP, receivedM, allSummary, workM, workP, attention, gigs, companies, payments, oppsRaw, displayName, profile, roleGate, isPerformer] = await Promise.all([
-    getEarnedInRange(fmt(mStart), fmt(mEnd)),
-    getEarnedInRange(fmt(pStart), fmt(mStart)),
-    getReceivedInRange(fmt(mStart), fmt(mEnd)),
-    getEarningsSummary(),
-    getWorkSummary(fmt(mStart), fmt(mEnd)),
-    getWorkSummary(fmt(pStart), fmt(mStart)),
-    getNeedsAttention(),
-    getGigs({ sort: "recent" }),
-    getCompanies(),
-    getAllPayments(5),
+    moneyData ? getEarnedInRange(fmt(mStart), fmt(mEnd)) : 0,
+    show("insight") ? getEarnedInRange(fmt(pStart), fmt(mStart)) : 0,
+    show("money") ? getReceivedInRange(fmt(mStart), fmt(mEnd)) : 0,
+    moneyData ? getEarningsSummary() : null,
+    moneyData ? getWorkSummary(fmt(mStart), fmt(mEnd)) : null,
+    show("insight") ? getWorkSummary(fmt(pStart), fmt(mStart)) : null,
+    show("attention") || show("insight") ? getNeedsAttention() : null,
+    dates || show("attention") ? getGigs({ sort: "recent" }) : [],
+    dates ? getCompanies() : [],
+    show("activity") ? getAllPayments(5) : [],
     extrajobs ? getRecentOpportunities(30) : Promise.resolve([] as Awaited<ReturnType<typeof getRecentOpportunities>>),
     getDisplayName(),
-    getDefaultPerformerProfile(),
+    extrajobs ? getDefaultPerformerProfile() : null,
     getProfileWithWorkRoles(),
-    hasPerformerRole(),
+    extrajobs ? hasPerformerRole() : false,
   ]);
 
   // Universal GigFit gating.
@@ -118,7 +125,7 @@ export default async function TodayPage() {
     .filter((x): x is { g: FilteredGig; next: string } => x !== null)
     .sort((a, b) => a.next.localeCompare(b.next));
   const nextUp = withNext[0] ?? null;
-  const upcoming = withNext.slice(1, 5);
+  const upcoming = withNext.slice(show("next") ? 1 : 0, 5);
   const startsTomorrow = withNext.filter((x) => x.next === tomorrowStr).length;
 
   const paymentsDue = attention?.payments_due_count ?? 0;
@@ -135,19 +142,8 @@ export default async function TodayPage() {
   // One dynamic Today's Insight (actionable > significant), mixing Free & Pro.
   const insight = pickInsight({ outstanding, paymentsDue, earnedM, workDays, monthLabel, earnedP, workPrevDays: workP?.days_worked ?? 0 });
 
-  return (
-    <div className="max-w-6xl">
-      <div className="flex items-baseline justify-between gap-4 mb-5">
-        <TodayGreeting name={displayName} />
-        <span className="text-sm text-zinc-400 dark:text-zinc-500">{dateLabel}</span>
-      </div>
-
-      {(!workRolesSet || !workMarketsSet) && (
-        <WorkProfileBanner workRolesSet={workRolesSet} workMarketsSet={workMarketsSet} />
-      )}
-
-      {/* 1 — Next up (full width, image-forward) */}
-      {nextUp && (
+  const panels = {
+    "widget-next": nextUp && (
         <div className="mb-4">
           <Panel title={nextUp.next === todayStr ? "Today" : "Next up"}>
             <div className="px-5 pb-5 flex gap-4">
@@ -169,11 +165,8 @@ export default async function TodayPage() {
             </div>
           </Panel>
         </div>
-      )}
-
-      {/* Middle modules — masonry so there are never empty slots */}
-      <div className="lg:columns-2 lg:gap-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
-        {hasAttention && (
+      ),
+    "widget-attention": hasAttention && (
           <Panel title="Needs attention">
             <div className="px-3 pb-3">
               {paymentsDue > 0 && <AttnRow n={paymentsDue} label="Payments due" sub={paymentsDueAmt > 0 ? money(paymentsDueAmt) : undefined} href="/gigs?filter=payments_due" tone="amber" />}
@@ -182,9 +175,8 @@ export default async function TodayPage() {
               {startsTomorrow > 0 && <AttnRow n={startsTomorrow} label="Gig starts tomorrow" href="/calendar" tone="blue" />}
             </div>
           </Panel>
-        )}
-
-        {hasMoney && (
+        ),
+    "widget-money": hasMoney && (
           <Panel title="Your money" action={<Link href="/insights" className="text-xs font-medium text-blue-600 dark:text-blue-400">View insights →</Link>}>
             <div className="px-5 pb-5">
               <div className="text-3xl font-extrabold text-zinc-900 dark:text-zinc-100">{money(earnedM)}<span className="ml-1.5 text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">earned {monthLabel}</span></div>
@@ -195,9 +187,8 @@ export default async function TodayPage() {
               {workDays > 0 && <div className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{workDays} work {workDays === 1 ? "day" : "days"} · {money(avgPerDay)}/day</div>}
             </div>
           </Panel>
-        )}
-
-        {insight && (
+        ),
+    "widget-insight": insight && (
           <Panel title="Today's insight">
             <div className="px-5 pb-5">
               {insight.kind === "free" ? (
@@ -210,9 +201,8 @@ export default async function TodayPage() {
               )}
             </div>
           </Panel>
-        )}
-
-        {upcoming.length > 0 && (
+        ),
+    "widget-upcoming": upcoming.length > 0 && (
           <Panel title="Upcoming work" action={<Link href="/calendar" className="text-xs font-medium text-blue-600 dark:text-blue-400">View calendar →</Link>}>
             <div className="pb-2">
               {upcoming.map(({ g, next }) => (
@@ -232,9 +222,8 @@ export default async function TodayPage() {
               ))}
             </div>
           </Panel>
-        )}
-
-        {recentPayments.length > 0 && (
+        ),
+    "widget-activity": recentPayments.length > 0 && (
           <Panel title="Recent activity">
             <div className="pb-2">
               {recentPayments.map((p) => (
@@ -248,15 +237,8 @@ export default async function TodayPage() {
               ))}
             </div>
           </Panel>
-        )}
-      </div>
-
-      {/* Opportunities — GigFit-personalized when the user has a profile.
-          Crew-only users still see opportunities (no personalization); the
-          "Set up GigFit" nudge is suppressed for them. Entire block is
-          gated on the ExtraJobs background connection: OFF means no
-          Opportunities anywhere in Today. */}
-      {extrajobs && (opps.length > 0 || gigfitOn) && (
+        ),
+    "widget-opportunities": extrajobs && (opps.length > 0 || gigfitOn) && (
         <div className="mt-8">
           <div className="flex items-baseline justify-between mb-3">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
@@ -293,7 +275,27 @@ export default async function TodayPage() {
             </div>
           )}
         </div>
+      ),
+  };
+  const visible = selected.filter(w=>panels[w.key]);
+  return (
+    <div className="max-w-6xl">
+      <div className="flex items-baseline justify-between gap-4 mb-5">
+        <TodayGreeting name={displayName} />
+        <span className="text-sm text-zinc-400 dark:text-zinc-500">{dateLabel}</span>
+      </div>
+
+      {(!workRolesSet || (extrajobs && !workMarketsSet)) && (
+        <WorkProfileBanner workRolesSet={workRolesSet} workMarketsSet={workMarketsSet} />
       )}
+
+      {layout && <Link className="mb-4 inline-block text-sm underline" href="/workspace#widgets">Customize Today</Link>}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        {visible.map(w=><div key={w.key} className={["widget-next","widget-opportunities"].includes(w.key) ? "lg:col-span-2" : "min-w-0"}>
+          {panels[w.key]}
+        </div>)}
+      </div>
+      {!visible.length && <p>Nothing to show today. <Link className="underline" href={layout ? "/workspace" : "/gigs"}>{layout ? "Choose tools and widgets" : "View gigs"}</Link></p>}
     </div>
   );
 }

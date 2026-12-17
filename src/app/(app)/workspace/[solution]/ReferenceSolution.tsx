@@ -146,7 +146,7 @@ export default function ReferenceSolution({ kind, roles }: { kind: Kind; roles: 
             {roles.map(item => <option key={item.role_key} value={item.role_key}>{item.label}</option>)}
           </select></label>
           <button className={buttonClass} disabled={busy}>Create work</button>
-          <Link href="/gigs" className="ml-3 underline">Open full Gig Tracker</Link>
+          <Link href="/gigs" className="ml-3 underline">Open full GigTrack</Link>
         </form>
         {!work && !error && <p>Loading work…</p>}
         {filteredWork?.length === 0 && <p>No active work.</p>}

@@ -850,10 +850,12 @@ export async function persistOnboardingDraft(input: {
     });
     if (rolesErr) throw rolesErr;
 
-    const { error: mktErr } = await supabase.rpc("set_work_markets", {
-      p_codes: input.marketCodes,
-    });
-    if (mktErr) throw mktErr;
+    if (input.marketCodes.length) {
+      const { error: mktErr } = await supabase.rpc("set_work_markets", {
+        p_codes: input.marketCodes,
+      });
+      if (mktErr) throw mktErr;
+    }
 
     // Apply captured connection choices. Independent of Work Roles /
     // Casting Profile — a wizard choice is the ONLY thing that flips

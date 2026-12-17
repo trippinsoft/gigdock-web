@@ -8,21 +8,23 @@ import { saveEngagement } from "./actions";
 
 const field = "block w-full rounded-md border border-current/25 bg-transparent px-3 py-2";
 
-export default async function FreelancePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function FreelancePage({ searchParams }: { searchParams: Promise<{ error?: string; tool?: string }> }) {
   const supabase = await createSupabaseServer();
   if ((await supabase.rpc("platform_can_access_workspace")).data !== true) notFound();
   const [projects, companies, roles, params] = await Promise.all([
     supabase.rpc("platform_list_freelance"), getCompanies(), getWorkRolesCatalog(), searchParams,
   ]);
+  const focus = params.tool === "time" ? "time" : params.tool === "invoices" ? "invoices" : "";
   const rows = (projects.data ?? []) as FreelanceEngagement[];
   return <section className="mx-auto max-w-4xl space-y-6">
-    <Link href="/workspace" className="text-sm underline">Workspace</Link>
-    <h1 className="text-3xl font-semibold">Freelance Projects</h1>
+    <Link href="/workspace" className="text-sm underline">Tool Library</Link>
+    <h1 className="text-3xl font-semibold">{focus==="time" ? "Time Tracker" : focus ? "Invoicing" : "Freelance Projects"}</h1>
+    {focus && <p>Choose a project or start an engagement below.</p>}
     {params.error && <p role="alert">Could not save the engagement. Check the accepted terms and client information.</p>}
     {projects.error && <p role="alert">Could not load engagements.</p>}
     {rows.length > 0 && <ul className="divide-y divide-current/15 rounded-lg border border-current/20">
       {rows.map(row => <li key={row.work_id} className="flex flex-wrap justify-between gap-2 p-4">
-        <Link href={`/workspace/freelance/${row.work_id}`} className="font-medium underline">{row.title}</Link>
+        <Link href={`/workspace/freelance/${row.work_id}${focus ? "#"+focus : ""}`} className="font-medium underline">{row.title}</Link>
         <span>{row.client} · {row.fixed_fee === null ? "Hourly" : money(row.fixed_fee)}</span>
       </li>)}
     </ul>}

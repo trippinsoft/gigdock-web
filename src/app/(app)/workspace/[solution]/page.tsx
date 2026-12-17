@@ -6,7 +6,7 @@ import ReferenceSolution from "./ReferenceSolution";
 
 const names = {
   "work-calendar": "Work Calendar",
-  "gig-tracker": "Gig Tracker",
+  "gig-tracker": "GigTrack",
   "financial-insights": "Financial Insights",
   "pay-checker": "Pay Checker",
 } as const;
@@ -20,8 +20,10 @@ export default async function ReferenceSolutionPage({ params }: { params: Promis
   if (access !== true) notFound();
   return (
     <main className="mx-auto max-w-5xl px-5 py-8">
-      <Link href="/workspace" className="text-sm underline">Workspace</Link>
+      <Link href="/workspace" className="text-sm underline">Tool Library</Link>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">{names[kind]}</h1>
+      {kind === "work-calendar" && <Link href="/calendar" className="underline">Full calendar and subscriptions</Link>}
+      {kind === "financial-insights" && <Link href="/insights" className="underline">Detailed insights and trends</Link>}
       <ReferenceSolution kind={kind} roles={await getWorkRolesCatalog()} />
     </main>
   );

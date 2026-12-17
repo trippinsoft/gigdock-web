@@ -84,6 +84,7 @@ export default function AppShell({
   userEmail,
   plan = "free",
   hasExtraJobs = false,
+  tools,
   hasWorkspace = false,
   hasAiPanel = false,
 }: {
@@ -95,6 +96,7 @@ export default function AppShell({
    *  group and its Opportunities entry are omitted from the rail /
    *  mobile menu. */
   hasExtraJobs?: boolean;
+  tools?: {label:string;href:string}[];
   hasWorkspace?: boolean;
   hasAiPanel?: boolean;
 }) {
@@ -102,7 +104,19 @@ export default function AppShell({
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const supabase = createSupabaseBrowser();
-  const GROUPS = buildGroups(hasExtraJobs, hasWorkspace);
+  const legacy = buildGroups(hasExtraJobs, hasWorkspace);
+  const GROUPS: NavGroup[] = tools ? [
+    {label:null,items:[
+      {href:"/today",label:"Today",icon:iconHome()},
+      {href:"/workspace",label:"Tool Library",icon:iconBriefcase()},
+    ]},
+    {label:"Tools",items:tools.map(tool=>({...tool,icon:legacy.flatMap(g=>g.items).find(i=>i.href===tool.href)?.icon ?? iconBriefcase()}))},
+    {label:"Shortcuts",items:[
+      {href:"/settings/alerts",label:"Opportunity Alerts",icon:iconBell()},
+      {href:"/projects",label:"Projects",icon:iconBriefcase()},
+    ]},
+    ...legacy.filter(g=>g.label==="Learn" || g.label==="Account"),
+  ] : legacy;
 
   async function signOut() {
     setMenuOpen(false);
@@ -117,7 +131,7 @@ export default function AppShell({
   const isActive = (item: NavItem) => {
     // Alerts has its own primary nav entry even though its existing route
     // remains under /settings. Don't highlight Settings at the same time.
-    if (item.href === "/workspace" && pathname === "/workspace/assistant") return false;
+    if (item.href === "/workspace") return pathname === "/workspace" || pathname.startsWith("/workspace/library/");
     if (item.href === "/settings" && pathname.startsWith("/settings/alerts")) return false;
     const bases = [item.match ?? item.href].flat();
     return bases.some((base) => pathname === base || pathname.startsWith(base + "/"));
