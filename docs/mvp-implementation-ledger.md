@@ -84,3 +84,7 @@ Deployment dpl_GtJM8w8nnXM7JPWR7yAWHcTjewtU ready. Preview-only branch settings 
 ### Restore full tool destinations — 0770bee
 
 All 13 destinations reviewed in mvp-feature-baseline.md. Four simplified views now remain as optional shortcuts. Calendar day actions use existing upload, cost and gig editors. Preview dpl_9ZMfcS73RrBxjMku8Nd9VFDciJGh. TypeScript clean, 61 Node and 11 library tests passed. Earlier desktop test raced month navigation. Added an explicit wait and reran both widths successfully.
+
+### Workspace consistency — 1f6700e
+
+Reused MasterRow, MetricCard, tool icons and GigDock's visual scale across client, time, project and billing workflows. Active navigation now distinguishes Time Tracker from Invoicing. Connected client to preselected invoice and combined time capture modes. Shared field styles scoped to tool surfaces. Preview dpl URL gigdock-3934hwy2c-gig-dock.vercel.app reported READY for 1f6700e. Protected preview access remains unchanged. Automatic review blocked creating or reusing a public share link, so the hosted session was not retested.

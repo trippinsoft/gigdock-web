@@ -75,3 +75,7 @@ Development SQL under authenticated role with synthetic identities, rolled back.
 - Hosted development session with separate fictional account. Verified Library destinations, calendar booking, related expense URL and empty day availability action at 390 and 1440px. Confirmed desktop New gig prefilled the chosen date. All four old entry URLs reached full screens. Test account disabled.
 - Local synthetic browser at both widths passed calendar navigation and opening the upload sheet, plus standalone and report regressions.
 - Still open for this change are native calendar sync, existing-gig assignment parity, persisting availability changes and completing calendar-originated expense and document writes. A rendered action alone does not establish parity.
+
+### Workspace consistency — 1f6700e
+
+TypeScript passed. Node 61 and library 11 tests passed. Synthetic Chromium at 390 and 1440 passed signup, library order and visibility, calendar to document, client selection into invoice and project, time capture, timer start and stop, description retained on manual mode switch, two-line invoice draft, report and free controls. Reviewed local screenshots. Hosted authenticated flows and physical devices remain unverified for this revision.
