@@ -76,3 +76,7 @@ Founder approved automatic shared gig creation. Applied platform_time_gigs to zt
 Added a single-account rollback test and reran commercial-legacy-opportunities, commercial-work-roles, time-gigs, freelance-billing, financial-lifecycle and financial-regression. All seven SQL suites passed on platform-development. See mvp-acceptance.md for scope. No product defect reproduced or production change required.
 
 Expanded scripts/check-migration-readiness.sql. Development has 46 migration bodies including six reconstruction steps. The historical create_applied_opportunities entry is absent, yet the reconstructed table has both foreign keys, unique user/opportunity pairs, RLS and owner checks for select, insert and delete. Supabase still reports MIGRATIONS_FAILED alongside ACTIVE_HEALTHY. Preserve history and require isolated clean replay and schema comparison before release. No reset or synthetic history entries. No fresh browser, device or external delivery claims.
+
+### Vercel MVP preview 071d594
+
+Deployment dpl_GtJM8w8nnXM7JPWR7yAWHcTjewtU ready. Preview-only branch settings use development Supabase and disable service key, Stripe secrets and analytics. Confirmed protected share reaches GigDock login. A separate synthetic account authenticated with Supabase and supplied session cookies to Chromium. No production writes. Keep share tokens out of source. Live AI and external delivery remain gated.

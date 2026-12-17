@@ -65,3 +65,7 @@ Development SQL under authenticated role with synthetic identities, rolled back.
 | Entertainment | Discover, save, apply, convert to booked gig twice without duplication, mark worked, guarantee and overtime plus $25 bump, voucher metadata, $100 payment and $131.25 remaining | Device workflow, actual voucher file and notifications together |
 | Freelance | Client, two hours at $150, 30 nonbillable minutes, automatic GigTrack record, $25 expense, $275 estimated profit, invoice, retried partial payment and settlement | Complete signed-in UI journey and provider delivery |
 | Combined | Three calendar records, two occupations plus $40 unclassified, December earned $571.25, December payments $175, January payments $225, $171.25 still due. Second user cannot see gigs or voucher | Cross-device parity and live Assistant |
+
+### Hosted Chromium regression on 071d594
+
+390px client creation, 120 billable minutes at $150 with GigTrack hidden, reactivation and shared gig, hourly draft, issuance and $75 partial payment left $225. At 1440px a two-line $120 draft appeared in client history. Added entertainment and legacy fixtures via development SQL. Verified both occupations in Calendar, GigTrack and Payment Monitor, including $131.25 entertainment balance. December Insights displayed rounded $571 combined, $300 design, $231 background and $40 unclassified. Workspace, Documents and Reports opened. Form login, full opportunity conversion through UI, file transfer, exports and physical devices were outside this run.
