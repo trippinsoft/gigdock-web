@@ -1,3 +1,4 @@
+import { assistantPreview } from "@/lib/assistant-preview";
 import { hasSupportedDollarAmounts } from "@/lib/assistant-answer";
 import { parseAssistantPlan, validAssistantRead } from "@/lib/assistant-reads";
 import { createSupabaseServer } from "@/lib/supabase-server";
@@ -18,8 +19,7 @@ function reply(status: number, body: object) {
 }
 
 export async function POST(request: Request) {
-  if (process.env.VERCEL_ENV !== "preview" || process.env.VERCEL_GIT_COMMIT_REF !== "gigdock-v2"
-    || process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://ztktayggiadnnbxbrigw.supabase.co") {
+  if (!assistantPreview()) {
     return reply(404, { error: "pilot_disabled" });
   }
   const url = new URL(request.url);

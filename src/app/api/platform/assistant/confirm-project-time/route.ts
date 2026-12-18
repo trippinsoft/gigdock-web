@@ -1,3 +1,4 @@
+import { assistantPreview } from "@/lib/assistant-preview";
 import { assistantThreadId } from "@/lib/assistant-thread";
 import { createSupabaseServer } from "@/lib/supabase-server";
 
@@ -6,8 +7,7 @@ function reply(status: number, body: object) {
 }
 
 export async function POST(request: Request) {
-  if (process.env.VERCEL_ENV !== "preview" || process.env.VERCEL_GIT_COMMIT_REF !== "gigdock-v2"
-    || process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://ztktayggiadnnbxbrigw.supabase.co") return reply(404, {});
+  if (!assistantPreview()) return reply(404, {});
   const host = request.headers.get("host") ?? new URL(request.url).host;
   if (request.headers.get("origin") !== `https://${host}`) return reply(403, {});
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return reply(415, {});

@@ -156,7 +156,7 @@ export function planAssistantRead(prompt: string, previous?: ReadPlan, today = n
       plans.push({ operation: "get_earnings_by_company", company: named, ...window });
     } else if (/\b(?:outstanding|unpaid|owe(?:s|d)?|receivables)\b/i.test(text)) {
       plans.push({ operation: "get_outstanding", ...window });
-    } else if (/\b(?:earn\w*|paid|pay|receiv\w*|income|made|gross|payments)\b/i.test(text)) {
+    } else if (/\b(?:earn\w*|paid|pay|receiv\w*|income|made|(?:did|do)\s+(?:I|we)\s+make|gross|payments)\b/i.test(text)) {
       plans.push({ operation: "get_earnings", ...window });
     } else if (window && context && ["get_earnings", "get_earnings_by_company", "get_outstanding"].includes(context.operation)) {
       plans.push({ ...context, start: undefined, end: undefined, ...window });

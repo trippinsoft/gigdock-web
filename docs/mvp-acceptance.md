@@ -93,3 +93,5 @@ TypeScript and 12 library tests passed. Focused local Chromium fixture at 390 an
 Focused local Chromium with synthetic account at 390 and 1440. Activated ExtraJobs, hid Mileage Tracker, clicked ExtraJobs from navigation and compared ordered labels and hrefs. Both matched with ExtraJobs active. Verified search and Saved/Applied controls, legacy connection redirect, Hide and activation prompt. Test waits for each preference change. TypeScript, 61 Node and 12 library checks passed across this change. No hosted session or device claim.
 
 - Expense categories passed authenticated local Chromium with development Supabase. Created Office Supplies at mobile width, reloaded and edited to Parking & Tolls at desktop width. Verified one $200 record stored as parking_tolls. Disposable login disabled. 14 library and 61 regression tests passed. Native device and freelance form not exercised.
+
+- Assistant preview and fallback regression. 63 Node checks passed including exact annual question and branch/environment isolation. Live Haiku and returning account thread retrieval still require verification.

@@ -1,3 +1,4 @@
+import { assistantPreview } from "@/lib/assistant-preview";
 import { getToolLayout } from "@/lib/tool-layout";
 import SolutionListingHeader from "./SolutionListing";
 import { WorkspaceAskAi } from "@/components/AskAiPanel";
@@ -54,7 +55,7 @@ export default async function WorkspacePage() {
   return (
     <section className="gd-tool max-w-6xl">
       <h1 className="mb-4 text-2xl font-bold tracking-tight">Tool Library</h1>
-      {process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2" && <WorkspaceAskAi />}
+      {assistantPreview() && <WorkspaceAskAi />}
       <Link href="/workspace/assistant" className="mb-6 inline-block rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white">Open GigDock Assistant</Link>
       <Link href="/workspace/freelance" className="mb-6 ml-2 inline-block rounded-lg border border-zinc-200 bg-white dark:bg-zinc-900 dark:border-zinc-700 px-4 py-2 text-sm font-medium">Freelance Projects</Link>
       <Link href="/workspace/ai-usage" className="mb-6 ml-3 inline-block text-sm underline">AI usage</Link>

@@ -1,3 +1,4 @@
+import { assistantPreview, assistantDatabase } from "@/lib/assistant-preview";
 import { createClient } from "@supabase/supabase-js";
 import { readGatewayUsage } from "@/lib/ai-usage";
 import { draftInvoiceTool, parseInvoiceProposal, type InvoiceProposal } from "@/lib/assistant-invoice";
@@ -17,8 +18,7 @@ function reply(status: number, body: object) {
 }
 
 export async function POST(request: Request) {
-  if (process.env.VERCEL_ENV !== "preview" || process.env.VERCEL_GIT_COMMIT_REF !== "gigdock-v2"
-    || process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://ztktayggiadnnbxbrigw.supabase.co") return reply(404, { error: "pilot_disabled" });
+  if (!assistantPreview()) return reply(404, { error: "pilot_disabled" });
   const host = request.headers.get("host") ?? new URL(request.url).host;
   if (request.headers.get("origin") !== `https://${host}`) return reply(403, { error: "invalid_origin" });
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return reply(415, { error: "expected_json" });
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
 
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceKey) return reply(503, { error: "usage_unavailable" });
-  const usage = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const usage = createClient(assistantDatabase, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   let usageWarning = false;
 
   const previous: ChatMessage[] = [];

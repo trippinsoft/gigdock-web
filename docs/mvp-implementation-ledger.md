@@ -103,3 +103,6 @@ Shared AccountShell across the application layout and signed-in ExtraJobs, Feedb
 
 ### Expense categories
 Both web expense forms accept readable names and suggest the ten native choices. Normalize on save, format on read. No schema changes. Custom names use title case on web and may display as Other on native.
+
+### Restore Assistant in MVP preview
+Shared preview guard for Workspace, Assistant, panel, chat, planning and confirmations. Both approved branches require development Supabase. Existing account thread storage unchanged. Fallback now recognizes did I make.

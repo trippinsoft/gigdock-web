@@ -1,3 +1,4 @@
+import { assistantPreview } from "@/lib/assistant-preview";
 import AppShell from "@/components/AppShell";
 import { getPlan, hasExtraJobsBackground } from "@/lib/backoffice";
 import { getToolLayout } from "@/lib/tool-layout";
@@ -13,7 +14,7 @@ export default async function AccountShell({ userEmail, children }: {
     <AppShell userEmail={userEmail} plan={plan} hasExtraJobs={hasExtraJobs}
       hasWorkspace={!!layout}
       tools={layout?.tools.filter(tool => tool.enabled).map(({href,name}) => ({href,label:name}))}
-      hasAiPanel={!!layout && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2"}>
+      hasAiPanel={!!layout && assistantPreview()}>
       {children}
     </AppShell>
   );
