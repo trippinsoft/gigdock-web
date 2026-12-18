@@ -16,7 +16,7 @@ const card = "grid gap-3 rounded-xl border border-current/20 p-5";
 
 export default async function EngagementPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; tool?: string }>;
+  searchParams: Promise<{ error?: string; tool?: string; entry?: string }>;
 }) {
   const { id } = await params;
   if (!assistantThreadId.test(id)) notFound();
@@ -30,7 +30,7 @@ export default async function EngagementPage({ params, searchParams }: {
   const engagement = (result.data as FreelanceEngagement[] | null)?.[0];
   if (!engagement) notFound();
   const { invoice, time_entries: times } = engagement;
-  const { error, tool } = await searchParams;
+  const { error, tool, entry } = await searchParams;
   const focus = tool === "time" || tool === "invoices" ? tool : "";
   const base = "/workspace/freelance";
   const back = focus ? base+"?tool="+focus : base;
@@ -93,7 +93,7 @@ export default async function EngagementPage({ params, searchParams }: {
       {!!timeTotal && !!engagement.completed_on && <p>Gross earned per logged hour {money(engagement.gross_earned * 60 / timeTotal)}</p>}
       {billing && billing.hourly_rate !== null && <p>{billing.unbilled_minutes} unbilled minutes at {money(billing.hourly_rate)}/hr</p>}
       {billing && timeForm()}
-      {billing && times?.map(time => <details key={time.id}>
+      {billing && times?.map(time => <details id={"entry-"+time.id} open={entry===time.id} key={time.id}>
         <summary className="cursor-pointer">{shortDate(time.worked_on)} · {time.minutes} minutes · {time.billable ? "Billable" : "Nonbillable"}{time.billable && billing.time_status[time.id] && " · "+billing.time_status[time.id]}{time.notes && ` · ${time.notes}`}</summary>
         {billing?.time_status[time.id] === "billed" || billing?.time_status[time.id] === "in draft"
           ? <p className="text-sm">{billing.time_status[time.id]}</p> : timeForm(time)}

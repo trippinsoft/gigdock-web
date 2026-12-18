@@ -1,3 +1,4 @@
+import { Elapsed } from "../TimeReview";
 import { getCompanies } from "@/lib/backoffice";
 import Link from "next/link";
 import type { FreelanceEngagement, ProjectBilling, BillingInvoice } from "@/lib/freelance";
@@ -95,7 +96,7 @@ export default async function BillingPanel({ billing, engagement, focus }: { foc
     {focus!=="invoices" && <section className="space-y-3">
       <h2 className="text-xl font-semibold">Project timer</h2>
       {billing.timer?.work_id === id ? <div className="flex flex-wrap items-center gap-3">
-        <p>Running since <time dateTime={billing.timer.started_at}>{billing.timer.started_at.replace("T", " ").slice(0, 16)} UTC</time></p>
+        <Elapsed start={billing.timer.started_at}/><p>Running since <time dateTime={billing.timer.started_at}>{billing.timer.started_at.replace("T", " ").slice(0, 16)} UTC</time></p>
         <form action={saveEngagement}><Hidden focus={focus} work={id} action="timer" mode="stop" /><button className={button}>Stop and log</button></form>
         <form action={saveEngagement}><Hidden focus={focus} work={id} action="timer" mode="cancel" /><button className={button}>Discard timer</button></form>
       </div> : billing.timer && !billing.timer.work_id ? <Link className="underline" href="/workspace/freelance?tool=time">Open unassigned timer</Link> : billing.timer ? <Link className="underline" href={`/workspace/freelance/${billing.timer.work_id}`}>Open the project with the running timer</Link>

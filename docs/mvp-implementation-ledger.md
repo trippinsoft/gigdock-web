@@ -114,3 +114,5 @@ Development migration platform_meter_assistant and MVP preview-only ASSISTANT_US
 Manual capture and engagement forms accept hours and minutes, converted server-side to the existing whole-minute duration. The Assistant can use the saved gig and work date to review a contextual hours correction through the existing work-date operation. The confirmation shows the proposed total before saving.
 
 Assistant gig hours. Haiku can request a review of total hours on an existing gig date. Client verifies the gig and date through platform reads and uses the shared confirmation and set_work_date operation. 64 checks passed including a synthetic tool call. Live model and authenticated confirmation pending.
+
+Time Tracker flow review. Development migration platform_week_time. Added searchable week totals, project entry links, live elapsed time and direct stop/continue. See competitive evidence and acceptance register.

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import {Elapsed, TimeReview, TimerAction} from "./TimeReview";
 import { saveEngagement } from "./actions";
 
 type Entry={id:string; worked_on:string; minutes:number; billable:boolean; notes:string};
@@ -78,20 +78,25 @@ export function PersonalTime({data,...options}:Options & {data:Time}){
  return <section className="space-y-4">
 
   <div className="space-y-4">
-   {!timer?form(undefined,!manual):timer.work_id?<Link className="underline" href={"/workspace/freelance/"+timer.work_id+"?tool=time"}>Open running project timer</Link>:
+   {!timer?form(undefined,!manual):timer.work_id?<div className="flex flex-wrap items-center justify-between gap-3">
+     <Elapsed start={timer.started_at}/>
+     <a className="underline" href={"/workspace/freelance/"+timer.work_id+"?tool=time"}>{timer.notes||"Running project"}</a>
+     <TimerAction work={timer.work_id}/>
+   </div>:
    <form action={saveEngagement} className={card}>
     <Fields tool="time"/><input type="hidden" name="started" value={timer.started_at}/>
-    <p>Running since {new Date(timer.started_at).toISOString().slice(0,16).replace("T"," ")} UTC · {timer.notes}</p>
+    <Elapsed start={timer.started_at}/><p>Running since {new Date(timer.started_at).toISOString().slice(0,16).replace("T"," ")} UTC · {timer.notes}</p>
     <p>For sessions over 24 hours, discard and log each day manually.</p>
     <button className={button} name="action" value="personal_stop">Stop and log</button>
     <button name="action" value="personal_cancel">Discard timer</button>
    </form>}
    {timer && form()}
   </div>
+  <TimeReview running={!!timer}/>
   {!!data.entries.length && <>
   <h2 className="text-xl font-semibold">Unassigned time · {data.entries.reduce((n,t)=>n+t.minutes,0)} minutes</h2>
   <p>Assign a saved entry to a new gig or existing work. Save any corrections first.</p>
-  {data.entries.map(t=><details className="border-b py-2" key={t.id}>
+  {data.entries.map(t=><details id={"entry-"+t.id} className="border-b py-2" key={t.id}>
    <summary className="cursor-pointer break-words">{t.worked_on} · {t.minutes} min · {t.billable?"Billable":"Nonbillable"} · {t.notes}</summary>
    {form(t)}
    <form action={saveEngagement} className={card}><Fields tool="time"/>

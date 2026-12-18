@@ -24,3 +24,18 @@ The important gaps for launch are existing commitments. Verify time capture on d
 **Rate decision implemented in development.** A timer or manual time entry can establish the rate on a lightweight gig without a formal project or client. Repeated time uses the existing rate. Separate entry-level rate snapshots and variable-rate repricing remain out of scope. An invoice still requires a client and a positive rate.
 
 Time Tracker covers manual capture, timer capture, optional associations, billable status and draft billing. Separate hours and minutes improve manual entry. These comparisons establish feature coverage only. Ease of editing, finding entries, reviewing a week and recovering a running timer require comparative workflow testing before making a parity or superiority claim.
+
+## Solo time tracking workflow comparison
+Scope is web, starting on the tracker with an existing project. Counts exclude typing, loading, and optional metadata. Competitor paths come from the published [Toggl List View](https://support.toggl.com/en-us/article/tracking-time-in-list-view-1pt3xo2/) and [Clockify entry guide](https://clockify.me/help/track-time-and-expenses/creating-a-time-entry). No timed competitor sessions were performed.
+
+| Goal | Toggl | Clockify | GigDock MVP |
+|---|---|---|---|
+| Capture now | Start timer, add details | Start, add description and project | Start timer in one click. Choose destination before starting to reuse a gig. Changing assignments while running remains a gap. |
+| Return and stop | Stop running timer | Stop running timer | Previously open project then stop. Now one click from tracker with elapsed clock. |
+| Repeat work | Reuse a prior list entry | Play beside entry | Continue beside project entry starts a new session for today with notes and billable flag. Standalone unassigned rows require assignment first. |
+| Backfill time | Manual entry with times or duration | Manual, enter interval or duration, Add | Manual entry, enter hours and minutes, Log time. Missing start/end interval and flexible duration shorthand. |
+| Correct work | Edit fields in list | Edit time entry | Select project entry, edit expanded form, save. Extra navigation compared with inline editing. Billed and reserved entries locked. |
+| Review week | List and timesheet | Weekly timesheet | Week arrows, filter by client, project or description, see matching total and billable split. No editable weekly grid. |
+| Bill | Separate invoice workflow requires further verification | Separate invoice workflow requires further verification | Follow entry to project, open Invoicing, select unbilled entries and draft. No comparative speed claim. |
+
+Prioritize inline editing and flexible duration/interval entry for founder review. Compare repeated tasks by actions and accuracy before claiming superiority.
