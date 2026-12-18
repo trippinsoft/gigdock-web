@@ -14,6 +14,24 @@ export type WorkQuery = {
   filter?: "payments_due" | "missing_payment" | "missing_dates";
 };
 
+export const gigHoursTool = {
+  type: "function",
+  function: {
+    name: "review_gig_hours",
+    description: "Prepare a review of total worked hours for one existing gig date. Use the saved workId or look up the gig first. Never guess a total.",
+    parameters: {
+      type: "object",
+      properties: {
+        work_id: { type: "string" },
+        date: { type: "string", description: "YYYY-MM-DD" },
+        hours: { type: "number", exclusiveMinimum: 0, maximum: 24 },
+      },
+      required: ["work_id", "date", "hours"],
+      additionalProperties: false,
+    },
+  },
+};
+
 export const workTool = {
   type: "function",
   function: {
@@ -123,6 +141,20 @@ export async function runWorkChat(
     }
     if (assistant.tool_calls.length !== 1 || step === 3) break;
     const call = assistant.tool_calls[0];
+    if (call.function?.name === "review_gig_hours") {
+      try {
+        const { work_id, date, hours } = JSON.parse(call.function.arguments);
+        if (typeof work_id === "string" && /^[a-f0-9-]{36}$/i.test(work_id)
+          && typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
+          && typeof hours === "number" && hours > 0 && hours <= 24 && /^\d+(\.\d{1,2})?$/.test(String(hours))) {
+          return { answer: `You requested a total of ${hours} hours for ${date}. Saving requires confirmation.`,
+            gigHours: { work_id, date, hours } };
+        }
+      } catch {
+        // Request clarification for malformed model output.
+      }
+      return { answer: "Which gig, date and total hours should I use?" };
+    }
     const query = call.function?.name === "read_work_data" && typeof call.function.arguments === "string"
       ? parseWorkQuery(call.function.arguments) : null;
     const data = call.function?.name === "draft_new_gig" && typeof call.function.arguments === "string" && draftGig

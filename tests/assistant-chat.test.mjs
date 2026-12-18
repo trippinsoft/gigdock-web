@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseWorkQuery, presentWorkRows } from "../src/lib/assistant-chat.ts";
+import { runWorkChat, parseWorkQuery, presentWorkRows } from "../src/lib/assistant-chat.ts";
 
 test("an exclusion changes the filtered records and total together", () => {
   const q = parseWorkQuery('{"dataset":"worked_gigs","start":"2026-01-01","end":"2026-12-31","view":"summary","exclude":"earliest"}');
@@ -83,4 +83,12 @@ test("project time accepts a partial draft and asks for review without writing",
     draft:parseProjectTime(args),saved:false,
   }));
   assert.deepEqual(result,{answer:"Review the updated entry."});
+});
+
+test("natural gig hours requests produce a review without executing a write", async () => {
+  const details = { work_id: "12345678-1234-1234-1234-123456789abc", date: "2026-12-01", hours: 4 };
+  const result = await runWorkChat([{role:"user",content:"Please record those hours"}],
+    async () => ({message:{tool_calls:[{function:{name:"review_gig_hours",arguments:JSON.stringify(details)}}]}}),
+    () => assert.fail("unexpected query"));
+  assert.deepEqual(result.gigHours, details);
 });

@@ -216,6 +216,25 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
     }, "GigDock couldn’t confirm the save. You can retry from this draft.");
   }
 
+  async function reviewHours(workId: string, date: string, hours: number) {
+    const end = followingDate(date);
+    if (!end) {
+      setNotice("Enter a valid work date. No hours were saved.");
+      return;
+    }
+    const [work, dates] = await Promise.all([
+      listPlatformRows<Work>("list_work", "work_id"),
+      listPlatformRows<SavedDate>("list_work_dates", "work_date_id", { start_date: date, end_date: end }),
+    ]);
+    const gig = work.find(row => row.work_id === workId);
+    const before = dates.find(row => row.work_id === workId && row.date === date);
+    if (!gig || !before || !workDateStatus(before.status ?? "")) {
+      setNotice("I couldn’t find an editable work date for that gig. No hours were saved.");
+      return;
+    }
+    setReview({ kind: "workDate", key: crypto.randomUUID(), gig, date, status: "worked", hours, before });
+  }
+
   function ask(text: string) {
     if (!text.trim() || review || lock.current || loadingThread) return;
     setQuestion(text.trim());
@@ -232,22 +251,7 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
           return;
         }
         const date = hoursFollowUp[2] ?? draft.fields.date;
-        const end = followingDate(date);
-        if (!end) {
-          setNotice("Enter a valid work date. No hours were saved.");
-          return;
-        }
-        const [work, dates] = await Promise.all([
-          listPlatformRows<Work>("list_work", "work_id"),
-          listPlatformRows<SavedDate>("list_work_dates", "work_date_id", { start_date: date, end_date: end }),
-        ]);
-        const gig = work.find(row => row.work_id === draft.workId);
-        const before = dates.find(row => row.work_id === draft.workId && row.date === date);
-        if (!gig || !before || !workDateStatus(before.status ?? "")) {
-          setNotice("I couldn’t find an editable work date for that gig. No hours were saved.");
-          return;
-        }
-        setReview({ kind: "workDate", key: crypto.randomUUID(), gig, date, status: "worked", hours, before });
+        await reviewHours(draft.workId, date, hours);
       } else if (intent === "payment") {
         const [active, outstanding] = await Promise.all([
           listPlatformRows<Work>("list_work", "work_id"),
@@ -270,9 +274,10 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
             body: JSON.stringify({ prompt: text, threadId: thread?.id, context, contextGigId, today }),
           });
           if (response.ok) {
-            const { thread: saved, usageWarning } = await response.json() as { thread: AssistantThread; usageWarning?: boolean };
+            const { thread: saved, usageWarning, gigHours } = await response.json() as { thread: AssistantThread; usageWarning?: boolean; gigHours?: { work_id: string; date: string; hours: number } };
             if (saved?.id) {
               showSavedThread(saved);
+              if (gigHours) await reviewHours(gigHours.work_id, gigHours.date, gigHours.hours);
               if (usageWarning) setNotice("You’re approaching this month’s Assistant allowance.");
               return;
             }
@@ -351,7 +356,7 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
         await callPlatform("set_work_date", {
           request_key: review.key, work_id: review.gig.work_id, date: review.date, status: review.status, hours: review.hours,
         });
-        setReply({ kind: "saved", text: `Updated ${review.gig.title} on ${review.date}.`,
+        setReply({ kind: "saved", text: `Saved ${review.hours} hours for ${review.gig.title} on ${review.date} (${review.status.replaceAll("_", " ")}).`,
           href: "/calendar", label: "Open Work Calendar" });
       }
       setReview(undefined);
