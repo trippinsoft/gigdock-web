@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
-import AppShell from "@/components/AppShell";
-import { getSessionUser, getPlan } from "@/lib/backoffice";
+import AccountShell from "@/components/AccountShell";
+import { getSessionUser } from "@/lib/backoffice";
 
 export const metadata: Metadata = {
   title: "Delete Your GigDock Account",
@@ -117,11 +117,10 @@ function DeleteAccountCopy({ inApp }: { inApp: boolean }) {
 export default async function DeleteAccountPage() {
   const user = await getSessionUser();
   if (user) {
-    const plan = await getPlan();
     return (
-      <AppShell userEmail={user.email} plan={plan}>
+      <AccountShell userEmail={user.email}>
         <DeleteAccountCopy inApp />
-      </AppShell>
+      </AccountShell>
     );
   }
   return (

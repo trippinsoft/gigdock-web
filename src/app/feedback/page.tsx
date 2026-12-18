@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import PublicShell from "@/components/PublicShell";
-import AppShell from "@/components/AppShell";
-import { getSessionUser, getPlan } from "@/lib/backoffice";
+import AccountShell from "@/components/AccountShell";
+import { getSessionUser } from "@/lib/backoffice";
 import FeedbackForm from "@/components/app/FeedbackForm";
 
 export const metadata: Metadata = {
@@ -16,13 +16,12 @@ export const metadata: Metadata = {
 export default async function FeedbackPage() {
   const user = await getSessionUser();
   if (user) {
-    const plan = await getPlan();
     return (
-      <AppShell userEmail={user.email} plan={plan}>
+      <AccountShell userEmail={user.email}>
         <div className="max-w-lg">
           <FeedbackForm />
         </div>
-      </AppShell>
+      </AccountShell>
     );
   }
   return (

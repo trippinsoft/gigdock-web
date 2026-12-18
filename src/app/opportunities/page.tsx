@@ -3,10 +3,9 @@ import Link from "next/link";
 import { getToolLayout } from "@/lib/tool-layout";
 import { permanentRedirect, redirect } from "next/navigation";
 import OpportunitiesFeed from "@/components/OpportunitiesFeed";
-import AppShell from "@/components/AppShell";
+import AccountShell from "@/components/AccountShell";
 import {
   getSessionUser,
-  getPlan,
   getProfileWithWorkRoles,
   hasPerformerRole,
   hasExtraJobsBackground,
@@ -36,11 +35,11 @@ export default async function OpportunitiesPage() {
   // Public opportunity discovery now belongs to ExtraJobs. Keep the GigDock route only for signed-in users.
   if (!user) permanentRedirect("https://extrajobs.co/opportunities");
 
-  const [plan, layout] = await Promise.all([getPlan(), getToolLayout()]);
+  const layout = await getToolLayout();
   if (layout && !layout.extraJobsEnabled) redirect("/workspace/library/extra-jobs");
   if (!layout && !(await hasExtraJobsBackground())) {
     return (
-      <AppShell userEmail={user.email} plan={plan} hasExtraJobs={false}>
+      <AccountShell userEmail={user.email}>
         <div className="max-w-3xl mx-auto py-10">
           <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 text-center">
             <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
@@ -60,7 +59,7 @@ export default async function OpportunitiesPage() {
             </Link>
           </div>
         </div>
-      </AppShell>
+      </AccountShell>
     );
   }
 
@@ -75,11 +74,8 @@ export default async function OpportunitiesPage() {
   const workRolesSet = !!roleGate?.work_roles_set_at;
   const hideGigFit = workRolesSet && !isPerformer;
   return (
-    <AppShell userEmail={user.email} plan={plan} hasExtraJobs
-      hasWorkspace={!!layout}
-      tools={layout?.tools.filter(t=>t.enabled).map(t=>({href:t.href,label:t.name}))}
-      hasAiPanel={!!layout && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2"}>
+    <AccountShell userEmail={user.email}>
       <OpportunitiesFeed bareChrome initialOpps={opps} now={now} hideGigFit={hideGigFit} />
-    </AppShell>
+    </AccountShell>
   );
 }
