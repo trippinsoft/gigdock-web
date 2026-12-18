@@ -248,7 +248,11 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
             ? "This conversation was updated elsewhere. Reopen it before sending again."
             : response.status === 429
             ? failure?.error === "assistant_allocation_reached" ? "This month’s Assistant allowance has been used." : "The AI pilot allowance has been used."
-            : "The AI Assistant couldn’t complete that request. Try a shorter question or a narrower date range.");
+            : failure?.error === "request_too_broad" ? "This conversation is too long. Try a new chat."
+            : response.status === 401 ? "Please sign in again to continue."
+            : ["pilot_unavailable", "usage_unavailable"].includes(failure?.error) ? "Assistant usage checks are unavailable. Your question is still here."
+            : failure?.error === "thread_save_failed" ? "The conversation couldn’t be saved. Please try again."
+            : "The Assistant is temporarily unavailable. Your question is still here. Please try again.");
           return;
         }
         const plans = planAssistantRead(text, previousReads.current.at(-1));

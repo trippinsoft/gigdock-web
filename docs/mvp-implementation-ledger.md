@@ -106,3 +106,6 @@ Both web expense forms accept readable names and suggest the ten native choices.
 
 ### Restore Assistant in MVP preview
 Shared preview guard for Workspace, Assistant, panel, chat, planning and confirmations. Both approved branches require development Supabase. Existing account thread storage unchanged. Fallback now recognizes did I make.
+
+### Assistant usage and thread regression
+Development migration platform_meter_assistant and MVP preview-only ASSISTANT_USAGE_TOKEN. General service key remains disabled. RPC binds Assistant usage to auth.uid() and checks server token, retaining existing quotas. Increased serialized chat ceiling to 18 KB to accommodate tool definitions and follow-ups. Failure messages distinguish availability and length.

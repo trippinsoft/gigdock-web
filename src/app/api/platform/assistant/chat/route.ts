@@ -42,9 +42,10 @@ export async function POST(request: Request) {
   const credential = request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
   if (!credential) return reply(503, { error: "model_unavailable" });
 
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) return reply(503, { error: "usage_unavailable" });
-  const usage = createClient(assistantDatabase, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const token = process.env.ASSISTANT_USAGE_TOKEN;
+  const serviceKey = process.env.VERCEL_GIT_COMMIT_REF === "gigdock-v2" ? process.env.SUPABASE_SERVICE_ROLE_KEY : undefined;
+  if (!token && !serviceKey) return reply(503, { error: "usage_unavailable" });
+  const usage = serviceKey ? createClient(assistantDatabase, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } }) : supabase;
   let usageWarning = false;
 
   const previous: ChatMessage[] = [];
@@ -83,13 +84,14 @@ export async function POST(request: Request) {
         model: "anthropic/claude-haiku-4.5", max_tokens: 420, temperature: 0,
         messages: turn, tools: [workTool, gigDraftTool, projectTimeTool, draftInvoiceTool], tool_choice: finalStep ? "none" : "auto", parallel_tool_calls: false,
       });
-      if (Buffer.byteLength(payload, "utf8") > 9000) return { status: 422, error: "request_too_broad" };
+      if (Buffer.byteLength(payload, "utf8") > 18000) return { status: 422, error: "request_too_broad" };
 
       const callId = crypto.randomUUID();
-      const reservation = await usage.rpc("platform_begin_ai_usage", {
+      const reservation = token ? await supabase.rpc("platform_meter_assistant", { p_token: token, p_id: callId }) : await usage.rpc("platform_begin_ai_usage", {
         p_id: callId, p_user: user.id, p_experience: "assistant", p_operation: "work_chat",
         p_provider: "anthropic", p_model: "claude-haiku-4.5", p_funding: "gigdock",
       });
+      if (reservation.error) console.error("Assistant reservation failed", reservation.error.code);
       if (reservation.error) return { status: reservation.error.code === "42501" ? 403 : 503, error: "pilot_unavailable" };
       if (!reservation.data?.allowed) return { status: 429, error: reservation.data?.reason === "allocation" ? "assistant_allocation_reached" : "pilot_limit_reached" };
       usageWarning ||= reservation.data.warning === true;
@@ -102,6 +104,7 @@ export async function POST(request: Request) {
           method: "POST", signal: AbortSignal.timeout(12000), cache: "no-store",
           headers: { Authorization: `Bearer ${credential}`, "Content-Type": "application/json" }, body: payload,
         });
+        if (!response.ok) console.error("Assistant gateway failed", response.status);
         if (response.ok) {
           const output = await response.json();
           measurement = output.usage;
@@ -109,7 +112,8 @@ export async function POST(request: Request) {
           if (message) outcome = "succeeded";
         }
       } finally {
-        const finalized = await usage.rpc("platform_finish_ai_usage", {
+        const finalized = await usage.rpc(token ? "platform_meter_assistant" : "platform_finish_ai_usage", {
+          ...(token && { p_token: token }),
           p_id: callId, p_outcome: outcome, ...readGatewayUsage(measurement),
         });
         if (finalized.error) console.error("Assistant usage finalization failed", finalized.error.code);

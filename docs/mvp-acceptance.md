@@ -95,3 +95,5 @@ Focused local Chromium with synthetic account at 390 and 1440. Activated ExtraJo
 - Expense categories passed authenticated local Chromium with development Supabase. Created Office Supplies at mobile width, reloaded and edited to Parking & Tolls at desktop width. Verified one $200 record stored as parking_tolls. Disposable login disabled. 14 library and 61 regression tests passed. Native device and freelance form not exercised.
 
 - Assistant preview and fallback regression. 63 Node checks passed including exact annual question and branch/environment isolation. Live Haiku and returning account thread retrieval still require verification.
+
+- Development rollback test passed unauthorized token rejection, usage reservation/finalization, two conversation turns and reload under authenticated role with synthetic replies. 63 Node tests and type check passed. Live Gateway reply still unverified.
