@@ -22,3 +22,5 @@ A worker with payroll and invoices needs answers across both. Demonstrate the sa
 The important gaps for launch are existing commitments. Verify time capture on devices, invoice delivery and revocation, exports for large mixed histories, and safe AI retry. Avoid reimplementing existing timers, billing reservations, contact snapshots or payment allocations.
 
 **Rate decision implemented in development.** A timer or manual time entry can establish the rate on a lightweight gig without a formal project or client. Repeated time uses the existing rate. Separate entry-level rate snapshots and variable-rate repricing remain out of scope. An invoice still requires a client and a positive rate.
+
+Time Tracker covers manual capture, timer capture, optional associations, billable status and draft billing. Separate hours and minutes improve manual entry. These comparisons establish feature coverage only. Ease of editing, finding entries, reviewing a week and recovering a running timer require comparative workflow testing before making a parity or superiority claim.

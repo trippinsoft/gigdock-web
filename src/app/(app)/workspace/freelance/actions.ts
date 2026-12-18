@@ -20,10 +20,19 @@ export async function saveEngagement(form: FormData) {
   const request = read("request_key");
   if (!assistantThreadId.test(request)) redirect(failure);
   const action = read("action");
+  let minutes = optional("minutes");
+  if (form.has("duration_hours") || form.has("duration_minutes")) {
+    const hours = read("duration_hours");
+    const remainder = read("duration_minutes");
+    if (!/^\d+$/.test(hours) || !/^\d+$/.test(remainder) || Number(remainder) > 59) redirect(failure);
+    const total = Number(hours) * 60 + Number(remainder);
+    if (total < 1 || total > 1440) redirect(failure);
+    minutes = String(total);
+  }
   if (action.startsWith("personal_") && tool==="time" && !work) {
     const editing = action==="personal_save" && !!read("entry");
     const saved = await supabase.rpc(editing ? "platform_personal_time_action" : "platform_capture_time", {
-      p_key:request, p_action:action.slice(9), p_day:optional("date"), p_minutes:optional("minutes"),
+      p_key:request, p_action:action.slice(9), p_day:optional("date"), p_minutes:minutes,
       p_billable:form.has("billable"), p_notes:read("notes"), p_entry:optional("entry"),
       p_started:optional("started"),
       ...(!editing ? {p_work:optional("target"),p_project:optional("linked_project"),
@@ -79,7 +88,7 @@ export async function saveEngagement(form: FormData) {
     : work && ["log_time", "complete", "draft_invoice", "issue_invoice"].includes(action)
     ? await supabase.rpc("platform_freelance_action", {
       p_request_key: request, p_work_id: work, p_action: action, p_date: optional("date"), p_due_date: optional("due_date"),
-      p_minutes: read("minutes") ? Number(read("minutes")) : null, p_billable: form.has("billable"),
+      p_minutes: minutes ? Number(minutes) : null, p_billable: form.has("billable"),
       p_notes: optional("notes"), p_issuer: optional("issuer"), p_time_id: optional("time_id"),
     })
     : null;

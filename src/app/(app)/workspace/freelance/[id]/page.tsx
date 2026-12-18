@@ -48,7 +48,7 @@ export default async function EngagementPage({ params, searchParams }: {
       {hidden("log_time")}
       {entry && <input type="hidden" name="time_id" value={entry.id} />}
       <label>Work date<input type="date" name="date" className={field} min={engagement.accepted_on} defaultValue={entry?.worked_on} required /></label>
-      <label>Minutes<input type="number" name="minutes" className={field} min={1} max={1440} defaultValue={entry?.minutes} required /></label>
+      <div className="grid grid-cols-2 gap-2"><label>Hours<input className={field} name="duration_hours" type="number" min="0" max="24" defaultValue={Math.floor((entry?.minutes ?? 0) / 60)} required /></label><label>Minutes<input className={field} name="duration_minutes" type="number" min="0" max="59" defaultValue={(entry?.minutes ?? 0) % 60} required /></label></div>
       <label><input name="billable" type="checkbox" defaultChecked={entry?.billable ?? true} /> Billable</label>
       <label>Notes<input name="notes" className={field} maxLength={2000} defaultValue={entry?.notes} /></label>
       <button className={button}>{entry ? "Save time entry" : "Log time"}</button>

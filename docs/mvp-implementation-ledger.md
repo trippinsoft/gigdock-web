@@ -109,3 +109,6 @@ Shared preview guard for Workspace, Assistant, panel, chat, planning and confirm
 
 ### Assistant usage and thread regression
 Development migration platform_meter_assistant and MVP preview-only ASSISTANT_USAGE_TOKEN. General service key remains disabled. RPC binds Assistant usage to auth.uid() and checks server token, retaining existing quotas. Increased serialized chat ceiling to 18 KB to accommodate tool definitions and follow-ups. Failure messages distinguish availability and length.
+
+### Time entry usability
+Manual capture and engagement forms accept hours and minutes, converted server-side to the existing whole-minute duration. The Assistant can use the saved gig and work date to review a contextual hours correction through the existing work-date operation. The confirmation shows the proposed total before saving.

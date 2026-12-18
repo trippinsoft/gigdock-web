@@ -68,7 +68,7 @@ export function PersonalTime({data,...options}:Options & {data:Time}){
    </div>}
    {!row&&<Destination {...options}/>}
    {row?<><input type="hidden" name="entry" value={row.id}/><label>Date<input className={field} type="date" name="date" defaultValue={row.worked_on} required/></label></>:<DateInput/>}
-   {!start&&<label>Minutes<input className={field} name="minutes" type="number" min="1" max="1440" required defaultValue={row?.minutes}/></label>}
+   {!start&&<div className="grid grid-cols-2 gap-2"><label>Hours<input className={field} name="duration_hours" type="number" min="0" max="24" defaultValue={Math.floor((row?.minutes ?? 0) / 60)} required /></label><label>Minutes<input className={field} name="duration_minutes" type="number" min="0" max="59" defaultValue={(row?.minutes ?? 0) % 60} required /></label></div>}
    <label key="description" className={start?"":"sm:col-span-2"}>Description<input placeholder="What did you work on?" className={field} name="notes" maxLength={2000} defaultValue={row?.notes}/></label>
    <label key="billable"><input type="checkbox" name="billable" defaultChecked={row?.billable}/> Billable</label>
    <button name="action" value={start?"personal_start":"personal_save"} className={button}>{start?"Start timer":row?"Save changes":"Log time"}</button>

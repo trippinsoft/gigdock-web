@@ -15,7 +15,7 @@ import AssistantReadResult, { EarningsComparison, type ReadResult } from "./Assi
 
 type Work = { work_id: string; title: string; start_date?: string | null };
 type Balance = Work & { remaining: number; company: string | null };
-type SavedDate = { work_date_id: string; work_id: string; status: string | null; hours: number | null };
+type SavedDate = { work_date_id: string; work_id: string; date: string; status: string | null; hours: number | null };
 type Review =
   | { kind: "payment"; key: string; gig: Work; date: string; amount: number }
   | { kind: "workDate"; key: string; gig: Work; date: string; status: WorkDateStatus; hours: number; before: SavedDate };
@@ -224,7 +224,31 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
     setReply(undefined);
     void run(async () => {
       const intent = assistantIntent(text);
-      if (intent === "payment") {
+      const hoursFollowUp = text.trim().match(/^I worked (\d+(?:\.\d+)?) hours? (?:that day|on (\d{4}-\d{2}-\d{2}))[.!]?$/i);
+      if (hoursFollowUp && draft?.workId && draft.fields.date) {
+        const hours = workDateHours(hoursFollowUp[1]);
+        if (hours === null || hours === 0) {
+          setNotice("Enter worked hours greater than 0 and no more than 24.");
+          return;
+        }
+        const date = hoursFollowUp[2] ?? draft.fields.date;
+        const end = followingDate(date);
+        if (!end) {
+          setNotice("Enter a valid work date. No hours were saved.");
+          return;
+        }
+        const [work, dates] = await Promise.all([
+          listPlatformRows<Work>("list_work", "work_id"),
+          listPlatformRows<SavedDate>("list_work_dates", "work_date_id", { start_date: date, end_date: end }),
+        ]);
+        const gig = work.find(row => row.work_id === draft.workId);
+        const before = dates.find(row => row.work_id === draft.workId && row.date === date);
+        if (!gig || !before || !workDateStatus(before.status ?? "")) {
+          setNotice("I couldn’t find an editable work date for that gig. No hours were saved.");
+          return;
+        }
+        setReview({ kind: "workDate", key: crypto.randomUUID(), gig, date, status: "worked", hours, before });
+      } else if (intent === "payment") {
         const [active, outstanding] = await Promise.all([
           listPlatformRows<Work>("list_work", "work_id"),
           listPlatformRows<Balance>("list_outstanding_work", "work_id"),
