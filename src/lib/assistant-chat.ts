@@ -27,7 +27,7 @@ export const workTool = {
         end: { type: "string", description: "Inclusive YYYY-MM-DD" },
         work_role: { type: "string", description: "Role key from work_roles, or unclassified. Omit for all occupations." },
         search: { type: "string", description: "Literal title, company or merchant text" },
-        category: { type: "string", description: "Expense category key or mileage purpose" },
+        category: { type: "string", description: "Expense category name or mileage purpose" },
         gig_id: { type: "string", description: "Gig UUID from a record" },
         view: { type: "string", enum: ["records", "summary"] },
         exclude: { type: "string", enum: ["earliest", "latest"] },

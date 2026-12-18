@@ -100,3 +100,6 @@ The Tool Library selection now controls Workspace navigation, the feed and Today
 ### Workspace navigation continuity — 4a440a4
 
 Shared AccountShell across the application layout and signed-in ExtraJobs, Feedback and Delete Account. Removed duplicate preference read for catalog entries. Protected preview gigdock-pknyeyp37-gig-dock.vercel.app reported READY.
+
+### Expense categories
+Both web expense forms accept readable names and suggest the ten native choices. Normalize on save, format on read. No schema changes. Custom names use title case on web and may display as Other on native.

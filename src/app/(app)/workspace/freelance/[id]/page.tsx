@@ -1,3 +1,4 @@
+import ExpenseCategoryField from "@/components/app/ExpenseCategoryField";
 import { saveWorkCost } from "@/app/(app)/expenses/actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -110,7 +111,7 @@ export default async function EngagementPage({ params, searchParams }: {
       <div className="grid gap-3 sm:grid-cols-2">
         <label>Expense date<input name="date" className={field} type="date" required /></label>
         <label>Expense amount (USD)<input name="quantity" className={field} type="number" min="0.01" step="0.01" required /></label>
-        <label>Category<input name="category" className={field} pattern="[a-z][a-z0-9_]*" placeholder="supplies" maxLength={120} required /></label>
+        <ExpenseCategoryField className={field} />
         <label>Merchant<input name="merchant" className={field} maxLength={200} /></label>
       </div>
       <button className={button}>Add project expense</button>

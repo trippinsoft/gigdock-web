@@ -1,3 +1,4 @@
+import { expenseCategoryLabel } from "./expense-categories";
 import { money } from "./format";
 
 type Expense = { expense_date: string; amount: number; merchant: string | null; category_key: string; receipt_document_id: string | null };
@@ -16,7 +17,7 @@ export function summarizeCosts(expenses: Expense[], trips: Trip[], rates: Rate[]
   const potential = deductions.includes(null) ? "Unknown (missing rate)"
     : money(deductions.reduce<number>((n,v) => n + (v ?? 0), 0)/100);
   const rows = [
-    ...expenses.map(e => [e.expense_date, "Expense", [e.category_key,e.merchant].filter(Boolean).join(" · "), money(e.amount), "—", "—", e.receipt_document_id ? "Linked" : "Missing"]),
+    ...expenses.map(e => [e.expense_date, "Expense", [expenseCategoryLabel(e.category_key),e.merchant].filter(Boolean).join(" · "), money(e.amount), "—", "—", e.receipt_document_id ? "Linked" : "Missing"]),
     ...trips.map((t,i) => [t.trip_date, "Mileage", t.purpose || "—", "—", String(t.miles), deductions[i] == null ? "Unknown" : money(deductions[i]/100), "—"]),
   ].sort((a,b) => b[0].localeCompare(a[0]));
   return {

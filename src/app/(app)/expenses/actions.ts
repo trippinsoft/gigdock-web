@@ -1,5 +1,6 @@
 "use server";
 
+import { expenseCategoryKey } from "@/lib/expense-categories";
 import { redirect } from "next/navigation";
 import { assistantThreadId } from "@/lib/assistant-thread";
 import { createSupabaseServer } from "@/lib/supabase-server";
@@ -39,7 +40,7 @@ export async function saveWorkCost(kind: "expenses" | "mileage", form: FormData)
 
   const quantity = text("quantity");
   const date = text("date");
-  const category = text("category");
+  const category = kind === "expenses" ? expenseCategoryKey(text("category")) : text("category");
   if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(quantity) || Number(quantity) <= 0 ||
     !/^\d{4}-\d{2}-\d{2}$/.test(date) || !category || category.length > 120 ||
     (kind === "expenses" && !/^[a-z][a-z0-9_]*$/.test(category))) return failure();

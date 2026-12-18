@@ -1,3 +1,4 @@
+import { expenseCategoryKey } from "./expense-categories";
 import type { FreelanceEngagement, ProjectBilling } from "@/lib/freelance";
 import type { createSupabaseServer } from "@/lib/supabase-server";
 import { presentWorkRows, type WorkQuery, type WorkRow } from "@/lib/assistant-chat";
@@ -157,7 +158,7 @@ export async function readAssistantWork(supabase: Supabase, userId: string, quer
   if (start) select = select.gte(spec.date, start);
   if (end) select = select.lte(spec.date, end);
   if (gig_id) select = select.eq(dataset === "gigs" ? "id" : "gig_id", gig_id);
-  if (query.category && (dataset === "expenses" || dataset === "mileage")) select = select.eq(dataset === "expenses" ? "category_key" : "purpose", query.category);
+  if (query.category && (dataset === "expenses" || dataset === "mileage")) select = select.eq(dataset === "expenses" ? "category_key" : "purpose", dataset === "expenses" ? expenseCategoryKey(query.category) : query.category);
   if (query.search && (dataset === "gigs" || dataset === "expenses")) select = select.ilike(dataset === "gigs" ? "title" : "merchant", `%${query.search.replace(/[\\%_]/g, "\\$&")}%`);
   const { data, error } = await select.order(spec.date, { ascending: true }).order("id").limit(501);
   if (error) return queryError;

@@ -1,3 +1,5 @@
+import ExpenseCategoryField from "@/components/app/ExpenseCategoryField";
+import { expenseCategoryLabel } from "@/lib/expense-categories";
 import { assistantThreadId } from "@/lib/assistant-thread";
 import { getWorkRolesCatalog } from "@/lib/backoffice";
 import WorkRoleOptions from "@/components/WorkRoleOptions";
@@ -60,8 +62,8 @@ export default async function WorkCosts({ kind, searchParams }: Props & { kind: 
       <input type="hidden" name="command" value={entry ? "edit" : "create"} />
       <label>Date<input className={field} name="date" type="date" required defaultValue={entry?.expense_date ?? entry?.trip_date ?? (sp.date?.slice(0, 7) === month ? sp.date : undefined)} /></label>
       <label>{expenses ? "Amount (USD)" : "Miles"}<input className={field} name="quantity" type="number" min="0.01" max="99999999.99" step="0.01" defaultValue={entry && quantity(entry)} required /></label>
-      <label>{expenses ? "Category" : "Purpose"}<input className={field} name="category" pattern={expenses ? "[a-z][a-z0-9_]*" : undefined}
-        title={expenses ? "Use lowercase letters, numbers and underscores, for example meals or supplies" : undefined} maxLength={120} required defaultValue={entry?.category_key ?? entry?.purpose} /></label>
+      {expenses ? <ExpenseCategoryField className={field} category={entry?.category_key} /> :
+        <label>Purpose<input className={field} name="category" maxLength={120} required defaultValue={entry?.purpose} /></label>}
       <label>Related gig<select className={field} name="gig" defaultValue={entry?.gig_id ?? gigFilter ?? ""}><option value="">None</option>
         {entry?.gig_id && !availableGigs.some(gig => gig.id === entry.gig_id) && <option value={entry.gig_id}>Existing linked gig</option>}
         {availableGigs.map(gig => <option key={gig.id} value={gig.id}>{gig.title}</option>)}
@@ -97,7 +99,7 @@ export default async function WorkCosts({ kind, searchParams }: Props & { kind: 
       {!sp.removed && <><p className="font-semibold">Monthly total {amount(total)}</p>{editor()}</>}
       {!rows.length && <p>No records for this month.</p>}
       <ul className="space-y-3">{rows.map(entry => <li key={entry.id} className="space-y-2 rounded border border-current/20 p-3">
-        <p>{entry.expense_date ?? entry.trip_date} · {entry.merchant || entry.category_key?.replaceAll("_", " ") || entry.purpose} · {amount(quantity(entry))}</p>
+        <p>{entry.expense_date ?? entry.trip_date} · {entry.category_key ? [expenseCategoryLabel(entry.category_key), entry.merchant].filter(Boolean).join(" · ") : entry.purpose} · {amount(quantity(entry))}</p>
         {entry.gig_id && <Link className="text-sm underline" href={`/gigs/${entry.gig_id}`}>Open related gig</Link>}
         {!sp.removed && <details><summary className="cursor-pointer">Edit</summary>{editor(entry)}</details>}
         <form action={action}>
