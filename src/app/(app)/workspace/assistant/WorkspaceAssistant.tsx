@@ -93,7 +93,18 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
     return () => controller.abort();
   }, [haikuPilot]);
 
+  const composerInput = useRef<HTMLInputElement>(null);
+  const focusOnEntry = useRef(true);
+
+  useEffect(() => {
+    if (!focusOnEntry.current || loadingThread || busy || review) return;
+    focusOnEntry.current = false;
+    composerInput.current?.focus({ preventScroll: true });
+  }, [loadingThread, busy, review]);
+
   async function openThread(id: string) {
+    // Focus within the click event so mobile browsers can open the keyboard.
+    if (!id) composerInput.current?.focus({ preventScroll: true });
     setLoadingThread(true);
     setNotice("");
     try {
@@ -488,7 +499,7 @@ export default function WorkspaceAssistant({ haikuPilot = false, context = "work
       </div>
       <form className="flex shrink-0 items-end gap-2 border-t border-current/15 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]" onSubmit={(event) => { event.preventDefault(); ask(prompt); }}>
         <label className="min-w-0 flex-1 text-sm">Ask GigDock
-          <input className={field + " text-base"} value={prompt} maxLength={500} required disabled={busy || loadingThread || !!review}
+          <input ref={composerInput} className={field + " text-base"} value={prompt} maxLength={500} required disabled={busy || loadingThread || !!review}
             onChange={(event) => setPrompt(event.target.value)} placeholder="Which gigs still owe me money?" />
         </label>
         <button className={primary} disabled={busy || loadingThread || !!review}>Send</button>
