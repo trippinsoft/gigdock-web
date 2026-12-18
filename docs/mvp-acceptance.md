@@ -87,3 +87,7 @@ scripts/test-profile-roles.mjs passed with local Next and authenticated developm
 ### Single ExtraJobs control
 
 TypeScript and 12 library tests passed. Focused local Chromium fixture at 390 and 1440px verified activation with the legacy connection off, feed search and Saved/Applied tabs, Connections redirect, hiding and direct feed link returning to the listing. Fixed the browser stub to return a list for the opportunity refresh. No live account or delivery test in this pass.
+
+### ExtraJobs menu continuity
+
+Focused local Chromium with synthetic account at 390 and 1440. Activated ExtraJobs, hid Mileage Tracker, clicked ExtraJobs from navigation and compared ordered labels and hrefs. Both matched with ExtraJobs active. Verified search and Saved/Applied controls, legacy connection redirect, Hide and activation prompt. Test waits for each preference change. TypeScript, 61 Node and 12 library checks passed across this change. No hosted session or device claim.

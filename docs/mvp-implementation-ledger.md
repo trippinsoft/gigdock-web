@@ -96,3 +96,7 @@ Restored the missing work-roles anchor with WorkRolesPicker, server catalog and 
 ### ExtraJobs activation
 
 The Tool Library selection now controls Workspace navigation, the feed and Today. Existing accounts inherit the old connection until a workspace preference is stored. Widget visibility remains independent. Old Connections links open the ExtraJobs listing for Workspace users. Non-workspace accounts retain Connections. No changes to saved or applied records, notification preferences, subscriptions or standalone ExtraJobs.
+
+### Workspace navigation continuity — 4a440a4
+
+Shared AccountShell across the application layout and signed-in ExtraJobs, Feedback and Delete Account. Removed duplicate preference read for catalog entries. Protected preview gigdock-pknyeyp37-gig-dock.vercel.app reported READY.
