@@ -238,3 +238,24 @@ export const platformOperations = {
     },
   },
 } as const;
+
+// Location data requires its own grant. Do not expand ordinary work or date reads.
+export const locationTools = {
+  get_work_location: {
+    externalRpc: "platform_solution_get_work_location",
+    scope: "locations:read",
+    description: "Read the gig address by work_id. Supply work_date_id from list_work_dates for a day override. Use effective_location (day, then gig, otherwise null).",
+    input: schema({ work_id: id, work_date_id: id }, ["work_id"]),
+  },
+  set_work_location: {
+    externalRpc: "platform_solution_set_work_location",
+    scope: "locations:write",
+    description: "Confirm the address and target with the user. For target day include work_date_id. For gig omit it. For set include location. For clear omit location. Clearing a day restores gig fallback. Use a unique request_key for each change.",
+    input: schema({
+      work_id: id, work_date_id: id, request_key: requestKey,
+      target: { type: "string", enum: ["gig", "day"] },
+      action: { type: "string", enum: ["set", "clear"] },
+      location: { type: "string", minLength: 1, maxLength: 500 },
+    }, ["work_id", "target", "action", "request_key"]),
+  },
+} as const;

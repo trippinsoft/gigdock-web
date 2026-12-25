@@ -12,6 +12,8 @@ const permissions = [
   ["work:write", "Create work records"],
   ["work_dates:read", "Read work dates"],
   ["work_dates:write", "Add and update work dates"],
+  ["locations:read", "Read gig and workday addresses"],
+  ["locations:write", "Change or clear gig and workday addresses"],
   ["financials:read", "Read work earnings and balances"],
   ["payments:read", "Read payment history"],
   ["payments:edit", "Edit existing payments"],

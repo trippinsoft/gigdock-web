@@ -1,7 +1,7 @@
 import { createSupabaseAnon } from "@/lib/oauth";
-import { platformOperations, validPlatformInput } from "@/lib/platform-operations";
+import { locationTools, platformOperations, validPlatformInput } from "@/lib/platform-operations";
 
-const tools = Object.entries(platformOperations).flatMap(([name, spec]) =>
+const tools = Object.entries({ ...platformOperations, ...locationTools }).flatMap(([name, spec]) =>
   "externalRpc" in spec ? [{ name, spec }] : [],
 );
 const protocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -57,6 +57,13 @@ export async function POST(request: Request) {
       if (!tool || !input || typeof input !== "object" || Array.isArray(input) ||
           !validPlatformInput(input as Record<string, unknown>, tool.spec.input)) {
         return error(-32602, "Unknown tool or invalid arguments");
+      }
+      if (tool.name === "set_work_location") {
+        const values = input as Record<string, unknown>;
+        if ((values.target === "day") !== Object.hasOwn(values, "work_date_id") ||
+            (values.action === "set") !== Object.hasOwn(values, "location") ||
+            (typeof values.location === "string" && !values.location.trim()) ||
+            !String(values.request_key).trim()) return error(-32602, "Invalid location target or action");
       }
       const args = Object.fromEntries(Object.entries(input).map(([key, value]) => [`p_${key}`, value]));
       const { data, error: failure } = await createSupabaseAnon().rpc(tool.spec.externalRpc, { ...args, p_token: token });
