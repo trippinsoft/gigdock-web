@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-import { grantSolution } from "./actions";
+import { useActionState, useState } from "react";
+import { grantSolution, editPermissions } from "./actions";
 
 const permissions = [
   ["billing:projects", "Create hourly freelance projects and client records"],
@@ -46,6 +46,41 @@ export default function GrantForm({ builder = false }: { builder?: boolean }) {
           <input aria-label="Solution access token" readOnly value={result.token} className="mt-1 block w-full rounded-md border border-current/30 px-3 py-2 font-mono" />
         </label>
       )}
+    </form>
+  );
+}
+
+export function PermissionEditor({ id, scopes, name }: {
+  id: string; scopes: string[]; name: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [result, submit, pending] = useActionState(editPermissions, {});
+  if (!open) return (
+    <button type="button" className="rounded-md border border-current/30 px-3 py-1.5 text-sm"
+      onClick={() => setOpen(true)}>Edit permissions</button>
+  );
+  return (
+    <form action={submit} className="order-last w-full rounded-xl border border-current/15 p-4">
+      <fieldset disabled={pending}>
+        <legend className="font-semibold">Permissions for {name}</legend>
+        <p className="my-2 text-sm">Changes apply to everyone using this token. The token and expiry stay the same.</p>
+        <input type="hidden" name="grant_id" value={id} />
+        {scopes.map((scope,i) => <input key={i} type="hidden" name="expected" value={scope} />)}
+        {permissions.map(([scope,label]) => (
+          <label key={scope} className="flex min-h-10 items-center gap-2 text-sm">
+            <input name="scope" type="checkbox" value={scope} defaultChecked={scopes.includes(scope)} />
+            {label}
+          </label>
+        ))}
+        <div className="mt-3 flex gap-4">
+          <button className="rounded-lg bg-blue-600 px-4 py-2 text-white">
+            {pending ? "Saving…" : "Save permissions"}
+          </button>
+          <button type="button" onClick={() => setOpen(false)}>Cancel</button>
+        </div>
+      </fieldset>
+      {result.error && <p role="alert">{result.error}</p>}
+      {result.saved && <p role="status">Saved. Refresh tools in your client if needed.</p>}
     </form>
   );
 }

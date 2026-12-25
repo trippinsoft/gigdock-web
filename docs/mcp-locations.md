@@ -2,7 +2,7 @@
 
 Apply sql/platform-mcp-locations.sql after platform-pilot-access and platform-freelance-billing. Verify public.gigs.location and public.gig_dates.location are nullable text fields. Run the migration transactionally. No grant is upgraded automatically.
 
-Create a new workspace solution grant with locations:read and/or locations:write. Use work:read and work_dates:read if the client needs to discover IDs. Replace the token in your MCP client and refresh tools. Revoke the previous grant once verified.
+Apply sql/platform-edit-solution-permissions.sql. Under External solution access, edit the existing grant to add locations:read and/or locations:write. Keep work:read and work_dates:read for ID lookup. Save and refresh tools if cached. The same token works until its original expiry on a server running this release.
 
 * get_work_location takes work_id and optionally work_date_id. A blank or missing day override falls back to the gig address. A missing address returns null. Use source to distinguish day, gig and none.
 * set_work_location takes work_id, target (gig or day), action (set or clear), and a fresh request_key. Include work_date_id only for day. Supply location only for set (1–500 characters). Confirm the target and change with the user. Reused keys fail without applying another write. A write-only token never receives address values.

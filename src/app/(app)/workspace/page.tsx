@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase-server";
 import { revokeSolution, setWorkspaceSolution, moveItem } from "./actions";
 
-import GrantForm from "./GrantForm";
+import GrantForm, { PermissionEditor } from "./GrantForm";
 
 type SolutionGrant = {
   grant_id: string;
@@ -97,6 +97,7 @@ export default async function WorkspacePage() {
                       <p className="font-medium">{grant.name}</p>
                       <p className="text-sm opacity-75">{grant.scopes.join(", ")}</p>
                     </div>
+                    <PermissionEditor id={grant.grant_id} name={grant.name} scopes={grant.scopes} />
                     <form action={revokeSolution}>
                       <input type="hidden" name="grant_id" value={grant.grant_id} />
                       <button className="rounded-md border border-current/30 px-3 py-1.5 text-sm">Revoke access</button>

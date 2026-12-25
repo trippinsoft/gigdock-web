@@ -67,3 +67,19 @@ export async function moveItem(form: FormData) {
   if (error) throw new Error("Could not update order.");
   revalidatePath("/", "layout");
 }
+
+type EditResult = { error?: string; saved?: boolean };
+
+export async function editPermissions(_previous: EditResult, form: FormData): Promise<EditResult> {
+  const scopes = form.getAll("scope").map(String);
+  if (!scopes.length) return { error: "Choose at least one permission or revoke access." };
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.rpc("platform_edit_solution_permissions", {
+    p_grant_id: String(form.get("grant_id") ?? ""),
+    p_expected: form.getAll("expected").map(String),
+    p_scopes: scopes,
+  });
+  if (error || data !== true) return { error: "Permissions could not be updated. Reload to check current access." };
+  revalidatePath("/workspace");
+  return { saved: true };
+}
