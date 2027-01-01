@@ -5,3 +5,5 @@ export default {
   images: { unoptimized: true },
   experimental: { cpus: 2 },
 };
+
+// Verify isolated Vision project build after Vercel settings update.
